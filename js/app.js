@@ -34,6 +34,7 @@ function route() {
   if (typeof cleanup === 'function') cleanup();
   stopSpeak();
   document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('on', a.dataset.id === r[0]));
+  document.querySelector('#nav a.on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   const main = $('#view');
   main.innerHTML = '';
   cleanup = r[2](main, args.map(decodeURIComponent));
