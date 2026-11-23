@@ -1,0 +1,55 @@
+// Nghe – chép chính tả (dictation): nghe câu, gõ lại, app chỉ ra từ sai.
+import { S, save, bump, recordScore } from '../store.js';
+import { SOURCES, pool } from '../pool.js';
+import { esc, iconSay, diffHTML, ICON, $, shuffle } from '../ui.js';
+import { speak, bestMatch } from '../speech.js';
+
+let src = 'them';
+
+export function render(root) {
+  const st = S().settings;
+  let list = shuffle(pool(src)), i = 0, rate = st.dictRate || 0.85, accent = st.dictAccent || 'auto', checked = false;
+  root.innerHTML = `<h1>Nghe – chép</h1>
+    <p class="muted">Nghe câu (không nhìn chữ) rồi gõ lại những gì nghe được. Không chắc từ nào thì cứ đoán. Đây là cách nhanh nhất để tai quen với giọng US/UK.</p>
+    <div class="row">
+      <label class="inline">Nguồn: <select id="src">${SOURCES.map(([id, n]) => `<option value="${id}" ${id === src ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+      <label class="inline">Giọng: <select id="acc">
+        <option value="auto">Theo hội thoại</option><option value="en-US">Mỹ (US)</option><option value="en-GB">Anh (UK)</option></select></label>
+      <label class="inline">Tốc độ: <select id="rate"><option value="0.7">Chậm 0.7</option><option value="0.85">Vừa 0.85</option><option value="1">Thật 1.0</option></select></label>
+    </div>
+    <div class="card mt" id="dict"></div>`;
+  $('#acc', root).value = accent;
+  $('#rate', root).value = String(rate);
+  const box = $('#dict', root);
+  const langOf = (item) => (accent === 'auto' ? item[2] || st.accent : accent);
+
+  function draw() {
+    checked = false;
+    const item = list[i];
+    const n = item[0].split(/\s+/).length;
+    box.innerHTML = `<div class="row between small muted"><span>Câu ${i + 1} / ${list.length}</span><span>${n} từ</span></div>
+      <div class="row center"><button class="btn big" id="play">${ICON.play}<span>Phát</span></button><button class="btn ghost" id="slow">Chậm hơn</button></div>
+      <textarea id="typed" rows="2" placeholder="Gõ những gì bạn nghe được… (Enter để kiểm tra)"></textarea>
+      <div class="row"><button class="btn" id="check">Kiểm tra</button><button class="btn ghost" id="next">Câu tiếp →</button></div>
+      <div id="out"></div>`;
+    const play = (r) => speak(item[0], { rate: r, lang: langOf(item) });
+    $('#play', box).addEventListener('click', () => play(rate));
+    $('#slow', box).addEventListener('click', () => play(0.6));
+    const ta = $('#typed', box);
+    ta.focus();
+    const check = () => {
+      const r = bestMatch(item[0], [ta.value]);
+      $('#out', box).innerHTML = `${diffHTML(r)}<p>Câu đúng: <b>${esc(item[0])}</b> ${iconSay(item[0], { lang: langOf(item) })}</p><p class="muted">${esc(item[1])}</p>`;
+      if (!checked) { checked = true; bump('dictation'); recordScore('listen', r.score); }
+    };
+    $('#check', box).addEventListener('click', check);
+    ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); checked ? next() : check(); } });
+    $('#next', box).addEventListener('click', next);
+    setTimeout(() => { if (box.isConnected) play(rate); }, 250);
+  }
+  function next() { i = (i + 1) % list.length; draw(); }
+  $('#src', root).addEventListener('change', (e) => { src = e.target.value; list = shuffle(pool(src)); i = 0; draw(); });
+  $('#acc', root).addEventListener('change', (e) => { accent = e.target.value; st.dictAccent = accent; save(); });
+  $('#rate', root).addEventListener('change', (e) => { rate = +e.target.value; st.dictRate = rate; save(); });
+  draw();
+}

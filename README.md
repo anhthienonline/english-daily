@@ -1,0 +1,47 @@
+# English Daily
+
+Web app cá nhân để luyện tiếng Anh 20–30 phút mỗi ngày, hướng tới meeting với team US/UK.
+
+## Mở app
+
+Bấm đúp `start.command` → Chrome mở `http://localhost:5178`. Đóng cửa sổ Terminal để tắt.
+
+(Hoặc chạy tay: `python3 -m http.server 5178` trong thư mục này, rồi mở link bằng **Google Chrome**.)
+
+Lần đầu bấm micro, Chrome sẽ hỏi quyền Microphone → chọn **Allow**.
+
+## Mỗi ngày (25 phút) — trang "Hôm nay"
+
+1. Ôn từ đến hạn (app tự nhắc đúng lúc bạn sắp quên)
+2. Học 8 từ mới
+3. Mẫu câu của tuần: đọc giải thích → nghe ví dụ → tự dịch Việt → Anh
+4. Nhại theo 5 câu (bấm Nói, app tô xanh từ đúng, đỏ từ sai)
+5. Nghe – chép 5 câu
+6. Từ tuần 5: nói chuyện với AI 5 lượt
+
+## Lộ trình 12 tuần
+
+| Giai đoạn | Tuần | Mục tiêu |
+|---|---|---|
+| Nền tảng | 1–4 | Âm cuối, th, -ed; ~100 từ/câu cốt lõi; 8 mẫu câu; câu cứu nguy |
+| Giao tiếp công việc | 5–8 | Từ vựng task / design / dev; báo tiến độ, nhận góp ý; nói với AI |
+| Meeting thật | 9–12 | Nghe tốc độ thật, giọng UK + US; mỗi meeting nói ít nhất 1–2 câu |
+
+Chi tiết từng tuần nằm trong tab "Lộ trình 12 tuần" của app.
+
+## Luyện với AI (Gemini miễn phí)
+
+1. Vào https://aistudio.google.com/apikey → **Create API key**
+2. Dán key vào tab "Luyện với AI" (hoặc Cài đặt)
+
+Có 2 phần:
+- **Đóng vai meeting**: standup, nhận góp ý design, hỏi lại yêu cầu, báo lỗi, small talk, giới thiệu bản thân. AI sửa câu của bạn và giải thích bằng tiếng Việt.
+- **Viết giúp / Giải thích**: soạn tin nhắn Slack/email từ tiếng Việt, giải thích câu khó nghe được, chuẩn bị câu nói trước meeting.
+
+Ở gói miễn phí Google có thể dùng nội dung gửi lên để cải thiện sản phẩm — đừng dán thông tin mật của khách hàng.
+
+## Dữ liệu
+
+- Tiến độ lưu trong trình duyệt. Vào **Cài đặt → Tải file sao lưu** định kỳ.
+- Thêm/sửa từ vựng, mẫu câu, hội thoại: sửa `js/data.js`.
+- Giọng đọc hay hơn trên Mac: System Settings → Accessibility → Spoken Content → Manage Voices → tải giọng English "Enhanced/Premium", rồi chọn trong Cài đặt của app.
