@@ -352,7 +352,8 @@ label.inline { max-width: 100%; }
 }
 
 /* ---------- Videos ---------- */
-.vlist { display: grid; gap: 8px; }
+.vlist { display: grid; gap: 12px; }
+@media (min-width: 761px) { .vlist { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
 .vcard { display: flex; align-items: center; gap: 14px; padding: 8px 14px 8px 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; color: var(--ink); text-decoration: none; }
 .vcard:hover { border-color: var(--accent); }
 .vthumb { position: relative; flex: none; width: 112px; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; background: var(--line); }
@@ -431,7 +432,7 @@ label.inline { max-width: 100%; }
 @media (min-width: 2200px) { #main { max-width: 1500px; } }
 @media (min-width: 1200px) {
   #main:has(.vgrid) { max-width: 1500px; }
-  .vlist { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+  .vlist { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
   .hub { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 }
 
