@@ -1,5 +1,5 @@
 // Tiến bộ: bài kiểm tra định kỳ (2 tuần/lần), điểm luyện tập hằng ngày, ghi âm so sánh, nhật ký meeting.
-import { ipaLine } from '../ipa-sent.js';
+import { ipaLine, cardIPA } from '../ipa-sent.js';
 import { S, save, today, addDays, daysBetween } from '../store.js';
 import { VOCAB } from '../data.js';
 import { esc, iconSay, sayBtn, ICON, captureSpeech, micError, diffHTML, tabs, shuffle, $, autoFocus } from '../ui.js';
@@ -220,7 +220,7 @@ function renderTest(body) {
       const others = shuffle(VOCAB.filter((v) => v.vi !== c.vi && v.ipa)).slice(0, 3).map((v) => v.vi);
       const opts = shuffle([c.vi, ...others]);
       body.innerHTML = `<div class="card flash">${header('Phần 3 · Từ vựng', i + 1, vocabItems.length)}
-        <div class="word">${esc(c.en)} ${iconSay(c.en)}</div>${c.ipa ? `<div class="ipa">${esc(c.ipa)}</div>` : ''}
+        <div class="word">${esc(c.en)} ${iconSay(c.en)}</div>${cardIPA(c)}
         <div class="options">${opts.map((o) => `<button class="btn ghost" data-o="${esc(o)}">${esc(o)}</button>`).join('')}
         <button class="btn ghost muted-btn" data-o="">Không biết</button></div></div>`;
       body.querySelectorAll('[data-o]').forEach((b) => b.addEventListener('click', () => {

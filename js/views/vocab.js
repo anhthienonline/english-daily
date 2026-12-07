@@ -1,5 +1,5 @@
 // Từ vựng: thẻ ghi nhớ + ôn lặp lại ngắt quãng (spaced repetition).
-import { ipaLine } from '../ipa-sent.js';
+import { ipaLine, cardIPA } from '../ipa-sent.js';
 import { S, save, today, addDays, bump, dayStats, addMyWord, removeMyWord } from '../store.js';
 import { VOCAB, DECKS } from '../data.js';
 import { ICON, esc, iconSay, sayBtn, micBtn, runMic, shuffle, tabs, $ } from '../ui.js';
@@ -103,7 +103,7 @@ function renderSession(body) {
       <div class="card flash">
         <div class="pic${show ? '' : ' hide'}" aria-hidden="true">${show ? emo(emojiFor(c)) : '?'}</div>
         <div class="word">${esc(c.en)} ${iconSay(c.en)}</div>
-        ${c.ipa ? `<div class="ipa">${esc(c.ipa)}</div>` : ''}
+        ${cardIPA(c)}
         ${show ? `
           <div class="meaning">${esc(c.vi)}</div>
           ${c.ex ? `<div class="example"><div>${esc(c.ex)} ${iconSay(c.ex)} ${sayBtn(c.ex, { label: 'Slow', rate: 0.65 })}</div>${ipaLine(c.ex)}${c.exVi ? `<div class="muted">${esc(c.exVi)}</div>` : ''}</div>` : ''}
@@ -147,7 +147,7 @@ function renderList(body, mine = false) {
     if (mine) list = list.reverse(); // từ mới thêm lên đầu
     $('#list', body).innerHTML = list.length ? list.map((c) => `
       <li>${iconSay(c.en)}
-        <div class="w-main"><b><span class="wemo" aria-hidden="true">${emo(emojiFor(c))}</span>${esc(c.en)}</b> ${c.ipa ? `<span class="ipa sm">${esc(c.ipa)}</span>` : ''}${c.ex ? `<div class="muted small">${esc(c.ex)}</div>` : ''}</div>
+        <div class="w-main"><b><span class="wemo" aria-hidden="true">${emo(emojiFor(c))}</span>${esc(c.en)}</b> ${cardIPA(c, 'ipa sm', 'span')}${c.ex ? `<div class="muted small">${esc(c.ex)}</div>` : ''}</div>
         <div class="w-vi">${esc(c.vi)}</div>
         <div class="w-st">${status(c)}${c.deck === 'mine' ? `<button class="icon-del" data-del="${esc(c.en)}" title="Xoá" aria-label="Xoá ${esc(c.en)}">${ICON.trash}</button>` : ''}</div></li>`).join('')
       : `<li class="muted">${mine ? 'Chưa có từ nào. Thêm ở ô trên, hoặc bôi đen một từ ở bất kỳ trang nào.' : 'Không có từ nào.'}</li>`;

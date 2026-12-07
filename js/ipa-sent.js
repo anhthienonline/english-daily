@@ -24,6 +24,9 @@ export function sentIPA(s) {
 // tag: 'div' (dòng riêng dưới câu) hoặc 'span' (cạnh từ).
 export const ipaLine = (en, tag = 'div') => (en ? `<${tag} class="ipa-s" data-ipa="${esc(en)}"></${tag}>` : '');
 
+// Phiên âm của thẻ từ: có sẵn thì dùng, không có (cụm từ) thì ghép từ từ điển.
+export const cardIPA = (c, cls = 'ipa', tag = 'div') => (c.ipa ? `<${tag} class="${cls}">${esc(c.ipa)}</${tag}>` : `<${tag} class="${cls}" data-ipa="${esc(c.en)}"></${tag}>`);
+
 let queued = false;
 function fill() {
   queued = false;
