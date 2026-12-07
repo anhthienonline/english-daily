@@ -1,6 +1,7 @@
 // Toàn bộ nội dung học. Sửa/thêm thoải mái — app tự đọc lại.
+import { TOP, TOP_DECKS } from './words.js';
 
-export const DECKS = [
+const WORK_DECKS = [
   { id: 'small', name: 'Chào hỏi & small talk' },
   { id: 'meet', name: 'Câu dùng trong meeting' },
   { id: 'core', name: 'Động từ thường dùng' },
@@ -9,6 +10,7 @@ export const DECKS = [
   { id: 'dev', name: 'Frontend / Dev' },
   { id: 'mine', name: 'Từ của tôi' },
 ];
+export const DECKS = [...TOP_DECKS, ...WORK_DECKS];
 
 // [deck, tiếng Anh, nghĩa, phiên âm, câu ví dụ, nghĩa câu ví dụ]
 const RAW = [
@@ -147,7 +149,11 @@ const RAW = [
   ['dev', 'It works.', 'Nó chạy được rồi.', '', 'I fixed the bug. It works now.', 'Tôi đã sửa lỗi. Giờ chạy được rồi.'],
 ];
 
-export const VOCAB = RAW.map(([deck, en, vi, ipa, ex, exVi]) => ({ deck, en, vi, ipa, ex, exVi }));
+// Thứ tự học từ mới: xen kẽ bộ từ thông dụng với bộ từ công việc.
+const ORDER = ['small', 'top1', 'meet', 'top2', 'top3', 'core', 'top4', 'task', 'top5', 'design', 'top6', 'dev'];
+const ALL = [...RAW, ...TOP];
+export const VOCAB = ORDER.flatMap((d) => ALL.filter((r) => r[0] === d))
+  .map(([deck, en, vi, ipa, ex, exVi, pic]) => ({ deck, en, vi, ipa, ex, exVi, pic }));
 
 // Mẫu câu = ngữ pháp học qua câu dùng hằng ngày. "week" = tuần học trong lộ trình.
 // practice: [tiếng Việt, đáp án | đáp án khác | ...]
@@ -730,4 +736,87 @@ export const TOPICS = [
   { t: 'Góp ý một website', q: 'Give feedback on a website you use often.', guide: ['Which website is it?', 'What do you like about the design?', 'What would you change?'], starters: ['I often use ...', 'I like the ...', 'I would change ...'] },
   { t: 'Kế hoạch tuần này', q: 'What are your plans for this week?', guide: ['What are the main tasks?', 'Are there any deadlines?', 'Any meetings?'], starters: ['This week, I need to ...', 'The deadline for ... is ...', 'I have a meeting on ...'] },
   { t: 'Nơi làm việc', q: 'Describe the place where you work.', guide: ['Do you work at home or in an office?', 'What is on your desk?', 'Do you like it?'], starters: ['I usually work ...', 'On my desk, there is ...', 'I like it because ...'] },
+];
+
+// Trả lời ngắn: câu hỏi hay gặp + khung câu có chỗ trống (…) + ví dụ đã điền.
+// [câu hỏi, nghĩa, giọng, [[khung, nghĩa khung, ví dụ], ...]]
+export const ANSWERS = [
+  { group: 'Tiến độ công việc', items: [
+    ['Is it done?', 'Xong chưa?', 'en-US', [
+      ["Yes, it's done. I …", 'Rồi, xong rồi. Tôi …', "Yes, it's done. I sent it this morning."],
+      ["Not yet. I'll finish it by …", 'Chưa. Tôi sẽ xong trước …', "Not yet. I'll finish it by 3 p.m."],
+      ['Almost. I just need to …', 'Gần xong. Tôi chỉ cần …', 'Almost. I just need to check the colors.']]],
+    ['What are you working on?', 'Bạn đang làm gì?', 'en-GB', [
+      ["I'm working on …", 'Tôi đang làm …', "I'm working on the new banners."],
+      ["Today, I'm going to …", 'Hôm nay tôi sẽ …', "Today, I'm going to finish the homepage."]]],
+    ['When can you finish it?', 'Khi nào bạn làm xong?', 'en-US', [
+      ['I can finish it by …', 'Tôi có thể xong trước …', 'I can finish it by Friday.'],
+      ['I need … more days.', 'Tôi cần thêm … ngày.', 'I need two more days.'],
+      ["I'm not sure. I'll let you know by …", 'Tôi chưa chắc. Tôi sẽ báo bạn trước …', "I'm not sure. I'll let you know by tomorrow."]]],
+    ['Any blockers?', 'Có vướng gì không?', 'en-GB', [
+      ['No, everything is fine.', 'Không, mọi thứ ổn.', 'No, everything is fine.'],
+      ["Yes, I'm waiting for …", 'Có, tôi đang chờ …', "Yes, I'm waiting for the final logo."],
+      ['Yes, I need help with …', 'Có, tôi cần giúp về …', 'Yes, I need help with the animation.']]],
+    ['How long will it take?', 'Sẽ mất bao lâu?', 'en-US', [
+      ['It will take about …', 'Sẽ mất khoảng …', 'It will take about two hours.'],
+      ['Maybe … It depends on …', 'Có lẽ … Còn tuỳ vào …', 'Maybe three days. It depends on the feedback.']]],
+    ['Did you send it?', 'Bạn gửi chưa?', 'en-GB', [
+      ['Yes, I sent it to … this morning.', 'Rồi, sáng nay tôi gửi cho … rồi.', 'Yes, I sent it to Sarah this morning.'],
+      ["Not yet. I'll send it …", 'Chưa. Tôi sẽ gửi …', "Not yet. I'll send it after lunch."]]],
+  ] },
+  { group: 'Ý kiến & góp ý', items: [
+    ['What do you think?', 'Bạn nghĩ sao?', 'en-US', [
+      ['I think it looks …', 'Tôi nghĩ nó trông …', 'I think it looks good.'],
+      ['I like …, but …', 'Tôi thích …, nhưng …', 'I like the colors, but the text is small.'],
+      ["I'm not sure. Can I check … first?", 'Tôi chưa chắc. Tôi xem … trước được không?', "I'm not sure. Can I check the brief first?"]]],
+    ['Do you agree?', 'Bạn đồng ý không?', 'en-GB', [
+      ['Yes, I agree.', 'Có, tôi đồng ý.', 'Yes, I agree.'],
+      ['I agree, but maybe we can …', 'Tôi đồng ý, nhưng có lẽ mình có thể …', 'I agree, but maybe we can make it bigger.'],
+      ["Sorry, I don't agree. I think …", 'Xin lỗi, tôi không đồng ý. Tôi nghĩ …', "Sorry, I don't agree. I think the old version is clearer."]]],
+    ['Which option do you prefer?', 'Bạn thích phương án nào hơn?', 'en-US', [
+      ['I prefer option …, because …', 'Tôi chọn phương án …, vì …', "I prefer option A, because it's simpler."],
+      ['Both are good. Maybe …', 'Cả hai đều tốt. Có lẽ …', 'Both are good. Maybe option B for mobile.']]],
+    ['Can you make the logo bigger?', 'Bạn làm logo to hơn được không?', 'en-GB', [
+      ["Sure, I'll … now.", 'Được, tôi … ngay.', "Sure, I'll change it now."],
+      ['Yes. How much bigger? …?', 'Được. To hơn bao nhiêu? …?', 'Yes. How much bigger? Twenty percent?']]],
+    ['Is this clear?', 'Như vậy rõ chưa?', 'en-US', [
+      ["Yes, it's clear. Thank you.", 'Rõ rồi. Cảm ơn bạn.', "Yes, it's clear. Thank you."],
+      ['Mostly. Can you explain … again?', 'Gần hết. Bạn giải thích lại … được không?', 'Mostly. Can you explain the second part again?']]],
+    ['Any questions?', 'Có câu hỏi nào không?', 'en-GB', [
+      ['No questions. Thank you.', 'Không có câu hỏi. Cảm ơn.', 'No questions. Thank you.'],
+      ['Yes, one question. …?', 'Có, một câu hỏi. …?', 'Yes, one question. When is the deadline?']]],
+  ] },
+  { group: 'Khi chưa hiểu / bị hỏi bất ngờ', items: [
+    ['Can you hear me?', 'Bạn nghe tôi nói không?', 'en-US', [
+      ['Yes, I can hear you.', 'Có, tôi nghe được.', 'Yes, I can hear you.'],
+      ["Sorry, you're breaking up. Can you …?", 'Xin lỗi, tiếng bị ngắt. Bạn … được không?', "Sorry, you're breaking up. Can you say that again?"]]],
+    ['Does that make sense?', 'Như vậy hiểu không?', 'en-GB', [
+      ['Yes, that makes sense.', 'Có, hiểu rồi.', 'Yes, that makes sense.'],
+      ["Sorry, I didn't get …. Can you …?", 'Xin lỗi, tôi chưa hiểu …. Bạn … được không?', "Sorry, I didn't get the last part. Can you repeat it?"]]],
+    ['So, can you do it by Monday?', 'Vậy bạn làm xong trước thứ Hai được không?', 'en-US', [
+      ['Yes, I can do it by Monday.', 'Được, tôi xong trước thứ Hai.', 'Yes, I can do it by Monday.'],
+      ["Let me check my tasks. I'll tell you by …", 'Để tôi xem lại việc. Tôi sẽ báo bạn trước …', "Let me check my tasks. I'll tell you by 5 p.m."],
+      ['Monday is difficult. How about …?', 'Thứ Hai thì khó. … được không?', 'Monday is difficult. How about Tuesday?']]],
+    ['Can you explain your design?', 'Bạn giải thích thiết kế của mình được không?', 'en-GB', [
+      ['Sure. The main idea is …', 'Được. Ý chính là …', 'Sure. The main idea is to make it simple.'],
+      ['Of course. First, … Then, …', 'Tất nhiên. Đầu tiên, … Sau đó, …', 'Of course. First, I changed the layout. Then, I updated the colors.']]],
+  ] },
+  { group: 'Small talk', items: [
+    ['How was your weekend?', 'Cuối tuần của bạn thế nào?', 'en-US', [
+      ['It was …. I …', 'Cũng … Tôi …', 'It was nice. I went to the beach.'],
+      ['It was quiet. I just …', 'Yên tĩnh lắm. Tôi chỉ …', 'It was quiet. I just stayed home.']]],
+    ['How are you today?', 'Hôm nay bạn thế nào?', 'en-GB', [
+      ["I'm good, thanks. And you?", 'Tôi ổn, cảm ơn. Còn bạn?', "I'm good, thanks. And you?"],
+      ["A bit tired, but I'm OK. …", 'Hơi mệt, nhưng ổn. …', "A bit tired, but I'm OK. Busy week!"]]],
+    ["What's the weather like there?", 'Thời tiết bên đó thế nào?', 'en-GB', [
+      ["It's … today.", 'Hôm nay trời …', "It's hot and sunny today."],
+      ["It's raining a lot. …", 'Mưa nhiều lắm. …', "It's raining a lot. It's the rainy season here."]]],
+    ['Any plans for the weekend?', 'Cuối tuần có kế hoạch gì không?', 'en-US', [
+      ["I'm going to …", 'Tôi sẽ …', "I'm going to visit my family."],
+      ["Not really. Maybe I'll …", 'Không có gì. Có lẽ tôi sẽ …', "Not really. Maybe I'll watch a movie."]]],
+    ['Where are you from?', 'Bạn đến từ đâu?', 'en-US', [
+      ["I'm from …, in Vietnam.", 'Tôi đến từ …, ở Việt Nam.', "I'm from Ho Chi Minh City, in Vietnam."]]],
+    ['What time is it there?', 'Bên đó mấy giờ rồi?', 'en-GB', [
+      ["It's … here.", 'Ở đây đang …', "It's 4 p.m. here."]]],
+  ] },
 ];

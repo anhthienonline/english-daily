@@ -4,6 +4,7 @@ import { VOCAB, DECKS } from '../data.js';
 import { esc, iconSay, sayBtn, micBtn, runMic, shuffle, tabs, $ } from '../ui.js';
 import { speak } from '../speech.js';
 import { emojiFor, emo } from '../emoji.js';
+import { generate } from '../gemini.js';
 
 const INTERVALS = [0, 1, 2, 4, 7, 15, 30, 60]; // số ngày cho tới lần ôn sau, theo "hộp"
 const idOf = (c) => `${c.deck}|${c.en}`;
@@ -30,7 +31,8 @@ let revealed = false;
 function buildQueue(extraNew = 0) {
   const { due, fresh, newLeft } = queueInfo();
   const deck = S().settings.newDeck;
-  const pool = deck ? fresh.filter((c) => c.deck === deck) : fresh;
+  // Từ của tôi (tự thêm / lấy từ tin nhắn, video) được học trước vì gặp trong công việc thật.
+  const pool = deck ? fresh.filter((c) => c.deck === deck) : [...fresh.filter((c) => c.deck === 'mine'), ...fresh.filter((c) => c.deck !== 'mine')];
   const news = pool.slice(0, newLeft + extraNew);
   queue = [...shuffle(due).map((c) => ({ c, kind: 'review' })), ...news.map((c) => ({ c, kind: 'new' }))];
   pos = 0;
@@ -38,12 +40,13 @@ function buildQueue(extraNew = 0) {
 }
 
 export function render(root, args) {
-  const tab = args[0] === 'list' ? 'list' : '';
+  const tab = ['list', 'text'].includes(args[0]) ? args[0] : '';
   root.innerHTML = `<h1>Vocabulary</h1>
-    ${tabs([['', 'Learn'], ['list', 'List']], tab, 'vocab')}
+    ${tabs([['', 'Learn'], ['list', 'List'], ['text', 'Từ tin nhắn']], tab, 'vocab')}
     <div id="vbody"></div>`;
   const body = $('#vbody', root);
   if (tab === 'list') return renderList(body);
+  if (tab === 'text') return renderText(body);
   buildQueue();
   return renderSession(body);
 }
@@ -179,4 +182,54 @@ function renderList(body) {
     save(); draw();
   });
   draw();
+}
+
+// Dán tin nhắn / email tiếng Anh → AI tìm từ có thể chưa biết → chọn để thêm vào thẻ ôn.
+function renderText(body) {
+  const hasKey = !!S().settings.geminiKey;
+  const known = () => new Set(allCards().map((c) => c.en.toLowerCase()));
+  body.innerHTML = `<div class="card">
+      <p class="lead m0">Dán một tin nhắn, email hoặc mô tả task bằng tiếng Anh. AI sẽ tìm những từ có thể bạn chưa biết, kèm nghĩa và câu ví dụ.</p>
+      ${hasKey ? '' : '<p class="warn">Phần này cần Gemini key (miễn phí). <a href="#settings">Vào Settings để nhập key →</a></p>'}
+      <textarea id="src" rows="6" placeholder="VD: Hi team, could you please double-check the assets before the handoff? The client wants the final files by EOD."></textarea>
+      <div class="row mt"><button class="btn" id="find" ${hasKey ? '' : 'disabled'}>Tìm từ khó</button><span class="muted small">Không gửi thông tin bí mật (mật khẩu, số tài khoản…).</span></div>
+    </div>
+    <div id="res"></div>`;
+  const res = $('#res', body);
+  $('#find', body).addEventListener('click', async (e) => {
+    const text = $('#src', body).value.trim();
+    if (!text) return;
+    const btn = e.currentTarget; btn.disabled = true;
+    res.innerHTML = '<p class="muted">AI đang đọc…</p>';
+    try {
+      const d = await generate({
+        system: `You help a Vietnamese beginner (A1-A2) who works as a designer / front-end developer learn English words from real work messages.
+From the text, pick up to 10 words or short phrases that a beginner probably does not know and that are useful at work. Skip names, brands, URLs and very basic words (the, is, you, good, work, file, send...).
+Use the base form (e.g. "double-check", not "double-checked"). Keep common phrases together (e.g. "end of day", "heads-up").
+Return JSON only: {"words": [{"en": "word or phrase", "vi": "short Vietnamese meaning in this context", "ex": "a short simple example sentence, preferably the sentence from the text", "exVi": "Vietnamese translation of the example"}]}`,
+        messages: [{ role: 'user', text: text.slice(0, 4000) }], temperature: 0.2,
+      });
+      const k = known();
+      const list = (d.words || []).filter((w) => w?.en && w?.vi).map((w) => ({ ...w, have: k.has(String(w.en).toLowerCase()) }));
+      if (!body.isConnected) return;
+      if (!list.length) { res.innerHTML = '<p class="muted">Không tìm thấy từ nào khó. Bạn hiểu hết rồi!</p>'; return; }
+      res.innerHTML = `<div class="card"><h3 class="m0">Chọn từ muốn học</h3>
+        <ul class="pick">${list.map((w, i) => `<li><label><input type="checkbox" data-i="${i}" ${w.have ? 'disabled' : 'checked'}>
+          <span><span><b>${esc(w.en)}</b> — ${esc(w.vi)} ${w.have ? '<span class="badge">Đã có</span>' : ''}</span>${w.ex ? `<span class="muted small">${esc(w.ex)}${w.exVi ? ' · ' + esc(w.exVi) : ''}</span>` : ''}</span></label>${iconSay(w.en)}</li>`).join('')}</ul>
+        <div class="row mt"><button class="btn" id="add">Thêm vào thẻ ôn</button><a class="btn ghost" href="#vocab">Học ngay</a></div><div id="added"></div></div>`;
+      $('#add', res).addEventListener('click', () => {
+        const picked = [...res.querySelectorAll('input[data-i]:checked')].map((c) => list[+c.dataset.i]);
+        let n = 0;
+        for (const w of picked) {
+          if (S().myWords.some((x) => x.en.toLowerCase() === w.en.toLowerCase())) continue;
+          S().myWords.push({ en: w.en, vi: w.vi, ex: w.ex || '', exVi: w.exVi || '' }); n++;
+        }
+        save();
+        res.querySelectorAll('input[data-i]:checked').forEach((c) => { c.checked = false; c.disabled = true; });
+        $('#added', res).innerHTML = `<p class="good-text mt">Đã thêm ${n} từ vào "Từ của tôi". App sẽ đưa vào phần học từ mới.</p>`;
+      });
+    } catch (err) {
+      if (body.isConnected) res.innerHTML = `<p class="warn">${esc(err.message)}</p>`;
+    } finally { btn.disabled = false; }
+  });
 }

@@ -24,6 +24,12 @@ Mỗi ngày chỉ cần mở **Today** → bấm **Start**. App dẫn qua 5 bài
 
 Thanh trên cùng cho biết đang ở bài mấy; bấm **Next** / **Skip** để đi tiếp. Lộ trình, Câu cứu nguy, Viết giúp, Cài đặt nằm trong **More**.
 
+## Từ vựng (Learn → Vocabulary)
+
+- 428 từ: **300 từ nói thông dụng** (6 bộ: người & công việc, thời gian, động từ, tính từ & cảm xúc, đồ vật & nơi chốn, từ nối & câu ngắn) xen kẽ với từ công việc (meeting, task, design, dev). Mỗi từ có hình, phiên âm, câu ví dụ.
+- **Từ tin nhắn**: dán tin nhắn / email tiếng Anh, AI (Gemini) tìm từ khó kèm nghĩa và câu ví dụ, chọn để thêm vào thẻ ôn.
+- "Từ của tôi" (tự thêm, lấy từ tin nhắn, lưu từ video) được học trước các từ khác.
+
 ## Bí quyết học (Learn → Bí quyết học)
 
 Kiến thức ngắn: hiểu đúng khi bắt đầu, não học ngôn ngữ thế nào, phản xạ tiếng Anh và cách luyện, luyện nghe, phát âm (lỗi người Việt hay gặp), dùng tiếng Anh trong meeting, một ngày học mẫu 25 phút, sai lầm hay gặp, theo dõi tiến bộ. Mỗi phần có câu mẫu để nghe và nút mở bài luyện tương ứng.
@@ -31,6 +37,7 @@ Kiến thức ngắn: hiểu đúng khi bắt đầu, não học ngôn ngữ th�
 ## Luyện nói (cho người ít nói, phát âm chưa chuẩn)
 
 - **So sánh giọng**: mỗi lần bấm Nói, app ghi âm lại. Bấm "Mẫu → Tôi" để nghe giọng mẫu rồi giọng mình liền nhau và tự tìm chỗ khác.
+- **Trả lời ngắn** (Speak → Trả lời ngắn): cho người ít nói. App hỏi câu hay gặp khi họp ("Is it done?", "Any questions?"…), đưa sẵn 2–3 khung câu có chỗ trống — chọn khung, điền, nói to. Có AI sửa câu nếu có key.
 - **Phản xạ nhanh**: app hỏi như trong meeting, micro tự bật, đo số giây tới khi bạn bắt đầu nói. Mục tiêu dưới 3 giây. Bí thì nói câu câu giờ ("Let me think.").
 - **Nói 1 phút**: mỗi ngày một chủ đề, nói liên tục 60 giây; app đếm số từ/phút, Gemini sửa lỗi và đưa bản nói đã sửa để đọc to.
 
