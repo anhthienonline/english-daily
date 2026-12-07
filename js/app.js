@@ -394,7 +394,7 @@ function drawAccount(box) {
   draw();
 }
 
-function renderSettings(root) {
+function renderSettings(root, args = []) {
   const st = S().settings;
   const voiceSel = (lang) => {
     const vs = voicesFor(lang);
@@ -433,8 +433,21 @@ function renderSettings(root) {
       <label class="btn ghost">Khôi phục từ file<input type="file" id="imp" accept="application/json" hidden></label>
       <button class="btn danger" id="reset">Xóa toàn bộ tiến độ</button></div>
       <p class="small" id="bres"></p>
+    </div>
+    <div class="card" id="credits">
+      <h3>Giới thiệu & nguồn</h3>
+      <p class="muted small m0">English Daily: app tự học tiếng Anh cho người đi làm. © 2026 Thien Ho.</p>
+      <ul class="credits">
+        <li><b>Video:</b> <a href="https://learningenglish.voanews.com" target="_blank" rel="noopener">VOA Learning English</a> – “Let's Learn English” (public domain, chính phủ Mỹ). Lời thoại tạo bằng Whisper, bản dịch tiếng Việt do AI làm.</li>
+        <li><b>Hình minh hoạ:</b> <a href="https://openmoji.org" target="_blank" rel="noopener">OpenMoji</a> – the open-source emoji and icon project. Giấy phép <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</li>
+        <li><b>Phiên âm:</b> <a href="https://dictionaryapi.dev" target="_blank" rel="noopener">Free Dictionary API</a>.</li>
+        <li><b>Font:</b> <a href="https://fonts.google.com/specimen/Be+Vietnam+Pro" target="_blank" rel="noopener">Be Vietnam Pro</a> (SIL Open Font License).</li>
+        <li><b>AI:</b> Google Gemini (dùng key của bạn). <b>Đăng nhập & đồng bộ:</b> Firebase.</li>
+      </ul>
     </div>`;
   drawProfile($('#prof', root));
+  // Footer → Nguồn: cuộn tới mục Giới thiệu & nguồn (sau khi route cuộn lên đầu).
+  if (args[0] === 'credits') setTimeout(() => $('#credits', root)?.scrollIntoView({ block: 'start' }), 0);
   drawAccount($('#acct', root));
   $('#accent', root).value = st.accent;
   const set = (k, v) => { st[k] = v; save(); };

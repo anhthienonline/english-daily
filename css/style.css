@@ -629,3 +629,5 @@ body.qa-open { overflow: hidden; }
 .me-link.login { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--accent); border-radius: 999px; color: var(--accent); font-weight: 600; font-size: .9rem; line-height: 1.2; text-decoration: none; }
 .me-link.login svg { width: 16px; height: 16px; }
 #prof[hidden], #nav a.me[hidden], .me-link[hidden] { display: none !important; }
+.credits { margin: 10px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: .92rem; }
+#credits { scroll-margin-top: 16px; }

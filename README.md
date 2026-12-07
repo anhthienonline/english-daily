@@ -62,7 +62,7 @@ Thời gian phản xạ và số từ/phút được vẽ biểu đồ ở trang
 ## Nguồn hình ảnh (đều miễn phí)
 
 - Ảnh bìa video (`img/v/`): cắt từ chính video VOA Learning English — public domain, dùng tự do.
-- Hình minh hoạ từ vựng, bài học, hội thoại (`img/emoji/`): [OpenMoji](https://openmoji.org) — giấy phép CC BY-SA 4.0, ghi nguồn ở chân trang. Hiển thị giống nhau trên mọi máy.
+- Hình minh hoạ từ vựng, bài học, hội thoại (`img/emoji/`): [OpenMoji](https://openmoji.org) — giấy phép CC BY-SA 4.0, ghi nguồn ở Settings → Giới thiệu & nguồn (link "Nguồn" ở chân trang). Hiển thị giống nhau trên mọi máy.
 - Thêm hình mới: chỉ dùng nguồn miễn phí (public domain / giấy phép mở) và ghi nguồn nếu giấy phép yêu cầu.
 
 ## Lộ trình 12 tuần
