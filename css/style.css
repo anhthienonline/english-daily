@@ -136,6 +136,9 @@ label.inline { display: inline-flex; gap: 8px; align-items: center; }
 
 .flash { text-align: center; padding: 28px 20px; }
 .flash .row { justify-content: center; }
+.pic { width: 96px; height: 96px; margin: 0 auto 12px; display: grid; place-items: center; font-size: 3.4rem; line-height: 1; border-radius: 28px; background: var(--accent-soft); }
+.pic.hide { font-size: 2.4rem; font-weight: 700; color: var(--accent); opacity: .5; }
+.wemo { display: inline-block; width: 1.5em; margin-right: 4px; text-align: center; font-weight: 400; }
 .word { font-size: 2rem; font-weight: 700; display: flex; justify-content: center; align-items: center; gap: 10px; }
 .ipa { color: var(--muted); font-family: "Lucida Sans Unicode", "Arial Unicode MS", system-ui, sans-serif; }
 .ipa.sm { font-size: .85rem; }
@@ -350,9 +353,15 @@ label.inline { max-width: 100%; }
 
 /* ---------- Videos ---------- */
 .vlist { display: grid; gap: 8px; }
-.vcard { display: flex; align-items: center; gap: 14px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; color: var(--ink); text-decoration: none; }
+.vcard { display: flex; align-items: center; gap: 14px; padding: 8px 14px 8px 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; color: var(--ink); text-decoration: none; }
 .vcard:hover { border-color: var(--accent); }
-.vplay { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--accent-soft); color: var(--accent); }
+.vthumb { position: relative; flex: none; width: 112px; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; background: var(--line); }
+.vthumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.vplay { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: rgb(0 0 0 / .5); color: #fff; opacity: .9; transition: background .15s; }
+.vcard:hover .vplay { background: var(--accent); }
+.vdur { position: absolute; right: 5px; bottom: 5px; padding: 1px 5px; border-radius: 5px; background: rgb(0 0 0 / .65); color: #fff; font-size: .72rem; font-variant-numeric: tabular-nums; }
+.lp-art { display: block; width: min(220px, 64%); height: auto; aspect-ratio: 4 / 3; object-fit: cover; margin: 4px auto 12px; border-radius: 16px; box-shadow: 0 8px 24px rgb(0 0 0 / .18); }
+.mini-art { flex: none; width: 48px; height: 36px; object-fit: cover; border-radius: 6px; }
 .vplay svg { width: 16px; height: 16px; }
 .vt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .vwrap { position: sticky; top: 0; z-index: 5; background: var(--bg); padding-bottom: 8px; margin: 0 -2px; }
@@ -404,7 +413,7 @@ label.inline { max-width: 100%; }
   .vgrid .tx li.on .tx-a, .vgrid .tx li:focus-within .tx-a { display: flex; }
   .vgrid .tx-time { display: none; }
 }
-.vplay svg { width: 18px; height: 18px; margin-left: 2px; }
+.vplay svg { width: 16px; height: 16px; margin-left: 2px; }
 
 /* ---------- Màn hình lớn: căn giữa, trang video rộng hơn ---------- */
 @media (min-width: 761px) {
@@ -462,3 +471,13 @@ label.inline { max-width: 100%; }
 @media (max-width: 760px) { #mini { left: 8px; right: 8px; width: auto; bottom: calc(70px + env(safe-area-inset-bottom)); } }
 body:has(#mini:not([hidden])) #main { padding-bottom: calc(160px + env(safe-area-inset-bottom)); }
 @media (min-width: 761px) { body:has(#mini:not([hidden])) #main { padding-bottom: 90px; } }
+
+/* Hình minh hoạ hội thoại */
+.link-card.scene { display: flex; gap: 14px; align-items: flex-start; }
+.scene-pic { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: var(--accent-soft); font-size: 1.7rem; line-height: 1; }
+.h-pic { margin-right: 10px; }
+.av { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 6px; border-radius: 50%; font-size: .66rem; font-weight: 700; vertical-align: middle; background: #e8a13a; color: #fff; }
+.av.you { background: var(--accent); color: var(--accent-ink); }
+.who { display: flex; align-items: center; }
+@media (max-width: 760px) { .lp-art { width: 150px; margin-bottom: 8px; } }
+@media (min-width: 1000px) { .vthumb { width: 136px; } }

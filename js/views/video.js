@@ -11,6 +11,7 @@ const store = () => (S().videos ||= {});
 const rec = (id) => (store()[id] ||= {});
 const PLAY = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>';
 const HEAD = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 15h3v5H5a1 1 0 0 1-1-1zM20 15h-3v5h2a1 1 0 0 0 1-1z" fill="currentColor"/></svg>';
+const thumb = player.thumb;
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 export function render(root, args) {
@@ -49,8 +50,8 @@ function renderList(root, V) {
     </div>
     ${LEVELS.map(([lv, name]) => `<h2>${name}</h2><div class="vlist">${V.filter((v) => v.level === lv).map((v) => `
       <a class="vcard" href="#video/${v.id}">
-        <span class="vplay">${PLAY}</span>
-        <span class="vt"><b>${esc(v.title)}</b><span class="muted small">${esc(v.vi)} · ${fmt(v.dur)}</span></span>
+        <span class="vthumb"><img src="${thumb(v)}" alt="" loading="lazy" width="240" height="180"><span class="vplay">${PLAY}</span><span class="vdur">${fmt(v.dur)}</span></span>
+        <span class="vt"><b>${esc(v.title)}</b><span class="muted small">${esc(v.vi)}</span></span>
         ${status(v)}</a>`).join('')}</div>`).join('')}
     <p class="muted small mt">"Chỉ nghe": phát tiếng nối tiếp, khoá màn hình vẫn nghe được. "Xem liên tục": xem video, hết bài tự sang bài sau. Nguồn: VOA Learning English (miễn phí, dùng tự do).</p>`;
   $('#all', root).addEventListener('click', () => {
@@ -272,7 +273,7 @@ function renderListen(root) {
     }
     if (lastId !== v.id) {
       lastId = v.id; lastLine = -2;
-      body.innerHTML = `<div class="lp-now"><span class="muted small">Bài ${player.st.i + 1}/${player.st.list.length}</span>
+      body.innerHTML = `<img class="lp-art" src="${thumb(v)}" alt="" width="240" height="180"><div class="lp-now"><span class="muted small">Bài ${player.st.i + 1}/${player.st.list.length}</span>
           <b class="lp-title">${esc(v.title)}</b><span class="muted small">${esc(v.vi)}</span></div>
         <input type="range" id="seek" min="0" max="${v.dur}" step="1" value="0" aria-label="Tua">
         <div class="row between small muted"><span id="tcur">0:00</span><span>${fmt(v.dur)}</span></div>

@@ -3,21 +3,24 @@ import { S, bump } from '../store.js';
 import { SCRIPTS } from '../data.js';
 import { esc, iconSay, micBtn, runMic, ICON, $ } from '../ui.js';
 import { speak, stopSpeak } from '../speech.js';
+import { SCENE } from '../emoji.js';
+
+const av = (who, sc) => `<span class="av ${who}" aria-hidden="true">${who === 'you' ? 'Me' : esc(sc.them[0])}</span>`;
 
 export function render(root, args) {
   const sc = SCRIPTS.find((s) => s.id === args[0]);
   if (sc) return renderScript(root, sc);
   root.innerHTML = `<h1>Hội thoại meeting</h1>
-    <div class="grid2">${SCRIPTS.map((s) => `<a class="card link-card" href="#meetings/${s.id}">
+    <div class="grid2">${SCRIPTS.map((s) => `<a class="card link-card scene" href="#meetings/${s.id}"><span class="scene-pic" aria-hidden="true">${SCENE[s.id] || '💬'}</span><div>
       <div class="small muted">${s.accent === 'en-GB' ? 'Giọng Anh (UK)' : 'Giọng Mỹ (US)'} · ${s.lines.length} câu</div>
-      <h3>${esc(s.title)}</h3><p class="muted small">${esc(s.desc)}</p></a>`).join('')}</div>`;
+      <h3>${esc(s.title)}</h3><p class="muted small">${esc(s.desc)}</p></div></a>`).join('')}</div>`;
 }
 
 function renderScript(root, sc) {
   let mode = 'read', showVi = true, hideMine = false, hideTheirs = false, step = 0, playing = false;
   const voiceOf = (who) => (who === 'them' ? sc.accent : S().settings.accent);
   root.innerHTML = `<a href="#meetings" class="back">← Tất cả hội thoại</a>
-    <h1>${esc(sc.title)}</h1>
+    <h1><span class="h-pic" aria-hidden="true">${SCENE[sc.id] || '💬'}</span>${esc(sc.title)}</h1>
     <div class="tabs"><button class="tab on" data-mode="read">Nghe & đọc</button><button class="tab" data-mode="role">Đóng vai</button></div>
     <div id="mbody"></div>`;
   const body = $('#mbody', root);
@@ -33,7 +36,7 @@ function renderScript(root, sc) {
     body.innerHTML = `<div class="row"><button class="btn" id="all">${ICON.play}<span>${playing ? 'Stop' : 'Nghe cả bài'}</span></button>
       <label class="inline"><input type="checkbox" id="vi" ${showVi ? 'checked' : ''}> Hiện tiếng Việt</label></div>
       <div class="card mt"><ul class="dialog">${sc.lines.map(([who, en, vi], k) => `
-        <li class="${who}" data-k="${k}"><div class="who">${who === 'you' ? 'Bạn' : esc(sc.them)}</div>
+        <li class="${who}" data-k="${k}"><div class="who">${av(who, sc)}${who === 'you' ? 'Bạn' : esc(sc.them)}</div>
         <div class="row nowrap">${iconSay(en, { lang: voiceOf(who) })}<div><div>${esc(en)}</div>${showVi ? `<div class="muted small">${esc(vi)}</div>` : ''}</div></div></li>`).join('')}</ul></div>`;
     $('#vi', body).addEventListener('change', (e) => { showVi = e.target.checked; drawRead(); });
     $('#all', body).addEventListener('click', async () => {
@@ -54,7 +57,7 @@ function renderScript(root, sc) {
     body.innerHTML = `<div class="row">
         <label class="inline"><input type="checkbox" id="ht" ${hideTheirs ? 'checked' : ''}> Ẩn chữ của ${esc(sc.them.split(' ')[0])} (luyện nghe)</label>
         <label class="inline"><input type="checkbox" id="hm" ${hideMine ? 'checked' : ''}> Ẩn câu của tôi (chỉ xem tiếng Việt)</label></div>
-      <div class="card mt"><ul class="dialog">${done.map(([who, en]) => `<li class="${who}"><div class="who">${who === 'you' ? 'Bạn' : esc(sc.them)}</div><div>${esc(en)}</div></li>`).join('')}</ul>
+      <div class="card mt"><ul class="dialog">${done.map(([who, en]) => `<li class="${who}"><div class="who">${av(who, sc)}${who === 'you' ? 'Bạn' : esc(sc.them)}</div><div>${esc(en)}</div></li>`).join('')}</ul>
       <div id="cur"></div></div>`;
     $('#ht', body).addEventListener('change', (e) => { hideTheirs = e.target.checked; drawRole(); });
     $('#hm', body).addEventListener('change', (e) => { hideMine = e.target.checked; drawRole(); });
@@ -66,7 +69,7 @@ function renderScript(root, sc) {
     }
     const [who, en, vi] = cur;
     if (who === 'them') {
-      box.innerHTML = `<div class="turn them"><div class="who">${esc(sc.them)}</div>
+      box.innerHTML = `<div class="turn them"><div class="who">${av('them', sc)}${esc(sc.them)}</div>
         ${hideTheirs ? '<p class="muted">(Đang nói… nghe và hiểu ý chính)</p>' : `<p>${esc(en)}</p>`}
         <p class="muted small reveal" hidden>${esc(en)} — ${esc(vi)}</p>
         <div class="row">${iconSay(en, { lang: sc.accent })}<button class="btn ghost sm" id="rev">Xem nghĩa</button><button class="btn" id="go">Next →</button></div></div>`;
@@ -74,7 +77,7 @@ function renderScript(root, sc) {
       $('#rev', box).addEventListener('click', () => { $('.reveal', box).hidden = false; });
       $('#go', box).addEventListener('click', () => { step++; drawRole(); });
     } else {
-      box.innerHTML = `<div class="turn you"><div class="who">Lượt của bạn</div>
+      box.innerHTML = `<div class="turn you"><div class="who">${av('you', sc)}Lượt của bạn</div>
         ${hideMine ? `<p>${esc(vi)}</p><p class="muted small reveal" hidden>${esc(en)}</p>` : `<p class="sentence">${esc(en)}</p><p class="muted small">${esc(vi)}</p>`}
         <div class="row">${micBtn('Nói câu của bạn')}${iconSay(en)}${hideMine ? '<button class="btn ghost sm" id="rev">Xem câu mẫu</button>' : ''}<button class="btn ghost" id="go">Next →</button></div>
         <div id="out"></div></div>`;

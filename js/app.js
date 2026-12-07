@@ -184,7 +184,7 @@ function drawMini() {
   if (miniId !== v.id) {
     miniId = v.id;
     mini.innerHTML = `<button class="mini-pp" id="miniPP" aria-label="Phát / dừng"></button>
-      <a class="mini-t" href="#video/listen"><b>${esc(v.title)}</b><span id="miniLn"></span></a>
+      <img class="mini-art" src="${player.thumb(v)}" alt="" width="48" height="36"><a class="mini-t" href="#video/listen"><b>${esc(v.title)}</b><span id="miniLn"></span></a>
       <button class="icon-btn" id="miniNext" aria-label="Bài tiếp"><svg class="ic" viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z" fill="currentColor"/></svg></button>
       <button class="icon-btn" id="miniX" aria-label="Tắt">✕</button>`;
     $('#miniPP', mini).addEventListener('click', player.toggle);

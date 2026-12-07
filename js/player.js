@@ -10,6 +10,7 @@ a.preload = 'auto';
 export const audio = a;
 
 // list: danh sách bài đang nghe; i: bài hiện tại; rep: số lần nghe mỗi bài; done: đã nghe bài này mấy lần
+export const thumb = (v) => `img/v/${v.id}.jpg`;
 export const st = { list: [], i: 0, rep: 1, done: 0, level: 0, active: false };
 const subs = new Set();
 export const onChange = (f) => { subs.add(f); return () => subs.delete(f); };
@@ -31,7 +32,7 @@ function media() {
   if (!('mediaSession' in navigator)) return;
   const v = current();
   try {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: v.title, artist: "Let's Learn English · VOA", album: 'English Daily · Chỉ nghe' });
+    navigator.mediaSession.metadata = new MediaMetadata({ title: v.title, artist: "Let's Learn English · VOA", album: 'English Daily · Chỉ nghe', artwork: [{ src: new URL(thumb(v), location.href).href, sizes: '240x180', type: 'image/jpeg' }] });
     navigator.mediaSession.setActionHandler('play', () => play());
     navigator.mediaSession.setActionHandler('pause', () => pause());
     navigator.mediaSession.setActionHandler('nexttrack', () => next());
