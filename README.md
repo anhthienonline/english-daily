@@ -91,3 +91,25 @@ Có 2 phần:
 - Tiến độ lưu trong trình duyệt. Vào **Cài đặt → Tải file sao lưu** định kỳ.
 - Thêm/sửa từ vựng, mẫu câu, hội thoại: sửa `js/data.js`.
 - Giọng đọc hay hơn trên Mac: System Settings → Accessibility → Spoken Content → Manage Voices → tải giọng English "Enhanced/Premium", rồi chọn trong Cài đặt của app.
+
+## Đăng nhập & đồng bộ (không bắt buộc)
+
+Không đăng nhập vẫn học bình thường, tiến độ lưu trong trình duyệt. Đăng nhập Google (Settings → Tài khoản & đồng bộ) để dùng chung Từ của tôi, lịch ôn, tiến độ và cài đặt giữa máy tính và điện thoại.
+
+- Dùng Firebase (gói miễn phí): Google Sign-In + Firestore, mỗi người một tài liệu `users/{uid}`.
+- Cấu hình ở `js/firebase-config.js` (`null` = tắt). Cấu hình web không phải bí mật; dữ liệu được bảo vệ bằng Security Rules:
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
+```
+
+- Gộp dữ liệu 2 máy không mất gì (`js/merge.js`): từ của tôi gộp theo từ (từ đã xoá không sống lại), thẻ ôn lấy bản ôn xa hơn, số bài mỗi ngày lấy số lớn hơn.
+- Gemini key và giọng đọc không đồng bộ (mỗi máy tự chọn).
+

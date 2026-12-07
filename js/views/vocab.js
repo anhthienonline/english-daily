@@ -1,5 +1,5 @@
 // Từ vựng: thẻ ghi nhớ + ôn lặp lại ngắt quãng (spaced repetition).
-import { S, save, today, addDays, bump, dayStats } from '../store.js';
+import { S, save, today, addDays, bump, dayStats, addMyWord, removeMyWord } from '../store.js';
 import { VOCAB, DECKS } from '../data.js';
 import { ICON, esc, iconSay, sayBtn, micBtn, runMic, shuffle, tabs, $ } from '../ui.js';
 import { speak } from '../speech.js';
@@ -174,17 +174,16 @@ function renderList(body, mine = false) {
     const f = new FormData(e.target);
     const en = f.get('en').trim(), vi = f.get('vi').trim(), ex = f.get('ex').trim();
     if (!en || !vi) return;
-    if (!S().myWords.some((w) => w.en.toLowerCase() === en.toLowerCase())) S().myWords.push({ en, vi, ex });
-    save(); e.target.reset(); draw(); syncCount(); fillIpa(draw);
+    addMyWord({ en, vi, ex });
+    e.target.reset(); draw(); syncCount(); fillIpa(draw);
   });
   const syncCount = () => { const t = document.querySelector('.tabs a[href="#vocab/mine"]'); if (t) t.textContent = `Từ của tôi (${S().myWords.length})`; };
   $('#list', body).addEventListener('click', (e) => {
     const b = e.target.closest('[data-del]');
     if (!b) return;
     const en = b.dataset.del;
-    S().myWords = S().myWords.filter((w) => w.en !== en);
-    delete S().cards[`mine|${en}`];
-    save(); draw(); syncCount();
+    removeMyWord(en);
+    draw(); syncCount();
   });
   draw();
 }
@@ -226,8 +225,7 @@ Return JSON only: {"words": [{"en": "word or phrase", "vi": "short Vietnamese me
         const picked = [...res.querySelectorAll('input[data-i]:checked')].map((c) => list[+c.dataset.i]);
         let n = 0;
         for (const w of picked) {
-          if (S().myWords.some((x) => x.en.toLowerCase() === w.en.toLowerCase())) continue;
-          S().myWords.push({ en: w.en, vi: w.vi, ex: w.ex || '', exVi: w.exVi || '', ...(w.ipa ? { ipa: String(w.ipa) } : {}) }); n++;
+          if (addMyWord({ en: w.en, vi: w.vi, ex: w.ex || '', exVi: w.exVi || '', ...(w.ipa ? { ipa: String(w.ipa) } : {}) })) n++;
         }
         save(); fillIpa();
         res.querySelectorAll('input[data-i]:checked').forEach((c) => { c.checked = false; c.disabled = true; });

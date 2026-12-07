@@ -1,5 +1,5 @@
 // Thêm nhanh từ lạ ở bất kỳ trang nào: bôi đen (điện thoại: giữ lâu) một từ → nút "+ Từ của tôi".
-import { S, save } from './store.js';
+import { S, addMyWord } from './store.js';
 import { esc, $, ICON, autoFocus } from './ui.js';
 import { generate } from './gemini.js';
 import { speak } from './speech.js';
@@ -122,8 +122,7 @@ function open({ word, ex }) {
     if (!w.en || !w.vi) return;
     if (exVi && w.ex === ex) w.exVi = exVi;
     if (aiIpa && w.en.toLowerCase() === aiEn) w.ipa = aiIpa;
-    if (!S().myWords.some((x) => x.en.toLowerCase() === w.en.toLowerCase())) S().myWords.push(w);
-    save();
+    addMyWord(w);
     ask++;
     added = true;
     fillIpa(() => { if (wrap.hidden) refreshList(); });

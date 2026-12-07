@@ -17,7 +17,8 @@ const DEFAULTS = {
     reflexAI: true,
   },
   cards: {},     // id -> { box, due }
-  myWords: [],   // { en, vi, ex }
+  myWords: [],   // { en, vi, ex, ipa?, t: lúc thêm }
+  removed: {},   // từ của tôi đã xoá: en (chữ thường) -> lúc xoá; để đồng bộ không làm từ sống lại
   days: {},      // 'YYYY-MM-DD' -> { reviewed, learned, pattern, shadow, dictation, ai }
   patterns: {},  // patternId -> { idx: true }
   scores: {},    // 'YYYY-MM-DD' -> { speak, listen: [tổng điểm 0–1, số lần], reflex: [tổng giây, số lần] }
@@ -41,7 +42,40 @@ let state = load();
 export function S() { return state; }
 
 export function save() {
+  state._t = Date.now();
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* bộ nhớ bị chặn */ }
+  window.dispatchEvent(new Event('state-saved'));
+}
+
+// Thay toàn bộ dữ liệu (sau khi gộp với bản trên mạng). Không báo 'state-saved' để khỏi đồng bộ vòng lặp.
+// Sửa ngay trên object cũ để các trang đang mở (giữ tham chiếu S().cards…) không ghi vào bản cũ.
+export function replaceState(s) {
+  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* bỏ qua */ }
+  const n = load();
+  const plain = (o) => o && typeof o === 'object' && !Array.isArray(o);
+  for (const k of Object.keys(n)) {
+    if (plain(state[k]) && plain(n[k])) {
+      for (const x of Object.keys(state[k])) delete state[k][x];
+      Object.assign(state[k], n[k]);
+    } else state[k] = n[k];
+  }
+}
+
+// Thêm / xoá "Từ của tôi". Trả về false nếu từ đã có.
+export function addMyWord(w) {
+  const k = w.en.trim().toLowerCase();
+  if (state.myWords.some((x) => x.en.toLowerCase() === k)) return false;
+  state.myWords.push({ ...w, t: Date.now() });
+  delete state.removed[k];
+  save();
+  return true;
+}
+
+export function removeMyWord(en) {
+  state.myWords = state.myWords.filter((w) => w.en !== en);
+  delete state.cards[`mine|${en}`];
+  state.removed[en.toLowerCase()] = Date.now();
+  save();
 }
 
 export function today(d = new Date()) {

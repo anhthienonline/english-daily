@@ -19,6 +19,7 @@ import * as player from './player.js';
 import { emo } from './emoji.js';
 import { initQuickAdd } from './quickadd.js';
 import { fillIpa, refreshList } from './ipa.js';
+import { syncEnabled, initSync, getUser, getStatus, onSyncChange, signIn, signOutNow, syncNow } from './sync.js';
 
 const ROUTES = {
   today: ['Today', renderToday],
@@ -121,6 +122,12 @@ function route() {
 $('#nav').innerHTML = `<div class="brand">English Daily</div>` + NAV.map(([id, label, ic]) => `<a href="#${id}" data-id="${id}">${icon(ic)}<span>${label}</span></a>`).join('');
 window.addEventListener('hashchange', route);
 initQuickAdd();
+initSync();
+// Có dữ liệu mới từ máy khác: vẽ lại nếu đang ở trang xem (không làm gián đoạn bài đang học).
+addEventListener('synced-data', () => {
+  const h = location.hash.slice(1) || 'today';
+  if (['today', 'learn', 'say', 'hear', 'more', 'progress', 'plan', 'settings', 'vocab/mine', 'vocab/list'].includes(h)) route();
+});
 window.addEventListener('progress', drawFlowBar);
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-say]');
@@ -286,6 +293,41 @@ function renderPlan(root) {
 }
 
 // ---------------- Cài đặt ----------------
+const G_LOGO = '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
+
+// Ô Tài khoản & đồng bộ ở Settings. Không đăng nhập vẫn học bình thường.
+function drawAccount(box) {
+  if (!syncEnabled) {
+    box.innerHTML = `<h3>Tài khoản & đồng bộ</h3><p class="muted small m0">Chưa bật đồng bộ. Tiến độ đang lưu trên máy này (dùng "Sao lưu tiến độ" ở dưới để không mất).</p>`;
+    return;
+  }
+  const draw = () => {
+    if (!box.isConnected) return off();
+    const u = getUser(), s = getStatus();
+    const when = s.at ? new Date(s.at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : '';
+    const line = s.state === 'syncing' ? 'Đang đồng bộ…' : s.state === 'error' ? `<span class="warn">${esc(s.msg)}</span>` : when ? `Đã đồng bộ lúc ${when}` : '';
+    box.innerHTML = `<h3>Tài khoản & đồng bộ</h3>` + (!s.ready ? '<p class="muted small m0">Đang tải…</p>'
+      : u ? `<div class="acct">${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="" width="40" height="40" referrerpolicy="no-referrer">` : ''}
+          <div><b>${esc(u.displayName || u.email || '')}</b><div class="muted small">${esc(u.email || '')}</div></div></div>
+          <p class="small m0">${line}</p>
+          <p class="muted small m0">Từ của tôi, lịch ôn, tiến độ và cài đặt tự đồng bộ giữa các máy đăng nhập cùng tài khoản. Gemini key không đồng bộ (mỗi máy tự nhập).</p>
+          <div class="row"><button class="btn ghost" id="syncNow">Đồng bộ ngay</button><button class="btn ghost" id="signOut">Đăng xuất</button></div>`
+        : `<p class="muted small m0">Đăng nhập để dùng chung Từ của tôi và tiến độ học trên máy tính và điện thoại. <b>Không đăng nhập vẫn học bình thường</b>, chỉ lưu trên máy này.</p>
+          ${s.state === 'error' ? `<p class="warn small m0">${esc(s.msg)}</p>` : ''}
+          <div class="row"><button class="btn gbtn" id="signIn">${G_LOGO}<span>Đăng nhập với Google</span></button></div>
+          <p class="small m0" id="aerr"></p>`);
+    $('#syncNow', box)?.addEventListener('click', () => syncNow());
+    $('#signOut', box)?.addEventListener('click', () => signOutNow());
+    $('#signIn', box)?.addEventListener('click', async (e) => {
+      e.currentTarget.disabled = true;
+      try { await signIn(); } catch (err) { $('#aerr', box).innerHTML = `<span class="warn">Không đăng nhập được: ${esc(err.code || err.message)}</span>`; }
+      finally { const b = $('#signIn', box); if (b) b.disabled = false; }
+    });
+  };
+  const off = onSyncChange(draw);
+  draw();
+}
+
 function renderSettings(root) {
   const st = S().settings;
   const voiceSel = (lang) => {
@@ -293,6 +335,7 @@ function renderSettings(root) {
     return `<select data-voice="${lang}"><option value="">Tự chọn</option>${vs.map((v) => `<option ${st.voices?.[lang] === v.name ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select>`;
   };
   root.innerHTML = `<h1>Settings</h1>
+    <div class="card form" id="acct"></div>
     <div class="card form">
       <h3>Giọng đọc</h3>
       <label>Giọng mặc định <select id="accent"><option value="en-US">Mỹ (US)</option><option value="en-GB">Anh (UK)</option></select></label>
@@ -324,6 +367,7 @@ function renderSettings(root) {
       <button class="btn danger" id="reset">Xóa toàn bộ tiến độ</button></div>
       <p class="small" id="bres"></p>
     </div>`;
+  drawAccount($('#acct', root));
   $('#accent', root).value = st.accent;
   const set = (k, v) => { st[k] = v; save(); };
   $('#accent', root).addEventListener('change', (e) => set('accent', e.target.value));
