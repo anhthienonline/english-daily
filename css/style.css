@@ -484,3 +484,19 @@ body:has(#mini:not([hidden])) #main { padding-bottom: calc(160px + env(safe-area
 .who { display: flex; align-items: center; }
 @media (max-width: 760px) { .lp-art { width: 150px; margin-bottom: 8px; } }
 @media (min-width: 1000px) { .vthumb { width: 136px; } }
+
+/* Today: hình minh hoạ */
+.hello { margin: 0 0 2px; color: var(--muted); font-weight: 600; }
+.tasks .t-ic { position: relative; flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft); font-size: 1.3rem; line-height: 1; }
+.tasks .t-ic .tick { position: absolute; right: -5px; bottom: -5px; width: 18px; height: 18px; border: 2px solid var(--surface); background: var(--surface); }
+.tasks li:not(.done) .t-ic .tick { display: none; }
+.tasks li.done .t-e { filter: grayscale(.6); opacity: .7; }
+.tasks li.done .t-ic .tick { background: var(--good); border-color: var(--surface); }
+.tasks li.done .tick::after { width: 4px; height: 8px; border-width: 0 2px 2px 0; }
+.done-pic { font-size: 2.4rem; line-height: 1; margin-bottom: 4px; }
+.vsug { display: flex; align-items: center; gap: 14px; margin-top: 12px; padding: 8px 14px 8px 8px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-decoration: none; }
+.vsug:hover { border-color: var(--accent); }
+.vsug img { flex: none; width: 104px; height: 78px; object-fit: cover; border-radius: 10px; }
+.vsug-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.vsug-t small { color: var(--muted); font-size: .8rem; }
+.vsug-t span { color: var(--muted); font-size: .88rem; }

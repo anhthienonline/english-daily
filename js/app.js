@@ -72,6 +72,9 @@ const HUBS = {
   more: [['sos', 'Câu cứu nguy', 'Mở sẵn khi họp', 'buoy'], ['ai/write', 'Viết giúp', 'Soạn tin nhắn, giải thích câu', 'pen'], ['plan', 'Lộ trình', '12 tuần', 'map'], ['settings', 'Settings', 'Giọng đọc, AI, sao lưu', 'gear']],
 };
 
+// Hình cho 5 bài của buổi học.
+const LESSON_PIC = { vocab: '📇', pattern: '🧩', shadow: '🦜', talk: '⚡', listen: '🎧' };
+
 // Trang con thuộc nhóm nào (để tô menu và hiện nút quay lại).
 function groupOf(key) {
   if (NAV.some((n) => n[0] === key)) return key;
@@ -208,14 +211,26 @@ function renderToday(root) {
   const next = L.find((t) => !t.done);
   const sk = streak();
   const test = progress.testDue();
+  const h = new Date().getHours();
+  const hello = h < 12 ? ['🌅', 'Good morning!'] : h < 18 ? ['🌤️', 'Good afternoon!'] : ['🌙', 'Good evening!'];
   root.innerHTML = `
+    <p class="hello"><span aria-hidden="true">${hello[0]}</span> ${hello[1]}</p>
     <div class="row between"><h1 class="m0">Today</h1>${sk ? `<span class="pill">${sk} day${sk > 1 ? 's' : ''} streak</span>` : ''}</div>
     <div class="dots" aria-label="${doneN}/${L.length} bài">${L.map((t) => `<i class="${t.done ? 'on' : ''}"></i>`).join('')}</div>
     ${sttSupported ? '' : '<p class="warn">Mở bằng Google Chrome để luyện nói.</p>'}
     ${next ? `<button class="start" id="go">${icon('play')}<span><b>${doneN ? 'Continue' : 'Start'}</b><small>Lesson ${L.indexOf(next) + 1}: ${esc(next.label)}</small></span></button>`
-      : `<div class="start done-card"><b>Done for today!</b><small>Muốn luyện thêm: <a href="#video">Videos</a> · <a href="#talk/minute">Nói 1 phút</a> · <a href="#ai">Nói với AI</a></small></div>`}
-    <ol class="tasks">${L.map((t) => `<li class="${t.done ? 'done' : ''}"><a href="${t.href}" data-lesson="${t.id}"><span class="tick" aria-hidden="true"></span><span class="tl">${esc(t.label)}</span><span class="tp">${t.done ? '' : esc(t.prog)}</span></a></li>`).join('')}</ol>
-    ${test.due ? `<a class="note" href="#progress/test">${icon('chart')}<span>${test.first ? 'Kiểm tra đầu vào' : 'Kiểm tra 2 tuần'} · 10 phút</span><b>Start →</b></a>` : ''}`;
+      : `<div class="start done-card"><span class="done-pic" aria-hidden="true">🎉</span><b>Done for today!</b><small>Muốn luyện thêm: <a href="#video">Videos</a> · <a href="#talk/minute">Nói 1 phút</a> · <a href="#ai">Nói với AI</a></small></div>`}
+    <ol class="tasks">${L.map((t) => `<li class="${t.done ? 'done' : ''}"><a href="${t.href}" data-lesson="${t.id}"><span class="t-ic" aria-hidden="true"><span class="t-e">${LESSON_PIC[t.id] || '📘'}</span><span class="tick"></span></span><span class="tl">${esc(t.label)}</span><span class="tp">${t.done ? '' : esc(t.prog)}</span></a></li>`).join('')}</ol>
+    ${test.due ? `<a class="note" href="#progress/test">${icon('chart')}<span>${test.first ? 'Kiểm tra đầu vào' : 'Kiểm tra 2 tuần'} · 10 phút</span><b>Start →</b></a>` : ''}
+    <div id="vsug"></div>`;
+  player.loadVideos().then((V) => {
+    const box = $('#vsug', root);
+    if (!box?.isConnected) return;
+    const seen = S().videos || {};
+    const v = V.find((x) => !seen[x.id]?.watched) || V[Math.floor(Math.random() * V.length)];
+    box.innerHTML = `<a class="vsug" href="#video/${v.id}"><img src="${player.thumb(v)}" alt="" width="240" height="180">
+      <span class="vsug-t"><small>🎬 Video hôm nay · ${Math.round(v.dur / 60)} phút</small><b>${esc(v.title)}</b><span>${esc(v.vi)}</span></span></a>`;
+  }).catch(() => {});
   $('#go', root)?.addEventListener('click', () => startLesson(next.id));
   root.querySelectorAll('[data-lesson]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); startLesson(a.dataset.lesson); }));
 }
