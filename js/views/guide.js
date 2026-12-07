@@ -1,4 +1,5 @@
 // Bí quyết học: kiến thức ngắn gọn về cách giỏi tiếng Anh, luyện phản xạ, nghe, phát âm, dùng trong meeting.
+import { ipaLine } from '../ipa-sent.js';
 import { esc, iconSay } from '../ui.js';
 import { emo } from '../emoji.js';
 
@@ -84,7 +85,7 @@ export function render(root) {
       <details class="gd card"${k === 2 ? ' open' : ''}>
         <summary><span class="gd-pic" aria-hidden="true">${emo(e)}</span><span class="gd-h"><b>${esc(title)}</b><small>${esc(sub)}</small></span></summary>
         <ul class="gd-pts">${points.map((p) => `<li>${p}</li>`).join('')}</ul>
-        ${examples.length ? `<div class="gd-ex"><div class="muted small">Câu mẫu</div>${examples.map(([en, vi]) => `<div class="row nowrap">${iconSay(en)}<div><div>${esc(en)}</div><div class="muted small">${esc(vi)}</div></div></div>`).join('')}</div>` : ''}
+        ${examples.length ? `<div class="gd-ex"><div class="muted small">Câu mẫu</div>${examples.map(([en, vi]) => `<div class="row nowrap">${iconSay(en)}<div><div>${esc(en)}</div>${ipaLine(en)}<div class="muted small">${esc(vi)}</div></div></div>`).join('')}</div>` : ''}
         ${links.length ? `<div class="row gd-go">${links.map(([h, l]) => `<a class="btn ghost sm" href="${h}">${esc(l)} →</a>`).join('')}</div>` : ''}
       </details>`).join('')}</div>`;
 }

@@ -1,4 +1,5 @@
 // Luyện với AI (Gemini): đóng vai tình huống meeting + trợ lý viết / giải thích.
+import { ipaLine } from '../ipa-sent.js';
 import { S, save, bump } from '../store.js';
 import { SCENARIOS } from '../data.js';
 import { esc, iconSay, ICON, captureSpeech, $ } from '../ui.js';
@@ -201,7 +202,7 @@ function renderWrite(body) {
   });
 }
 
-const pairList = (arr, a = 'en', b = 'vi') => (arr || []).map((x) => `<li><div class="row nowrap">${iconSay(x[a])}<div><div>${esc(x[a])}</div><div class="muted small">${esc(x[b])}</div></div></div></li>`).join('');
+const pairList = (arr, a = 'en', b = 'vi') => (arr || []).map((x) => `<li><div class="row nowrap">${iconSay(x[a])}<div><div>${esc(x[a])}</div>${ipaLine(x[a])}<div class="muted small">${esc(x[b])}</div></div></div></li>`).join('');
 
 function writeResult(mode, d) {
   if (mode === 'write') {
@@ -218,6 +219,6 @@ function writeResult(mode, d) {
       ${d.replies?.length ? `<h2 class="h3">Bạn có thể trả lời</h2><ul class="lines">${pairList(d.replies)}</ul>` : ''}</div>`;
   }
   return `<div class="card mt"><h2 class="h3">Câu bạn sẽ nói</h2><ul class="lines">${pairList(d.lines)}</ul>
-    ${d.questions?.length ? `<h2 class="h3">Họ có thể hỏi</h2><ul class="lines">${d.questions.map((q) => `<li><div class="row nowrap">${iconSay(q.q, { lang: 'en-GB' })}<div><div>${esc(q.q)}</div><div class="muted small">${esc(q.vi)}</div><div class="small">→ ${esc(q.answer)} ${iconSay(q.answer)}</div></div></div></li>`).join('')}</ul>` : ''}
+    ${d.questions?.length ? `<h2 class="h3">Họ có thể hỏi</h2><ul class="lines">${d.questions.map((q) => `<li><div class="row nowrap">${iconSay(q.q, { lang: 'en-GB' })}<div><div>${esc(q.q)}</div>${ipaLine(q.q)}<div class="muted small">${esc(q.vi)}</div><div class="small">→ ${esc(q.answer)} ${iconSay(q.answer)}</div></div></div></li>`).join('')}</ul>` : ''}
     <p class="muted small">Đọc to mỗi câu 3 lần trước khi vào họp.</p></div>`;
 }

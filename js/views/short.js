@@ -1,5 +1,6 @@
 // Trả lời ngắn: app hỏi câu hay gặp, đưa khung câu có sẵn (…) — chỉ cần điền và nói to.
 // Dành cho người ít nói: luôn có khung để bám, trả lời 1–2 câu là đủ.
+import { ipaLine } from '../ipa-sent.js';
 import { S, save, bump } from '../store.js';
 import { ANSWERS } from '../data.js';
 import { esc, iconSay, sayBtn, ICON, captureWithAudio, compareBar, micError, shuffle, $ } from '../ui.js';
@@ -85,7 +86,7 @@ export function render(root) {
       <p class="score ${ok ? 'good' : 'ok'}"><b>${ok ? 'Tốt lắm!' : 'Được rồi'}</b> · ${ok ? 'Bạn đã dùng đúng khung câu.' : 'Thử bám sát khung câu hơn nhé.'}</p>
       <p>Bạn nói: “${esc(said)}”</p>
       <div id="cmp"></div><div id="ai"></div>
-      <div class="row nowrap mt">${iconSay(ex)}${sayBtn(ex, { label: 'Slow', rate: 0.65 })}<div class="small">Câu ví dụ: ${esc(ex)}</div></div>
+      <div class="row nowrap mt">${iconSay(ex)}${sayBtn(ex, { label: 'Slow', rate: 0.65 })}<div class="small">Câu ví dụ: ${esc(ex)}${ipaLine(ex)}</div></div>
       <div class="row center mt"><button class="btn ghost" id="again">Nói lại</button><button class="btn" id="nx">${idx + 1 < round.length ? 'Next →' : 'Xong'}</button></div></div>`;
     out.scrollIntoView({ behavior: 'smooth', block: 'start' });
     if (got.blob) compareBar($('#cmp', out), got.blob, ex);

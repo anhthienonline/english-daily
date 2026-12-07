@@ -1,4 +1,5 @@
 // Luyện âm khó cho người Việt: mỗi bài có cách nói → nghe và chọn → nói từng từ → nói cả câu.
+import { ipaLine } from '../ipa-sent.js';
 import { S, save, bump } from '../store.js';
 import { SOUNDS } from '../sounds.js';
 import { esc, sayBtn, iconSay, runMic, captureSpeech, micError, shuffle, $, ICON } from '../ui.js';
@@ -40,9 +41,9 @@ function renderLesson(root, L) {
     ${L.ear ? `<div class="card"><h2 class="h3">1. Nghe và chọn</h2><p class="muted small">App đọc một từ, bạn chọn từ nghe được. ${ROUNDS} lượt.</p><div id="ear"></div></div>` : ''}
     ${L.sort ? `<div class="card"><h2 class="h3">Chọn cách đọc -ed</h2><p class="muted small">Nhìn chữ cuối của động từ rồi chọn. Sau đó nghe lại để kiểm tra.</p><div id="sort"></div></div>` : ''}
     <div class="card"><h2 class="h3">2. Nói từng từ</h2><p class="muted small">Bấm loa để nghe mẫu, bấm mic rồi nói. App kiểm tra có nghe ra đúng từ không.</p>
-      <ul class="sw">${L.words.map((w, i) => `<li><b>${esc(w)}</b>${sayBtn(w, { label: '' })}<button class="icon-btn mic" data-w="${i}" aria-label="Nói ${esc(w)}">${ICON.mic}</button><span class="sw-out small" id="sw${i}"></span></li>`).join('')}</ul></div>
+      <ul class="sw">${L.words.map((w, i) => `<li><b>${esc(w)}</b>${ipaLine(w, 'span')}${sayBtn(w, { label: '' })}<button class="icon-btn mic" data-w="${i}" aria-label="Nói ${esc(w)}">${ICON.mic}</button><span class="sw-out small" id="sw${i}"></span></li>`).join('')}</ul></div>
     <div class="card"><h2 class="h3">3. Nói cả câu</h2><p class="muted small">Từ bị đỏ là app chưa nghe rõ — thường là do thiếu âm cuối.</p>
-      <ol class="ss">${L.sents.map(([en, vi], i) => `<li><div class="ss-t"><b>${esc(en)}</b><span class="muted small">${esc(vi)}</span></div>
+      <ol class="ss">${L.sents.map(([en, vi], i) => `<li><div class="ss-t"><b>${esc(en)}</b>${ipaLine(en)}<span class="muted small">${esc(vi)}</span></div>
         <div class="row nowrap">${iconSay(en)}${sayBtn(en, { label: 'Slow', rate: 0.6 })}<button class="btn mic sm" data-s="${i}">${ICON.mic}<span>Nói</span></button></div><div id="ss${i}"></div></li>`).join('')}</ol></div>
     <div class="row between mt"><a class="btn ghost" href="#speak/sounds">Tất cả bài</a>${next ? `<a class="btn" href="#speak/sounds/${next.id}">Bài tiếp: ${esc(next.t)} →</a>` : ''}</div>`;
 

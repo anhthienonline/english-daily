@@ -1,4 +1,5 @@
 // Nghe – chép chính tả (dictation): nghe câu, gõ lại, app chỉ ra từ sai.
+import { ipaLine } from '../ipa-sent.js';
 import { S, save, bump, recordScore } from '../store.js';
 import { SOURCES, pool } from '../pool.js';
 import { esc, iconSay, diffHTML, ICON, $, shuffle, autoFocus } from '../ui.js';
@@ -40,7 +41,7 @@ export function render(root, args = []) {
     autoFocus(ta);
     const check = () => {
       const r = bestMatch(item[0], [ta.value]);
-      $('#out', box).innerHTML = `${diffHTML(r)}<p>Câu đúng: <b>${esc(item[0])}</b> ${iconSay(item[0], { lang: langOf(item) })}</p><p class="muted">${esc(item[1])}</p>`;
+      $('#out', box).innerHTML = `${diffHTML(r)}<p>Câu đúng: <b>${esc(item[0])}</b> ${iconSay(item[0], { lang: langOf(item) })}</p>${ipaLine(item[0])}<p class="muted">${esc(item[1])}</p>`;
       if (!checked) { checked = true; bump('dictation'); recordScore('listen', r.score); }
     };
     $('#check', box).addEventListener('click', check);

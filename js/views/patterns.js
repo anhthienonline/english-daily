@@ -1,4 +1,5 @@
 // Mẫu câu: học ngữ pháp qua câu dùng thật, rồi tự dịch Việt → Anh (gõ hoặc nói).
+import { ipaLine } from '../ipa-sent.js';
 import { S, save, bump, weekNo } from '../store.js';
 import { PATTERNS } from '../data.js';
 import { esc, iconSay, sayBtn, ICON, captureSpeech, diffHTML, $, autoFocus } from '../ui.js';
@@ -36,7 +37,7 @@ function renderDetail(root, p) {
     <h1>${esc(p.title)}</h1>
     <div class="card"><p>${p.vi}</p><div class="formula">${esc(p.formula)}</div></div>
     <h2>Ví dụ</h2>
-    <div class="card"><ul class="lines">${p.examples.map(([en, vi]) => `<li><div class="row nowrap">${iconSay(en)}${sayBtn(en, { label: 'Slow', rate: 0.65 })}<div><div>${esc(en)}</div><div class="muted small">${esc(vi)}</div></div></div></li>`).join('')}</ul></div>
+    <div class="card"><ul class="lines">${p.examples.map(([en, vi]) => `<li><div class="row nowrap">${iconSay(en)}${sayBtn(en, { label: 'Slow', rate: 0.65 })}<div><div>${esc(en)}</div>${ipaLine(en)}<div class="muted small">${esc(vi)}</div></div></div></li>`).join('')}</ul></div>
     <h2>Tự dịch sang tiếng Anh</h2>
     <div class="card" id="prac"></div>`;
   const box = $('#prac', root);

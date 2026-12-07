@@ -1,4 +1,5 @@
 // Nghe tốc độ thật: luyện nghe câu nói nhanh (đoán nghĩa trước rồi mới xem chữ), cách nói rút gọn / nối âm, bẫy can–can't, số.
+import { ipaLine } from '../ipa-sent.js';
 import { S, save, bump, recordScore } from '../store.js';
 import { REDUCED, LINKING, TRAPS } from '../sounds.js';
 import { pool } from '../pool.js';
@@ -59,7 +60,7 @@ function renderDrill(body) {
       $('#play', box).disabled = true;
       const up = streak >= 3 && rate < 1.4;
       $('#fres', box).innerHTML = `<p class="${ok ? 'good-text' : 'bad-text'}">${ok ? 'Đúng!' : 'Chưa đúng.'}</p>
-        <p class="fd-en"><b>${esc(en)}</b></p>
+        <p class="fd-en"><b>${esc(en)}</b></p>${ipaLine(en)}
         <div class="row">${sayBtn(en, { label: 'Nghe chậm', rate: 0.8, lang })}${sayBtn(en, { label: `Nghe lại ${rate}×`, rate, lang })}<button class="btn" id="nx">Câu tiếp →</button></div>
         ${up ? `<p class="small good-text">Đúng 3 câu liền! <button class="link" id="faster">Thử nhanh hơn (${rate + 0.2}×)</button></p>` : ''}`;
       $('#nx', box).addEventListener('click', () => { i++; draw(); });
@@ -76,11 +77,11 @@ function renderForms(body) {
     <h2>Nói rút gọn</h2>
     <div class="table-wrap"><table class="list fast-t"><thead><tr><th>Viết</th><th>Nghe giống</th><th>Nghĩa</th><th>Ví dụ</th></tr></thead><tbody>
       ${REDUCED.map(([full, sound, vi, ex, exVi]) => `<tr><td>${esc(full)}</td><td><b>${esc(sound)}</b></td><td>${esc(vi)}</td>
-        <td><div class="row nowrap">${iconSay(ex, { rate: 1.05 })}<div>${esc(ex)}<div class="muted small">${esc(exVi)}</div></div></div></td></tr>`).join('')}
+        <td><div class="row nowrap">${iconSay(ex, { rate: 1.05 })}<div>${esc(ex)}${ipaLine(ex)}<div class="muted small">${esc(exVi)}</div></div></div></td></tr>`).join('')}
     </tbody></table></div>
     <h2>Nối âm</h2>
     <p class="muted small">Phụ âm cuối của từ trước nối vào nguyên âm đầu của từ sau, nghe như một từ dài.</p>
-    <div class="grid2">${LINKING.map(([ph, sound, vi]) => `<div class="card link-row"><div class="row between nowrap"><div><b>${esc(ph)}</b> → <span class="accent-t">${esc(sound)}</span><div class="muted small">${esc(vi)}</div></div>${iconSay(ph, { rate: 1.1 })}</div></div>`).join('')}</div>`;
+    <div class="grid2">${LINKING.map(([ph, sound, vi]) => `<div class="card link-row"><div class="row between nowrap"><div><b>${esc(ph)}</b> → <span class="accent-t">${esc(sound)}</span>${ipaLine(ph)}<div class="muted small">${esc(vi)}</div></div>${iconSay(ph, { rate: 1.1 })}</div></div>`).join('')}</div>`;
 }
 
 function renderTraps(body) {

@@ -1,4 +1,5 @@
 // Tiến bộ: bài kiểm tra định kỳ (2 tuần/lần), điểm luyện tập hằng ngày, ghi âm so sánh, nhật ký meeting.
+import { ipaLine } from '../ipa-sent.js';
 import { S, save, today, addDays, daysBetween } from '../store.js';
 import { VOCAB } from '../data.js';
 import { esc, iconSay, sayBtn, ICON, captureSpeech, micError, diffHTML, tabs, shuffle, $, autoFocus } from '../ui.js';
@@ -163,7 +164,7 @@ function renderTest(body) {
       const [en, vi] = TEST_SPEAK[i];
       let tries = 0;
       body.innerHTML = `<div class="card flash">${header('Phần 1 · Nói', i + 1, TEST_SPEAK.length)}
-        <div class="sentence">${esc(en)}</div><div class="muted">${esc(vi)}</div>
+        <div class="sentence">${esc(en)}</div>${ipaLine(en)}<div class="muted">${esc(vi)}</div>
         <div class="row center mt">${sayBtn(en, { label: 'Nghe mẫu' })}<button class="btn mic" id="mic">${ICON.mic}<span>Nói (còn 2 lần)</span></button></div>
         <div id="out"></div><div class="row center mt"><button class="btn ghost" id="next">${i + 1 < TEST_SPEAK.length ? 'Next →' : 'Sang phần Nghe →'}</button></div></div>`;
       const mic = $('#mic', body), out = $('#out', body);
@@ -205,7 +206,7 @@ function renderTest(body) {
         const r = bestMatch(en, [ta.value]);
         res.listen[i] = r.score;
         ta.disabled = true;
-        $('#out', body).innerHTML = `${diffHTML(r)}<p>Câu đúng: <b>${esc(en)}</b> ${iconSay(en, { lang })}</p>`;
+        $('#out', body).innerHTML = `${diffHTML(r)}<p>Câu đúng: <b>${esc(en)}</b> ${iconSay(en, { lang })}</p>${ipaLine(en)}`;
         $('#check', body).textContent = i + 1 < TEST_LISTEN.length ? 'Next →' : 'Sang phần Từ vựng →';
       };
       $('#check', body).addEventListener('click', check);

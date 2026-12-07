@@ -664,3 +664,10 @@ body.qa-open { overflow: hidden; }
 /* Video: Nghe trước – chữ mờ cho tới khi nghe xong câu */
 .tx.guess li:not(.seen) .tx-s, .tx.guess li:not(.seen) .tx-vi { filter: blur(6px); user-select: none; cursor: pointer; }
 @media (prefers-reduced-motion: no-preference) { .tx-s, .tx-vi { transition: filter .2s; } }
+
+/* Phiên âm câu */
+.ipa-s { font-family: "Lucida Sans Unicode", "Segoe UI", system-ui, sans-serif; font-size: .82rem; color: var(--muted); line-height: 1.4; margin: 2px 0; overflow-wrap: anywhere; }
+.ipa-s:empty { display: none; }
+span.ipa-s { display: inline; margin: 0 .4em; }
+.sentence + .ipa-s { font-size: .92rem; margin-bottom: 6px; }
+body.no-ipa .ipa-s { display: none !important; }

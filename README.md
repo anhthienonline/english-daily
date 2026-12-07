@@ -103,6 +103,15 @@ Có 2 phần:
 - **Bẫy hay gặp**: can / can't, fifteen / fifty.
 - Video có thêm tốc độ 1.25× / 1.5× và **Nghe trước**: chữ lời thoại mờ, nghe xong câu nào mới hiện câu đó (hoặc bấm vào câu).
 
+## Phiên âm câu
+
+Mọi câu tiếng Anh (mẫu câu, nhại theo, Âm khó, họp, SOS, nghe tốc độ thật, Bí quyết…) có một dòng phiên âm IPA (giọng Mỹ) ngay bên dưới. Tắt ở Settings → "Hiện phiên âm dưới câu tiếng Anh".
+
+- Phiên âm lấy từ CMU Pronouncing Dictionary (BSD) qua thư viện `eng_to_ipa` (MIT), đổi ký hiệu cho giống phiên âm từ đơn của app (iː, uː, ɑː, ɜːr…), và dùng dạng đọc nhẹ cho từ chức năng (a /ə/, to /tə/, and /ənd/…).
+- File `js/ipa-dict.js` (~50 KB) chỉ tải khi trang có câu cần phiên âm.
+- Thêm câu mới vào dữ liệu thì chạy lại: `pip install eng_to_ipa && python3 tools/build-ipa.py`. Từ không có trong từ điển (tên riêng) để nguyên chữ.
+- Phiên âm câu ghép từ từng từ, chưa thể hiện nối âm và nhấn câu, nên chỉ để tham khảo.
+
 ## Đăng nhập & đồng bộ (không bắt buộc)
 
 Không đăng nhập vẫn học bình thường, tiến độ lưu trong trình duyệt. Đăng nhập Google (Settings → Tài khoản & đồng bộ) để dùng chung Từ của tôi, lịch ôn, tiến độ và cài đặt giữa máy tính và điện thoại.

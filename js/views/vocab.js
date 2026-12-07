@@ -1,4 +1,5 @@
 // Từ vựng: thẻ ghi nhớ + ôn lặp lại ngắt quãng (spaced repetition).
+import { ipaLine } from '../ipa-sent.js';
 import { S, save, today, addDays, bump, dayStats, addMyWord, removeMyWord } from '../store.js';
 import { VOCAB, DECKS } from '../data.js';
 import { ICON, esc, iconSay, sayBtn, micBtn, runMic, shuffle, tabs, $ } from '../ui.js';
@@ -105,7 +106,7 @@ function renderSession(body) {
         ${c.ipa ? `<div class="ipa">${esc(c.ipa)}</div>` : ''}
         ${show ? `
           <div class="meaning">${esc(c.vi)}</div>
-          ${c.ex ? `<div class="example"><div>${esc(c.ex)} ${iconSay(c.ex)} ${sayBtn(c.ex, { label: 'Slow', rate: 0.65 })}</div>${c.exVi ? `<div class="muted">${esc(c.exVi)}</div>` : ''}</div>` : ''}
+          ${c.ex ? `<div class="example"><div>${esc(c.ex)} ${iconSay(c.ex)} ${sayBtn(c.ex, { label: 'Slow', rate: 0.65 })}</div>${ipaLine(c.ex)}${c.exVi ? `<div class="muted">${esc(c.exVi)}</div>` : ''}</div>` : ''}
           <div class="row">${micBtn('Nói từ này', 'data-mic-word')}${c.ex ? micBtn('Nói câu ví dụ', 'data-mic-ex') : ''}</div>
           <div id="micOut"></div>` : '<p class="muted">Nhớ nghĩa không?</p>'}
       </div>

@@ -1,4 +1,5 @@
 // Phát âm: nhại theo (shadowing), cặp âm dễ nhầm, mẹo phát âm.
+import { ipaLine } from '../ipa-sent.js';
 import { bump } from '../store.js';
 import { PAIRS, TIPS } from '../data.js';
 import { SOURCES, pool } from '../pool.js';
@@ -28,7 +29,7 @@ function renderShadow(body) {
   function draw() {
     const [en, vi, lang] = list[i];
     box.innerHTML = `<div class="small muted">Câu ${i + 1} / ${list.length}</div>
-      <div class="sentence">${esc(en)}</div><div class="muted">${esc(vi)}</div>
+      <div class="sentence">${esc(en)}</div>${ipaLine(en)}<div class="muted">${esc(vi)}</div>
       <div class="row center mt">${sayBtn(en, { lang })}${sayBtn(en, { label: 'Slow', rate: 0.6, lang })}</div>
       <button class="btn mic big-mic" data-mic>${ICON.mic}<span>Speak</span></button>
       <div id="out"></div>

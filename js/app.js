@@ -18,6 +18,7 @@ import * as short from './views/short.js';
 import * as player from './player.js';
 import { emo } from './emoji.js';
 import { initQuickAdd } from './quickadd.js';
+import { initIPA, applyIPASetting } from './ipa-sent.js';
 import { fillIpa, refreshList } from './ipa.js';
 import { profile, setProfile, avatarHTML, AVATARS } from './profile.js';
 import { syncEnabled, initSync, getUser, getStatus, onSyncChange, signIn, signOutNow } from './sync.js';
@@ -157,6 +158,7 @@ addEventListener('synced-data', drawMe);
 window.addEventListener('hashchange', route);
 initQuickAdd();
 // Firebase (~230 KB) tải sau khi trang đã hiện, để mở app nhanh hơn.
+initIPA();
 (window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 2500 }) : (f) => setTimeout(f, 1200))(() => initSync());
 // Có dữ liệu mới từ máy khác: vẽ lại nếu đang ở trang xem (không làm gián đoạn bài đang học).
 addEventListener('synced-data', () => {
@@ -413,6 +415,7 @@ function renderSettings(root, args = []) {
       <div class="row"><button class="btn ghost" id="test">Nghe thử</button></div>
       <label class="inline"><input type="checkbox" id="recOn" ${st.recordOff ? '' : 'checked'}> Ghi âm giọng tôi khi bấm Nói, để nghe lại và so với giọng mẫu</label>
       <label class="inline"><input type="checkbox" id="rAI" ${st.reflexAI === false ? '' : 'checked'}> AI sửa từng câu trả lời trong Phản xạ nhanh (cần Gemini key)</label>
+      <label class="inline"><input type="checkbox" id="sIPA" ${st.sentIPA === false ? '' : 'checked'}> Hiện phiên âm dưới câu tiếng Anh</label>
     </div>
     <div class="card form">
       <h2 class="h3">Học</h2>
@@ -441,7 +444,7 @@ function renderSettings(root, args = []) {
       <ul class="credits">
         <li><b>Video:</b> <a href="https://learningenglish.voanews.com" target="_blank" rel="noopener">VOA Learning English</a> – “Let's Learn English” (public domain, chính phủ Mỹ). Lời thoại tạo bằng Whisper, bản dịch tiếng Việt do AI làm.</li>
         <li><b>Hình minh hoạ:</b> <a href="https://openmoji.org" target="_blank" rel="noopener">OpenMoji</a> – the open-source emoji and icon project. Giấy phép <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</li>
-        <li><b>Phiên âm:</b> <a href="https://dictionaryapi.dev" target="_blank" rel="noopener">Free Dictionary API</a>.</li>
+        <li><b>Phiên âm:</b> từ: <a href="https://dictionaryapi.dev" target="_blank" rel="noopener">Free Dictionary API</a>; câu: <a href="http://www.speech.cs.cmu.edu/cgi-bin/cmudict" target="_blank" rel="noopener">CMU Pronouncing Dictionary</a> (giấy phép BSD), đổi sang IPA bằng <a href="https://github.com/mphilli/English-to-IPA" target="_blank" rel="noopener">eng_to_ipa</a> (MIT). Câu ghép từ phiên âm từng từ nên chỉ để tham khảo.</li>
         <li><b>Font:</b> <a href="https://fonts.google.com/specimen/Be+Vietnam+Pro" target="_blank" rel="noopener">Be Vietnam Pro</a> (SIL Open Font License).</li>
         <li><b>AI:</b> Google Gemini (dùng key của bạn). <b>Đăng nhập & đồng bộ:</b> Firebase.</li>
       </ul>
@@ -459,6 +462,7 @@ function renderSettings(root, args = []) {
   }));
   $('#rate', root).addEventListener('input', (e) => { $('#rateV', root).textContent = e.target.value; set('rate', +e.target.value); });
   $('#recOn', root).addEventListener('change', (e) => set('recordOff', !e.target.checked));
+  $('#sIPA', root).addEventListener('change', (e) => { set('sentIPA', e.target.checked); applyIPASetting(); });
   $('#rAI', root).addEventListener('change', (e) => set('reflexAI', e.target.checked));
   $('#test', root).addEventListener('click', () => speak("Hi! I'll send you the file by end of day."));
   $('#newPerDay', root).addEventListener('change', (e) => set('newPerDay', Math.max(1, Math.min(30, +e.target.value || 8))));
