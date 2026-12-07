@@ -405,3 +405,23 @@ label.inline { max-width: 100%; }
   .vgrid .tx-time { display: none; }
 }
 .vplay svg { width: 18px; height: 18px; margin-left: 2px; }
+
+/* ---------- Màn hình lớn: căn giữa, trang video rộng hơn ---------- */
+@media (min-width: 761px) {
+  #main { justify-self: center; }
+  #main:has(.vgrid) { max-width: 1400px; }
+}
+@media (min-width: 1600px) {
+  html { font-size: 17px; }
+  #main { padding-top: 40px; }
+  .vgrid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 28px; }
+}
+@media (min-width: 2200px) { html { font-size: 19px; } }
+@media (min-width: 1200px) { #main { max-width: 1100px; } }
+@media (min-width: 1600px) { #main { max-width: 1280px; } }
+@media (min-width: 2200px) { #main { max-width: 1500px; } }
+@media (min-width: 1200px) {
+  #main:has(.vgrid) { max-width: 1500px; }
+  .vlist { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+  .hub { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+}
