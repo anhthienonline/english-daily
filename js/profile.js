@@ -1,4 +1,4 @@
-// Hồ sơ: tên + avatar để app chào bạn. Không cần đăng nhập; đăng nhập rồi thì đồng bộ giữa các máy.
+// Hồ sơ: tên + avatar để app chào bạn. Chỉ có khi đã đăng nhập (đồng bộ giữa các máy).
 import { S, save } from './store.js';
 import { getUser } from './sync.js';
 import { esc } from './ui.js';
@@ -11,6 +11,7 @@ const prof = () => (S().profile ||= { name: '', avatar: '' });
 
 export function profile() {
   const p = prof(), u = getUser();
+  if (!u) return { name: '', avatar: '', photo: '' }; // chưa đăng nhập: không có hồ sơ
   return { name: (p.name || u?.displayName || '').trim(), avatar: p.avatar || '', photo: u?.photoURL || '' };
 }
 

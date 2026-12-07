@@ -112,6 +112,6 @@ service cloud.firestore {
 
 - Gộp dữ liệu 2 máy không mất gì (`js/merge.js`): từ của tôi gộp theo từ (từ đã xoá không sống lại), thẻ ôn lấy bản ôn xa hơn, số bài mỗi ngày lấy số lớn hơn.
 - Gemini key và giọng đọc không đồng bộ (mỗi máy tự chọn).
-- **Hồ sơ** (Settings): tên + avatar (ảnh Google, chữ cái đầu hoặc hình OpenMoji). Today chào bằng tên; không cần đăng nhập, đăng nhập rồi thì đồng bộ.
+- **Hồ sơ** (Settings): tên + avatar (ảnh Google, chữ cái đầu hoặc hình OpenMoji). Chỉ có khi đã đăng nhập: Today chào bằng tên, đồng bộ giữa các máy. Chưa đăng nhập thì chỗ đó hiện nút Đăng nhập.
 - Chạy thử ở máy: mở bằng `http://localhost:…` (Firebase cho phép `localhost` sẵn) hoặc thêm `127.0.0.1` vào Authorized domains.
 

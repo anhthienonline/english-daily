@@ -624,3 +624,8 @@ body.qa-open { overflow: hidden; }
 #nav a.me { margin-top: auto; gap: 10px; padding: 8px; font-size: .92rem; }
 #nav a.me span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 760px) { #nav a.me { display: none; } }
+#nav a.me.login { color: var(--accent); font-weight: 600; }
+#nav a.me .me-ic { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--accent-soft); }
+.me-link.login { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--accent); border-radius: 999px; color: var(--accent); font-weight: 600; font-size: .9rem; line-height: 1.2; text-decoration: none; }
+.me-link.login svg { width: 16px; height: 16px; }
+#prof[hidden], #nav a.me[hidden], .me-link[hidden] { display: none !important; }
