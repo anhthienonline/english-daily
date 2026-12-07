@@ -17,7 +17,7 @@ export function render(root, args) {
   load().then((V) => {
     if (!alive) return;
     const v = args[0] && V.find((x) => x.id === args[0]);
-    stop = v ? renderPlayer(root, v) : renderList(root, V);
+    stop = v ? renderPlayer(root, v, V) : renderList(root, V);
   });
   return () => { alive = false; stop?.(); };
 }
@@ -29,18 +29,32 @@ function status(v) {
   return '';
 }
 
+// Tự phát tiếp: nhớ trong Cài đặt; cờ phiên để bài sau tự chạy khi chuyển trang.
+const AUTO_KEY = 'ed-video-autoplay';
+const autoOn = () => !!S().settings.videoAuto;
+function openVideo(v, play = true) {
+  if (play) sessionStorage.setItem(AUTO_KEY, '1');
+  location.hash = `#video/${v.id}`;
+}
+
 function renderList(root, V) {
   root.innerHTML = `<h1>Videos</h1>
     <p class="muted">Phim ngắn về Anna đi làm ở Washington. Nói chậm, rõ.</p>
+    <button class="btn block" id="all">${PLAY}<span>Nghe liên tục</span></button>
     ${LEVELS.map(([lv, name]) => `<h2>${name}</h2><div class="vlist">${V.filter((v) => v.level === lv).map((v) => `
       <a class="vcard" href="#video/${v.id}">
         <span class="vplay">${PLAY}</span>
         <span class="vt"><b>${esc(v.title)}</b><span class="muted small">${esc(v.vi)} · ${fmt(v.dur)}</span></span>
         ${status(v)}</a>`).join('')}</div>`).join('')}
-    <p class="muted small mt">Nguồn: VOA Learning English (miễn phí, dùng tự do).</p>`;
+    <p class="muted small mt">"Nghe liên tục": phát từ bài chưa xem, hết bài tự sang bài sau. Nguồn: VOA Learning English (miễn phí, dùng tự do).</p>`;
+  $('#all', root).addEventListener('click', () => {
+    S().settings.videoAuto = true; save();
+    openVideo(V.find((v) => !store()[v.id]?.watched) || V[0]);
+  });
 }
 
-function renderPlayer(root, v) {
+function renderPlayer(root, v, V) {
+  const k = V.indexOf(v), next = V[k + 1], prev = V[k - 1];
   const r = rec(v.id);
   const L = v.lines;
   let loop = false, stopAt = null, cur = -1, raf = 0, maxT = 0;
@@ -50,6 +64,7 @@ function renderPlayer(root, v) {
     <div class="vbar">
       <label class="inline small">Tốc độ <select id="rate"><option value="1">1×</option><option value="0.85">0.85×</option><option value="0.75">0.75×</option><option value="0.6">0.6×</option></select></label>
       <label class="inline small"><input type="checkbox" id="loop"> Lặp câu</label>
+      <label class="inline small"><input type="checkbox" id="auto"> Tự phát bài tiếp</label>
     </div>
     <p class="vtip small muted" id="tip">Bấm vào câu để nghe lại. Câu đang dừng: bấm vào từ để lưu vào Vocabulary.</p></div>
     <div class="card tx-card"><ol class="tx" id="tx">${L.map(([s, , t], i) => `
@@ -60,8 +75,33 @@ function renderPlayer(root, v) {
     <p class="small muted">Video không chạy? <a href="${esc(v.page)}" target="_blank" rel="noopener">Mở trên trang VOA</a></p>`;
   const vid = $('#v', root), tx = $('#tx', root);
   const items = [...tx.children];
-  vid.playbackRate = 1;
-  $('#rate', root).addEventListener('change', (e) => { vid.playbackRate = +e.target.value; });
+  // Giữ tốc độ đã chọn cho các bài sau.
+  const rate = S().settings.videoRate || 1;
+  $('#rate', root).value = String(rate);
+  vid.defaultPlaybackRate = vid.playbackRate = rate;
+  const autoBox = $('#auto', root);
+  autoBox.checked = autoOn();
+  autoBox.addEventListener('change', () => { S().settings.videoAuto = autoBox.checked; save(); });
+  // Đến từ "Nghe liên tục" hoặc bài trước tự chuyển sang: phát luôn.
+  if (sessionStorage.getItem(AUTO_KEY)) {
+    sessionStorage.removeItem(AUTO_KEY);
+    vid.autoplay = true;
+    vid.play().catch(() => { $('#tip', root).textContent = 'Bấm ▶ để phát (trình duyệt chặn tự phát).'; });
+  }
+  vid.addEventListener('ended', () => {
+    if (!r.watched) { r.watched = true; save(); bump('video'); }
+    if (autoOn() && next && !loop) openVideo(next);
+  });
+  // Nút trên tai nghe / màn hình khoá / phím media.
+  if ('mediaSession' in navigator) {
+    const ms = navigator.mediaSession;
+    try {
+      ms.metadata = new MediaMetadata({ title: v.title, artist: "Let's Learn English · VOA", album: 'English Daily' });
+      ms.setActionHandler('nexttrack', next ? () => openVideo(next) : null);
+      ms.setActionHandler('previoustrack', prev ? () => openVideo(prev) : null);
+    } catch { /* trình duyệt cũ */ }
+  }
+  $('#rate', root).addEventListener('change', (e) => { vid.defaultPlaybackRate = vid.playbackRate = +e.target.value; S().settings.videoRate = +e.target.value; save(); });
   vid.addEventListener('error', () => { $('#tip', root).innerHTML = `<span class="warn">Không tải được video. <a href="${esc(v.page)}" target="_blank" rel="noopener">Mở trên trang VOA</a></span>`; });
 
   $('#loop', root).addEventListener('change', (e) => { loop = e.target.checked; if (loop && cur >= 0) stopAt = L[cur][1]; });
@@ -187,5 +227,7 @@ function renderPlayer(root, v) {
   }
   drawQuiz();
 
-  return () => { cancelAnimationFrame(raf); vid.pause(); vid.removeAttribute('src'); vid.load(); };
+  return () => {
+    if ('mediaSession' in navigator) { try { navigator.mediaSession.setActionHandler('nexttrack', null); navigator.mediaSession.setActionHandler('previoustrack', null); } catch { /* bỏ qua */ } }
+    cancelAnimationFrame(raf); vid.pause(); vid.removeAttribute('src'); vid.load(); };
 }
