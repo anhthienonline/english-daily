@@ -425,3 +425,13 @@ label.inline { max-width: 100%; }
   .vlist { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
   .hub { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 }
+
+/* Footer */
+.foot { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: .82rem; text-align: center; }
+.foot a { color: var(--muted); }
+.foot a:hover { color: var(--accent); }
+/* Footer luôn ở đáy màn hình khi nội dung ngắn */
+#main { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; box-sizing: border-box; }
+#view { margin-bottom: 40px; }
+.foot { margin-top: auto; }
+@media (min-width: 761px) { #main { padding-bottom: 20px; } }

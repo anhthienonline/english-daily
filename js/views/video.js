@@ -5,7 +5,7 @@ import { generate } from '../gemini.js';
 
 let VIDEOS = null;
 const load = async () => (VIDEOS ||= (await import('../videos.js')).VIDEOS);
-const LEVELS = [[1, 'Rất dễ'], [2, 'Dễ'], [3, 'Ở công ty']];
+const LEVELS = [[1, 'Rất dễ'], [2, 'Dễ'], [3, 'Vừa']];
 const store = () => (S().videos ||= {});
 const rec = (id) => (store()[id] ||= {});
 const PLAY = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>';

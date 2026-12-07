@@ -34,7 +34,7 @@ Thời gian phản xạ và số từ/phút được vẽ biểu đồ ở trang
 
 ## Videos (Listen → Videos)
 
-16 phim ngắn "Let's Learn English" của VOA Learning English (nói chậm, có phụ đề sẵn trong hình, nội dung dùng tự do), chia 3 mức: Rất dễ / Dễ / Ở công ty.
+34 phim ngắn "Let's Learn English" của VOA Learning English (nói chậm, có phụ đề sẵn trong hình, nội dung dùng tự do), chia 3 mức: Rất dễ / Dễ / Vừa.
 
 - Lời thoại chia theo câu, câu đang phát được tô sáng. Bấm vào câu để nghe lại đúng câu đó; tick "Lặp câu" để nghe đi nghe lại.
 - Mỗi câu có nút nói theo (app chấm điểm như phần Nhại theo) và nút VI (dịch bằng Gemini, cần key).
