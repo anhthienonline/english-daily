@@ -9,6 +9,7 @@ const CDN = `https://www.gstatic.com/firebasejs/${V}/firebase-`;
 export const syncEnabled = !!FIREBASE?.apiKey;
 
 let fa, ff, auth, db;
+let unsub = null;
 let user = null, ready = false, running = false, again = false, timer = 0, lastAt = 0;
 let status = { state: 'idle', at: 0, msg: '' }; // idle | syncing | ok | error
 const subs = new Set();
@@ -31,7 +32,17 @@ export async function initSync() {
     db = f.getFirestore(fb);
     a.onAuthStateChanged(auth, (u) => {
       user = u; ready = true; emit();
-      if (u) syncNow();
+      unsub?.(); unsub = null;
+      if (!u) return;
+      syncNow();
+      // Nghe thay đổi từ máy khác theo thời gian thực: máy kia vừa lưu là máy này gộp vào ngay.
+      unsub = ff.onSnapshot(ff.doc(db, 'users', u.uid), (snap) => {
+        if (snap.metadata?.hasPendingWrites || !snap.exists()) return; // bản do chính máy này vừa ghi
+        try {
+          const remote = JSON.parse(snap.data().data);
+          if (stable(forCloud(remote)) !== stable(forCloud(S()))) schedule(300);
+        } catch { /* bỏ qua */ }
+      }, () => { /* lỗi nghe: vẫn còn đồng bộ khi lưu / mở lại app */ });
     });
   } catch (e) {
     status = { state: 'error', at: 0, msg: 'Không tải được Firebase. Kiểm tra mạng.' };
