@@ -6,6 +6,10 @@ import * as player from '../player.js';
 
 let VIDEOS = null;
 const load = async () => (VIDEOS ||= (await import('../videos.js')).VIDEOS);
+// Bản dịch tiếng Việt dịch sẵn cho từng câu lời thoại (cùng thứ tự với v.lines).
+let VI = null;
+const loadVi = async () => (VI ||= await import('../videos-vi.js').then((m) => m.VI).catch(() => ({})));
+const viOn = () => !!S().settings.videoVi;
 const LEVELS = [[1, 'Rất dễ'], [2, 'Dễ'], [3, 'Vừa']];
 const store = () => (S().videos ||= {});
 const rec = (id) => (store()[id] ||= {});
@@ -17,7 +21,7 @@ const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(
 export function render(root, args) {
   root.innerHTML = '<p class="muted">Đang tải…</p>';
   let alive = true, stop = null;
-  load().then((V) => {
+  Promise.all([load(), loadVi()]).then(([V]) => {
     if (!alive) return;
     if (args[0] === 'listen') { stop = renderListen(root); return; }
     const v = args[0] && V.find((x) => x.id === args[0]);
@@ -65,6 +69,7 @@ function renderPlayer(root, v, V) {
   player.pause();
   const r = rec(v.id);
   const L = v.lines;
+  const LV = VI?.[v.id] || [];
   let loop = false, stopAt = null, cur = -1, raf = 0, maxT = 0;
   root.innerHTML = `<a href="#video" class="back">← Videos</a>
     <h1>${esc(v.title)}</h1>
@@ -73,11 +78,12 @@ function renderPlayer(root, v, V) {
       <label class="inline small">Tốc độ <select id="rate"><option value="1">1×</option><option value="0.85">0.85×</option><option value="0.75">0.75×</option><option value="0.6">0.6×</option></select></label>
       <label class="inline small"><input type="checkbox" id="loop"> Lặp câu</label>
       <label class="inline small"><input type="checkbox" id="auto"> Tự phát bài tiếp</label>
+      <label class="inline small"><input type="checkbox" id="vi" ${viOn() ? 'checked' : ''}> Tiếng Việt</label>
     </div>
     <p class="vtip small muted" id="tip">Bấm vào câu để nghe lại. Câu đang dừng: bấm vào từ để lưu vào Vocabulary.</p></div>
-    <div class="card tx-card"><ol class="tx" id="tx">${L.map(([s, , t], i) => `
+    <div class="card tx-card"><ol class="tx${viOn() ? ' show-vi' : ''}" id="tx">${L.map(([s, , t], i) => `
       <li data-i="${i}"><button class="tx-time" data-go="${i}" aria-label="Phát câu ${i + 1}">${fmt(s)}</button>
-        <div class="tx-body"><div class="tx-s">${t.split(/(\s+)/).map((w) => (w.trim() ? `<span class="w">${esc(w)}</span>` : w)).join('')}</div></div>
+        <div class="tx-body"><div class="tx-s">${t.split(/(\s+)/).map((w) => (w.trim() ? `<span class="w">${esc(w)}</span>` : w)).join('')}</div>${LV[i] ? `<div class="tx-vi">${esc(LV[i])}</div>` : ''}</div>
         <div class="tx-a"><button class="icon-btn" data-go="${i}" aria-label="Nghe câu này">${ICON.play}</button><button class="icon-btn mic" data-mic="${i}" aria-label="Nói theo câu này">${ICON.mic}</button><button class="icon-btn tr" data-tr="${i}" aria-label="Dịch câu này">VI</button></div><div class="tx-out"></div></li>`).join('')}</ol></div></div>
     <h2>Câu hỏi</h2><div class="card" id="quiz"></div>
     <p class="small muted">Video không chạy? <a href="${esc(v.page)}" target="_blank" rel="noopener">Mở trên trang VOA</a></p>`;
@@ -112,6 +118,7 @@ function renderPlayer(root, v, V) {
   $('#rate', root).addEventListener('change', (e) => { vid.defaultPlaybackRate = vid.playbackRate = +e.target.value; S().settings.videoRate = +e.target.value; save(); });
   vid.addEventListener('error', () => { $('#tip', root).innerHTML = `<span class="warn">Không tải được video. <a href="${esc(v.page)}" target="_blank" rel="noopener">Mở trên trang VOA</a></span>`; });
 
+  $('#vi', root).addEventListener('change', (e) => { S().settings.videoVi = e.target.checked; save(); tx.classList.toggle('show-vi', e.target.checked); });
   $('#loop', root).addEventListener('change', (e) => { loop = e.target.checked; if (loop && cur >= 0) stopAt = L[cur][1]; });
 
   const idxAt = (t) => { let lo = 0, hi = L.length - 1, k = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (L[m][0] <= t + 0.05) { k = m; lo = m + 1; } else hi = m - 1; } return k; };
@@ -176,6 +183,8 @@ function renderPlayer(root, v, V) {
   });
 
   async function translate(i, out) {
+    // Có bản dịch sẵn: bật / tắt tiếng Việt của riêng câu này.
+    if (LV[i]) { items[i].classList.toggle('vi-on'); return; }
     r.tr ||= {};
     if (r.tr[i]) { out.innerHTML = `<p class="tr-vi">${esc(r.tr[i])}</p>`; return; }
     if (!S().settings.geminiKey) { out.innerHTML = '<p class="muted small">Cần Gemini key để dịch: More → Settings.</p>'; return; }
@@ -251,6 +260,7 @@ function renderListen(root) {
         <label class="inline small">Bài <select id="lv"><option value="0">Tất cả</option>${LEVELS.map(([n, t]) => `<option value="${n}">${t}</option>`).join('')}</select></label>
         <label class="inline small">Mỗi bài <select id="rep"><option value="1">nghe 1 lần</option><option value="2">nghe 2 lần</option><option value="3">nghe 3 lần</option></select></label>
         <label class="inline small">Tốc độ <select id="rate"><option value="1">1×</option><option value="0.85">0.85×</option><option value="0.75">0.75×</option></select></label>
+        <label class="inline small"><input type="checkbox" id="lvi" ${viOn() ? 'checked' : ''}> Tiếng Việt</label>
       </div>
       <div id="lpBody"></div>
     </div>`;
@@ -259,6 +269,7 @@ function renderListen(root) {
   $('#rate', root).value = String(S().settings.videoRate || 1);
   $('#lv', root).addEventListener('change', (e) => { S().settings.listen = { ...c, level: +e.target.value, pos: null }; save(); if (player.st.active) player.start({ level: +e.target.value }); else draw(); });
   $('#rep', root).addEventListener('change', (e) => player.setRep(+e.target.value));
+  $('#lvi', root).addEventListener('change', (e) => { S().settings.videoVi = e.target.checked; save(); lastLine = -2; draw(); });
   $('#rate', root).addEventListener('change', (e) => player.setRate(+e.target.value));
   const body = $('#lpBody', root);
   let lastId = null, lastLine = -2;
@@ -282,7 +293,7 @@ function renderListen(root) {
           <button class="lp-play" id="pp" aria-label="Phát / dừng"></button>
           <button class="icon-btn lg" id="next" aria-label="Bài tiếp"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z" fill="currentColor" stroke="currentColor" stroke-width="2"/></svg></button>
         </div>
-        <div class="lp-line"><div class="muted small">Đang nói</div><p id="ln" class="lp-text">…</p></div>
+        <div class="lp-line"><div class="muted small">Đang nói</div><p id="ln" class="lp-text">…</p><p id="lnvi" class="lp-vi"></p></div>
         <div class="row center"><a class="btn ghost sm" href="#video/${v.id}">Mở video + lời thoại</a><button class="btn ghost sm" id="stop">Tắt</button></div>`;
       $('#pp', body).addEventListener('click', player.toggle);
       $('#prev', body).addEventListener('click', player.prev);
@@ -297,7 +308,7 @@ function renderListen(root) {
     if (document.activeElement !== sk) sk.value = Math.floor(a.currentTime);
     $('#tcur', body).textContent = fmt(a.currentTime);
     const k = player.lineAt();
-    if (k !== lastLine) { lastLine = k; $('#ln', body).textContent = k >= 0 ? v.lines[k][2] : '…'; }
+    if (k !== lastLine) { lastLine = k; $('#ln', body).textContent = k >= 0 ? v.lines[k][2] : '…'; $('#lnvi', body).textContent = k >= 0 && viOn() ? (VI?.[v.id]?.[k] || '') : ''; }
   }
   draw();
   return player.onChange(draw);

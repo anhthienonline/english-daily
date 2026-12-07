@@ -559,3 +559,10 @@ body:has(#mini:not([hidden])) #main { padding-bottom: calc(160px + env(safe-area
 .pick label { flex: 1; display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
 .pick label input { margin-top: 4px; }
 .pick label > span { display: flex; flex-direction: column; gap: 2px; }
+
+/* Lời thoại: tiếng Việt dịch sẵn */
+.tx-vi { display: none; margin-top: 2px; color: var(--accent); font-size: .92rem; line-height: 1.45; }
+.tx.show-vi .tx-vi, .tx li.vi-on .tx-vi { display: block; }
+.tx.show-vi li.vi-on .tx-vi { display: none; }
+.lp-vi { margin: 4px 0 0; color: var(--accent); }
+.lp-vi:empty { display: none; }
