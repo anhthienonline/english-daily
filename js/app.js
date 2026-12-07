@@ -12,6 +12,7 @@ import * as ai from './views/ai.js';
 import * as sos from './views/sos.js';
 import * as progress from './views/progress.js';
 import * as talk from './views/talk.js';
+import * as video from './views/video.js';
 
 const ROUTES = {
   today: ['Today', renderToday],
@@ -26,6 +27,7 @@ const ROUTES = {
   speak: ['Phát âm', speakView.render],
   talk: ['Luyện nói', talk.render],
   listen: ['Nghe – chép', listen.render],
+  video: ['Videos', video.render],
   meetings: ['Hội thoại meeting', meetings.render],
   ai: ['Luyện với AI', ai.render],
   sos: ['Câu cứu nguy', sos.render],
@@ -55,6 +57,7 @@ const P = {
   map: '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/>',
   gear: '<circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
   play: '<path d="M7 4l13 8-13 8z"/>',
+  film: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/>',
 };
 const icon = (k, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
 
@@ -64,7 +67,7 @@ const NAV = [['today', 'Today', 'home'], ['learn', 'Learn', 'book'], ['say', 'Sp
 const HUBS = {
   learn: [['vocab', 'Vocabulary', 'Thẻ từ, tự nhắc ôn', 'cards'], ['patterns', 'Mẫu câu', 'Ngữ pháp qua câu thật', 'lines'], ['speak/tips', 'Mẹo phát âm', 'Lỗi hay gặp', 'bulb']],
   say: [['speak', 'Nhại theo', 'Nghe rồi nói lại', 'repeat'], ['talk', 'Phản xạ', 'Trả lời trong 7 giây', 'bolt'], ['talk/minute', 'Nói 1 phút', 'Nói liền một chủ đề', 'timer'], ['meetings', 'Đóng vai meeting', 'Hội thoại mẫu', 'users'], ['ai', 'Nói với AI', 'AI đóng vai đồng nghiệp', 'chat']],
-  hear: [['listen', 'Nghe – chép', 'Nghe rồi gõ lại', 'keys'], ['meetings', 'Nghe hội thoại', 'Giọng Mỹ và Anh', 'users'], ['speak/pairs', 'Cặp âm dễ nhầm', 'ship / sheep', 'pairs']],
+  hear: [['video', 'Videos', 'Phim ngắn có lời thoại', 'film'], ['listen', 'Nghe – chép', 'Nghe rồi gõ lại', 'keys'], ['meetings', 'Nghe hội thoại', 'Giọng Mỹ và Anh', 'users'], ['speak/pairs', 'Cặp âm dễ nhầm', 'ship / sheep', 'pairs']],
   more: [['sos', 'Câu cứu nguy', 'Mở sẵn khi họp', 'buoy'], ['ai/write', 'Viết giúp', 'Soạn tin nhắn, giải thích câu', 'pen'], ['plan', 'Lộ trình', '12 tuần', 'map'], ['settings', 'Settings', 'Giọng đọc, AI, sao lưu', 'gear']],
 };
 
@@ -89,7 +92,7 @@ function route() {
   stopSpeak();
   document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('on', a.dataset.id === group));
   // Nút quay lại về nhóm, chỉ ở trang con cấp 1 (trang chi tiết có nút quay lại riêng).
-  const deep = ['patterns', 'meetings'].includes(r) && args.length;
+  const deep = ['patterns', 'meetings', 'video'].includes(r) && args.length;
   const inFlow = getFlow()?.date === today();
   const showBack = group !== r && !deep && !inFlow && !NAV.some((n) => n[0] === r);
   $('#back').innerHTML = showBack ? `<a href="#${group}" class="back">← ${esc(NAV.find((n) => n[0] === group)[1])}</a>` : '';
@@ -177,7 +180,7 @@ function renderToday(root) {
     <div class="dots" aria-label="${doneN}/${L.length} bài">${L.map((t) => `<i class="${t.done ? 'on' : ''}"></i>`).join('')}</div>
     ${sttSupported ? '' : '<p class="warn">Mở bằng Google Chrome để luyện nói.</p>'}
     ${next ? `<button class="start" id="go">${icon('play')}<span><b>${doneN ? 'Continue' : 'Start'}</b><small>Lesson ${L.indexOf(next) + 1}: ${esc(next.label)}</small></span></button>`
-      : `<div class="start done-card"><b>Done for today!</b><small>Muốn luyện thêm: <a href="#talk/minute">Nói 1 phút</a> · <a href="#ai">Nói với AI</a></small></div>`}
+      : `<div class="start done-card"><b>Done for today!</b><small>Muốn luyện thêm: <a href="#video">Videos</a> · <a href="#talk/minute">Nói 1 phút</a> · <a href="#ai">Nói với AI</a></small></div>`}
     <ol class="tasks">${L.map((t) => `<li class="${t.done ? 'done' : ''}"><a href="${t.href}" data-lesson="${t.id}"><span class="tick" aria-hidden="true"></span><span class="tl">${esc(t.label)}</span><span class="tp">${t.done ? '' : esc(t.prog)}</span></a></li>`).join('')}</ol>
     ${test.due ? `<a class="note" href="#progress/test">${icon('chart')}<span>${test.first ? 'Kiểm tra đầu vào' : 'Kiểm tra 2 tuần'} · 10 phút</span><b>Start →</b></a>` : ''}`;
   $('#go', root)?.addEventListener('click', () => startLesson(next.id));

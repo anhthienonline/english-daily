@@ -1,0 +1,191 @@
+// Video luyện nghe: phim ngắn VOA "Let's Learn English" + lời thoại theo câu, lặp câu, nói theo, câu hỏi.
+import { S, save, bump, recordScore } from '../store.js';
+import { esc, $, ICON, runMic } from '../ui.js';
+import { generate } from '../gemini.js';
+
+let VIDEOS = null;
+const load = async () => (VIDEOS ||= (await import('../videos.js')).VIDEOS);
+const LEVELS = [[1, 'Rất dễ'], [2, 'Dễ'], [3, 'Ở công ty']];
+const store = () => (S().videos ||= {});
+const rec = (id) => (store()[id] ||= {});
+const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>';
+const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+export function render(root, args) {
+  root.innerHTML = '<p class="muted">Đang tải…</p>';
+  let alive = true, stop = null;
+  load().then((V) => {
+    if (!alive) return;
+    const v = args[0] && V.find((x) => x.id === args[0]);
+    stop = v ? renderPlayer(root, v) : renderList(root, V);
+  });
+  return () => { alive = false; stop?.(); };
+}
+
+function status(v) {
+  const r = store()[v.id];
+  if (r?.quiz != null) return `<span class="badge good">${ICON.check} ${r.quiz}/${v.quiz.length}</span>`;
+  if (r?.watched) return '<span class="badge">Đã xem</span>';
+  return '';
+}
+
+function renderList(root, V) {
+  root.innerHTML = `<h1>Videos</h1>
+    <p class="muted">Phim ngắn về Anna đi làm ở Washington. Nói chậm, rõ.</p>
+    ${LEVELS.map(([lv, name]) => `<h2>${name}</h2><div class="vlist">${V.filter((v) => v.level === lv).map((v) => `
+      <a class="vcard" href="#video/${v.id}">
+        <span class="vplay">${PLAY}</span>
+        <span class="vt"><b>${esc(v.title)}</b><span class="muted small">${esc(v.vi)} · ${fmt(v.dur)}</span></span>
+        ${status(v)}</a>`).join('')}</div>`).join('')}
+    <p class="muted small mt">Nguồn: VOA Learning English (miễn phí, dùng tự do).</p>`;
+}
+
+function renderPlayer(root, v) {
+  const r = rec(v.id);
+  const L = v.lines;
+  let loop = false, stopAt = null, cur = -1, raf = 0, maxT = 0;
+  root.innerHTML = `<a href="#video" class="back">← Videos</a>
+    <h1>${esc(v.title)}</h1>
+    <div class="vgrid"><div class="vleft"><div class="vwrap"><video id="v" src="${esc(v.mp4)}" controls playsinline preload="metadata"></video></div>
+    <div class="vbar">
+      <label class="inline small">Tốc độ <select id="rate"><option value="1">1×</option><option value="0.85">0.85×</option><option value="0.75">0.75×</option><option value="0.6">0.6×</option></select></label>
+      <label class="inline small"><input type="checkbox" id="loop"> Lặp câu</label>
+    </div>
+    <p class="vtip small muted" id="tip">Bấm vào câu để nghe lại. Câu đang dừng: bấm vào từ để lưu vào Vocabulary.</p></div>
+    <div class="card tx-card"><ol class="tx" id="tx">${L.map(([s, , t], i) => `
+      <li data-i="${i}"><button class="tx-time" data-go="${i}" aria-label="Phát câu ${i + 1}">${fmt(s)}</button>
+        <div class="tx-body"><div class="tx-s">${t.split(/(\s+)/).map((w) => (w.trim() ? `<span class="w">${esc(w)}</span>` : w)).join('')}</div></div>
+        <div class="tx-a"><button class="icon-btn" data-go="${i}" aria-label="Nghe câu này">${ICON.play}</button><button class="icon-btn mic" data-mic="${i}" aria-label="Nói theo câu này">${ICON.mic}</button><button class="icon-btn tr" data-tr="${i}" aria-label="Dịch câu này">VI</button></div><div class="tx-out"></div></li>`).join('')}</ol></div></div>
+    <h2>Câu hỏi</h2><div class="card" id="quiz"></div>
+    <p class="small muted">Video không chạy? <a href="${esc(v.page)}" target="_blank" rel="noopener">Mở trên trang VOA</a></p>`;
+  const vid = $('#v', root), tx = $('#tx', root);
+  const items = [...tx.children];
+  vid.playbackRate = 1;
+  $('#rate', root).addEventListener('change', (e) => { vid.playbackRate = +e.target.value; });
+  vid.addEventListener('error', () => { $('#tip', root).innerHTML = `<span class="warn">Không tải được video. <a href="${esc(v.page)}" target="_blank" rel="noopener">Mở trên trang VOA</a></span>`; });
+
+  $('#loop', root).addEventListener('change', (e) => { loop = e.target.checked; if (loop && cur >= 0) stopAt = L[cur][1]; });
+
+  const idxAt = (t) => { let lo = 0, hi = L.length - 1, k = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (L[m][0] <= t + 0.05) { k = m; lo = m + 1; } else hi = m - 1; } return k; };
+  function highlight(i) {
+    if (i === cur) return;
+    items[cur]?.classList.remove('on');
+    cur = i;
+    const li = items[i];
+    if (!li) return;
+    li.classList.add('on');
+    if (!vid.paused) {
+      const card = tx.parentElement, b = li.getBoundingClientRect();
+      const inner = card.scrollHeight > card.clientHeight + 4; // máy tính: lời thoại cuộn trong khung
+      const box = inner ? card.getBoundingClientRect() : { top: vid.getBoundingClientRect().bottom, bottom: innerHeight - 90 };
+      if (b.top < box.top || b.bottom > box.bottom) {
+        if (inner) card.scrollTo({ top: li.offsetTop - card.clientHeight / 3, behavior: 'smooth' });
+        else li.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+    }
+  }
+  function tick() {
+    const t = vid.currentTime;
+    if (t > maxT) maxT = t;
+    if (stopAt != null && t >= stopAt) {
+      if (loop && cur >= 0) vid.currentTime = L[cur][0];
+      else { vid.pause(); stopAt = null; }
+    }
+    highlight(idxAt(t));
+    if (!r.watched && maxT > v.dur * 0.8) { r.watched = true; save(); bump('video'); }
+    raf = vid.paused ? 0 : requestAnimationFrame(tick);
+  }
+  vid.addEventListener('play', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); });
+  vid.addEventListener('seeked', () => highlight(idxAt(vid.currentTime)));
+  vid.addEventListener('pause', () => { cancelAnimationFrame(raf); raf = 0; });
+
+  const playLine = (i) => {
+    vid.currentTime = L[i][0];
+    stopAt = L[i][1] + 0.15;
+    highlight(i);
+    vid.play().catch(() => {});
+  };
+
+  tx.addEventListener('click', async (e) => {
+    const go = e.target.closest('[data-go]');
+    if (go) { playLine(+go.dataset.go); return; }
+    const li = e.target.closest('li');
+    if (!li) return;
+    const i = +li.dataset.i, out = $('.tx-out', li), text = L[i][2];
+    const mic = e.target.closest('[data-mic]');
+    if (mic) {
+      e.stopPropagation();
+      vid.pause();
+      const res = await runMic(mic, out, text, { lang: 'en-US' });
+      if (res && res.score >= 0.7) bump('shadow');
+      return;
+    }
+    if (e.target.closest('[data-tr]')) return translate(i, out);
+    // Câu chưa chọn: bấm = phát câu. Câu đang chọn: bấm vào từ = lưu từ.
+    const w = e.target.closest('.w');
+    if (w && li.classList.contains('on') && vid.paused) return addWord(w.textContent.replace(/^[^\w']+|[^\w']+$/g, ''), text, out);
+    if (e.target.closest('.tx-s')) playLine(i);
+  });
+
+  async function translate(i, out) {
+    r.tr ||= {};
+    if (r.tr[i]) { out.innerHTML = `<p class="tr-vi">${esc(r.tr[i])}</p>`; return; }
+    if (!S().settings.geminiKey) { out.innerHTML = '<p class="muted small">Cần Gemini key để dịch: More → Settings.</p>'; return; }
+    out.innerHTML = '<p class="muted small">Đang dịch…</p>';
+    try {
+      const d = await generate({ system: 'Translate the English sentence into natural, simple Vietnamese. Reply JSON {"vi": "..."}', messages: [{ role: 'user', text: `Context: a short video about Anna, who works at a TV studio.\nSentence: ${L[i][2]}` }], temperature: 0.2 });
+      r.tr[i] = d.vi || d.reply || ''; save();
+      out.innerHTML = `<p class="tr-vi">${esc(r.tr[i])}</p>`;
+    } catch (err) { out.innerHTML = `<p class="warn">${esc(err.message)}</p>`; }
+  }
+
+  function addWord(word, sentence, out) {
+    if (!word) return;
+    const has = S().myWords.some((x) => x.en.toLowerCase() === word.toLowerCase());
+    out.innerHTML = has ? `<p class="small"><b>${esc(word)}</b> đã có trong Vocabulary.</p>`
+      : `<form class="addw row nowrap"><b>${esc(word)}</b><input name="vi" placeholder="Nghĩa tiếng Việt" required autocomplete="off"><button class="btn sm">Lưu</button></form>`;
+    const f = $('form', out);
+    if (!f) return;
+    const input = f.elements.vi;
+    if (S().settings.geminiKey) {
+      input.placeholder = 'Đang tra nghĩa…';
+      generate({ system: 'Give the short Vietnamese meaning of the English word as used in the sentence. Reply JSON {"vi": "..."}', messages: [{ role: 'user', text: `Word: ${word}\nSentence: ${sentence}` }], temperature: 0.2 })
+        .then((d) => { if (!input.value) input.value = d.vi || ''; input.placeholder = 'Nghĩa tiếng Việt'; })
+        .catch(() => { input.placeholder = 'Nghĩa tiếng Việt'; });
+    } else input.focus({ preventScroll: true });
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      S().myWords.push({ en: word, vi: input.value.trim(), ex: sentence });
+      save();
+      out.innerHTML = `<p class="small good-text">${ICON.check} Đã lưu <b>${esc(word)}</b> vào Vocabulary.</p>`;
+    });
+  }
+
+  // Câu hỏi hiểu bài
+  const qbox = $('#quiz', root);
+  function drawQuiz() {
+    const picked = [];
+    qbox.innerHTML = v.quiz.map((q, k) => `<div class="q" data-k="${k}"><p><b>${k + 1}. ${esc(q.q)}</b><br><span class="muted small">${esc(q.vi)}</span></p>
+      <div class="opts">${q.opts.map((o, j) => `<button class="opt" data-j="${j}">${esc(o)}</button>`).join('')}</div></div>`).join('') + '<div id="qres"></div>';
+    qbox.addEventListener('click', function onPick(e) {
+      const b = e.target.closest('.opt');
+      if (!b) return;
+      const qd = b.closest('.q'), k = +qd.dataset.k;
+      if (picked[k] != null) return;
+      picked[k] = +b.dataset.j;
+      const ok = picked[k] === v.quiz[k].a;
+      b.classList.add(ok ? 'right' : 'wrong');
+      if (!ok) qd.querySelector(`[data-j="${v.quiz[k].a}"]`).classList.add('right');
+      if (picked.filter((x) => x != null).length === v.quiz.length) {
+        const n = picked.filter((x, i) => x === v.quiz[i].a).length;
+        r.quiz = n; save();
+        recordScore('listen', n / v.quiz.length);
+        $('#qres', qbox).innerHTML = `<p class="mt"><b>Đúng ${n}/${v.quiz.length}.</b> ${n === v.quiz.length ? 'Tuyệt vời!' : 'Xem lại đoạn có câu trả lời rồi làm lại.'}</p><button class="btn ghost sm" id="qagain">Try again</button>`;
+        $('#qagain', qbox).addEventListener('click', () => { qbox.removeEventListener('click', onPick); drawQuiz(); });
+      }
+    });
+  }
+  drawQuiz();
+
+  return () => { cancelAnimationFrame(raf); vid.pause(); vid.removeAttribute('src'); vid.load(); };
+}
