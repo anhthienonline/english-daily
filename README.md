@@ -44,6 +44,12 @@ Thời gian phản xạ và số từ/phút được vẽ biểu đồ ở trang
 - Cuối bài có 3 câu hỏi hiểu bài; điểm tính vào phần Nghe ở trang Progress.
 - Lời thoại được tạo bằng Whisper nên có thể sai vài chữ. Video phát trực tiếp từ máy chủ VOA, cần mạng.
 
+## Nguồn hình ảnh (đều miễn phí)
+
+- Ảnh bìa video (`img/v/`): cắt từ chính video VOA Learning English — public domain, dùng tự do.
+- Hình minh hoạ từ vựng, bài học, hội thoại: emoji có sẵn của hệ điều hành (không kèm file ảnh).
+- Thêm hình mới: chỉ dùng nguồn miễn phí (public domain / giấy phép mở) và ghi nguồn nếu giấy phép yêu cầu.
+
 ## Lộ trình 12 tuần
 
 | Giai đoạn | Tuần | Mục tiêu |

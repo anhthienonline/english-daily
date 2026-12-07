@@ -120,9 +120,27 @@ document.addEventListener('click', (e) => {
   speak(b.dataset.say, { rate: b.dataset.rate ? +b.dataset.rate : undefined, lang: b.dataset.lang || undefined });
 });
 
+// Hình minh hoạ cho từng ô: [emoji, màu nền (hue)]
+const HUB_PIC = {
+  vocab: ['📚', 200], patterns: ['🧩', 140], 'speak/tips': ['💡', 45],
+  speak: ['🦜', 150], talk: ['⚡', 45], 'talk/minute': ['⏱️', 10], meetings: ['👥', 260], ai: ['🤖', 190],
+  listen: ['✍️', 30], 'speak/pairs': ['🚢 🐑', 210],
+  sos: ['🛟', 0], 'ai/write': ['📝', 50], plan: ['🗺️', 120], settings: ['⚙️', 220],
+};
+
 function renderHub(root, g) {
   root.innerHTML = `<h1>${esc(NAV.find((n) => n[0] === g)[1])}</h1>
-    <div class="hub">${HUBS[g].map(([href, t, d, ic]) => `<a class="tile" href="#${href}">${icon(ic)}<b>${esc(t)}</b><span>${esc(d)}</span></a>`).join('')}</div>`;
+    <div class="hub">${HUBS[g].map(([href, t, d]) => {
+      const [e, h] = HUB_PIC[href] || ['📘', 200];
+      const pic = href === 'video' ? '<span class="tile-pic vids" id="hubVids"></span>'
+        : `<span class="tile-pic" style="--h:${h}" aria-hidden="true">${e}</span>`;
+      return `<a class="tile" href="#${href}">${pic}<b>${esc(t)}</b><span>${esc(d)}</span></a>`;
+    }).join('')}</div>`;
+  const vb = $('#hubVids', root);
+  if (vb) player.loadVideos().then((V) => {
+    const pick = [V[0], V[Math.floor(V.length / 2)], V[V.length - 1]];
+    vb.innerHTML = pick.map((v) => `<img src="${player.thumb(v)}" alt="" width="240" height="180">`).join('');
+  }).catch(() => {});
 }
 
 // ---------------- Buổi học hôm nay (5 bài, app dẫn lần lượt) ----------------

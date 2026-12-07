@@ -274,11 +274,11 @@ audio { max-width: 100%; }
 
 .hub { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-top: 8px; }
 @media (max-width: 560px) { .hub { grid-template-columns: 1fr 1fr; gap: 10px; } }
-.tile { display: flex; flex-direction: column; gap: 4px; padding: 18px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; color: var(--ink); text-decoration: none; min-height: 118px; }
+.tile { display: flex; flex-direction: column; gap: 4px; padding: 10px 10px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; color: var(--ink); text-decoration: none; min-height: 118px; }
 .tile:hover { border-color: var(--accent); }
 .tile .ic { width: 28px; height: 28px; color: var(--accent); margin-bottom: 8px; }
-.tile b { font-size: 1.02rem; }
-.tile span { color: var(--muted); font-size: .84rem; line-height: 1.35; }
+.tile b { font-size: 1.02rem; padding: 0 6px; }
+.tile > span:not(.tile-pic) { color: var(--muted); font-size: .84rem; line-height: 1.35; padding: 0 6px; }
 
 .pill { font-size: .82rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
 .dots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 18px 0; }
@@ -435,7 +435,6 @@ label.inline { max-width: 100%; }
 @media (min-width: 1200px) {
   #main:has(.vgrid) { max-width: 1500px; }
   .vlist { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-  .hub { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 }
 
 /* Footer */
@@ -500,3 +499,12 @@ body:has(#mini:not([hidden])) #main { padding-bottom: calc(160px + env(safe-area
 .vsug-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .vsug-t small { color: var(--muted); font-size: .8rem; }
 .vsug-t span { color: var(--muted); font-size: .88rem; }
+
+/* Ô trong Learn / Speak / Listen / More: hình minh hoạ phía trên */
+.tile-pic { display: grid; place-items: center; height: 96px; margin-bottom: 8px; border-radius: 10px; font-size: 2.6rem; line-height: 1; background: hsl(var(--h, 200) 70% 55% / .16); }
+.tile-pic.vids { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; overflow: hidden; background: var(--line); }
+.tile-pic.vids img { width: 100%; height: 100%; object-fit: cover; }
+.hub { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 761px) { .hub { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+@media (min-width: 1200px) { .hub { gap: 20px; } }
+@media (max-width: 560px) { .tile-pic { height: 80px; font-size: 2.2rem; } }
