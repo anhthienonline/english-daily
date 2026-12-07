@@ -20,7 +20,7 @@ export function render(root, args) {
 function renderShadow(body) {
   let list = pool(src), i = 0;
   const counted = new Set();
-  body.innerHTML = `<label class="inline small"> <select id="src">${SOURCES.map(([id, n]) => `<option value="${id}" ${id === src ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+  body.innerHTML = `<label class="inline small"> <select id="src" aria-label="Nguồn câu luyện">${SOURCES.map(([id, n]) => `<option value="${id}" ${id === src ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
     <div class="card flash mt" id="sh"></div>`;
   const box = $('#sh', body);
   function draw() {
@@ -47,7 +47,7 @@ function renderPairs(body) {
   let quiz = null, right = 0, total = 0;
   body.innerHTML = `
     <div class="card">
-      <h3>Kiểm tra tai</h3>
+      <h2 class="h3">Kiểm tra tai</h2>
       <p class="muted small">Nghe và chọn từ đúng.</p>
       <div id="quiz"></div>
     </div>
@@ -96,5 +96,5 @@ function renderPairs(body) {
 }
 
 function renderTips(body) {
-  body.innerHTML = `<div class="grid2">${TIPS.map((t) => `<div class="card"><h3>${esc(t.t)}</h3><p>${esc(t.d)}</p></div>`).join('')}</div>`;
+  body.innerHTML = `<div class="grid2">${TIPS.map((t) => `<div class="card"><h2 class="h3">${esc(t.t)}</h2><p>${esc(t.d)}</p></div>`).join('')}</div>`;
 }

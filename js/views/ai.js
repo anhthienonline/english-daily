@@ -19,7 +19,7 @@ export function render(root, args) {
 
 function renderKeySetup(body, done) {
   body.innerHTML = `<div class="card">
-    <h3>Cần API key Gemini (miễn phí)</h3>
+    <h2 class="h3">Cần API key Gemini (miễn phí)</h2>
     <ol>
       <li>Mở <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> và đăng nhập tài khoản Google.</li>
       <li>Bấm <b>Create API key</b> → copy key (bắt đầu bằng <code>AIza…</code>).</li>
@@ -56,7 +56,7 @@ Rules:
 function renderRoleplay(body) {
   if (!chat) {
     body.innerHTML = `<p class="muted">Chọn tình huống:</p>
-      <div class="grid2">${SCENARIOS.map((s) => `<button class="card link-card left" data-sc="${s.id}"><h3>${esc(s.title)}</h3><p class="muted small">${esc(s.role)}</p></button>`).join('')}</div>`;
+      <div class="grid2">${SCENARIOS.map((s) => `<button class="card link-card left" data-sc="${s.id}"><h2 class="h3">${esc(s.title)}</h2><p class="muted small">${esc(s.role)}</p></button>`).join('')}</div>`;
     body.querySelectorAll('[data-sc]').forEach((b) => b.addEventListener('click', () => {
       chat = { sc: SCENARIOS.find((s) => s.id === b.dataset.sc), msgs: [{ role: 'user', text: '(Start the role-play now. Say your first line. There is no learner message yet.)', hidden: true }] };
       renderRoleplay(body);
@@ -205,19 +205,19 @@ const pairList = (arr, a = 'en', b = 'vi') => (arr || []).map((x) => `<li><div c
 
 function writeResult(mode, d) {
   if (mode === 'write') {
-    return `<div class="card mt"><h3>Bản gửi được ngay</h3><p class="pre">${esc(d.english)}</p>
+    return `<div class="card mt"><h2 class="h3">Bản gửi được ngay</h2><p class="pre">${esc(d.english)}</p>
       <div class="row">${iconSay(d.english)}<button class="btn ghost sm" data-copy="${esc(d.english)}">Copy</button></div>
-      ${d.simple ? `<h3>Bản đơn giản hơn</h3><p class="pre">${esc(d.simple)}</p><div class="row">${iconSay(d.simple)}<button class="btn ghost sm" data-copy="${esc(d.simple)}">Copy</button></div>` : ''}
-      ${d.phrases?.length ? `<h3>Cụm từ nên nhớ</h3><ul class="lines">${pairList(d.phrases)}</ul>` : ''}
+      ${d.simple ? `<h2 class="h3">Bản đơn giản hơn</h2><p class="pre">${esc(d.simple)}</p><div class="row">${iconSay(d.simple)}<button class="btn ghost sm" data-copy="${esc(d.simple)}">Copy</button></div>` : ''}
+      ${d.phrases?.length ? `<h2 class="h3">Cụm từ nên nhớ</h2><ul class="lines">${pairList(d.phrases)}</ul>` : ''}
       ${d.note_vi ? `<p class="fb">${esc(d.note_vi)}</p>` : ''}</div>`;
   }
   if (mode === 'explain') {
-    return `<div class="card mt"><h3>Nghĩa</h3><p>${esc(d.meaning_vi)}</p>
-      ${d.simple_en ? `<h3>Nói đơn giản</h3><p>${esc(d.simple_en)} ${iconSay(d.simple_en)}</p>` : ''}
-      ${d.words?.length ? `<h3>Từ khó</h3><ul class="lines">${pairList(d.words)}</ul>` : ''}
-      ${d.replies?.length ? `<h3>Bạn có thể trả lời</h3><ul class="lines">${pairList(d.replies)}</ul>` : ''}</div>`;
+    return `<div class="card mt"><h2 class="h3">Nghĩa</h2><p>${esc(d.meaning_vi)}</p>
+      ${d.simple_en ? `<h2 class="h3">Nói đơn giản</h2><p>${esc(d.simple_en)} ${iconSay(d.simple_en)}</p>` : ''}
+      ${d.words?.length ? `<h2 class="h3">Từ khó</h2><ul class="lines">${pairList(d.words)}</ul>` : ''}
+      ${d.replies?.length ? `<h2 class="h3">Bạn có thể trả lời</h2><ul class="lines">${pairList(d.replies)}</ul>` : ''}</div>`;
   }
-  return `<div class="card mt"><h3>Câu bạn sẽ nói</h3><ul class="lines">${pairList(d.lines)}</ul>
-    ${d.questions?.length ? `<h3>Họ có thể hỏi</h3><ul class="lines">${d.questions.map((q) => `<li><div class="row nowrap">${iconSay(q.q, { lang: 'en-GB' })}<div><div>${esc(q.q)}</div><div class="muted small">${esc(q.vi)}</div><div class="small">→ ${esc(q.answer)} ${iconSay(q.answer)}</div></div></div></li>`).join('')}</ul>` : ''}
+  return `<div class="card mt"><h2 class="h3">Câu bạn sẽ nói</h2><ul class="lines">${pairList(d.lines)}</ul>
+    ${d.questions?.length ? `<h2 class="h3">Họ có thể hỏi</h2><ul class="lines">${d.questions.map((q) => `<li><div class="row nowrap">${iconSay(q.q, { lang: 'en-GB' })}<div><div>${esc(q.q)}</div><div class="muted small">${esc(q.vi)}</div><div class="small">→ ${esc(q.answer)} ${iconSay(q.answer)}</div></div></div></li>`).join('')}</ul>` : ''}
     <p class="muted small">Đọc to mỗi câu 3 lần trước khi vào họp.</p></div>`;
 }

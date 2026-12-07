@@ -23,7 +23,7 @@ export function render(root, args) {
       const d = doneCount(x), n = x.practice.length;
       return `<a class="card link-card ${x.week === w ? 'current' : ''}" href="#patterns/${x.id}">
         <div class="row between small muted"><span>Tuần ${x.week}</span>${x.week === w ? '<span class="badge new">Tuần này</span>' : ''}</div>
-        <h3>${esc(x.title)}</h3>
+        <h2 class="h3">${esc(x.title)}</h2>
         <div class="bar"><i style="width:${(d / n) * 100}%"></i></div>
         <div class="small muted">${d}/${n} câu đã làm đúng</div></a>`;
     }).join('')}</div>`;

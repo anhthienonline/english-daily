@@ -98,7 +98,7 @@ function renderReflex(body) {
         ${said ? `<p>Bạn nói: “${esc(said)}”</p>` : ''}
         <div id="cmp"></div>
         <div id="ai"></div>
-        <h3 class="mt">Câu trả lời mẫu</h3>
+        <h2 class="h3 mt">Câu trả lời mẫu</h2>
         <ul class="lines">${samples.map((s) => `<li><div class="row nowrap">${iconSay(s)}${sayBtn(s, { label: 'Slow', rate: 0.65 })}<div>${esc(s)}</div></div></li>`).join('')}</ul>
       </div>
       <div class="row center mt"><button class="btn ghost" id="retry">Trả lời lại</button><button class="btn" id="next">${idx + 1 < round.length ? 'Next →' : 'Xem kết quả'}</button></div>`;
@@ -125,7 +125,7 @@ Return JSON only: {"ok": true if the answer fits the question, "better": "a shor
     const timed = results.filter((r) => r.secs != null);
     const avg = timed.length ? timed.reduce((s, r) => s + r.secs, 0) / timed.length : null;
     body.innerHTML = `<div class="card">
-      <h3>Kết quả vòng này</h3>
+      <h2 class="h3">Kết quả vòng này</h2>
       <div class="stats three">
         <div class="stat"><span>Phản xạ trung bình</span><b>${avg == null ? '—' : avg.toFixed(1) + 's'}</b></div>
         <div class="stat"><span>Đã trả lời</span><b>${timed.length}/${round.length}</b></div>
@@ -156,8 +156,8 @@ function renderMinute(body) {
       <h2 class="m0">${esc(tp.t)}</h2>
       <p class="sentence">${esc(tp.q)} ${iconSay(tp.q)}</p>
       <div class="grid2 tight">
-        <div><h3>Gợi ý ý để nói</h3><ul class="lines">${tp.guide.map((g) => `<li><div class="row nowrap">${iconSay(g)}<div>${esc(g)}</div></div></li>`).join('')}</ul></div>
-        <div><h3>Câu mở đầu</h3><ul class="lines">${tp.starters.map((g) => `<li><div class="row nowrap">${iconSay(g.replace(/\.\.\./g, ''))}<div>${esc(g)}</div></div></li>`).join('')}</ul></div>
+        <div><h2 class="h3">Gợi ý ý để nói</h2><ul class="lines">${tp.guide.map((g) => `<li><div class="row nowrap">${iconSay(g)}<div>${esc(g)}</div></div></li>`).join('')}</ul></div>
+        <div><h2 class="h3">Câu mở đầu</h2><ul class="lines">${tp.starters.map((g) => `<li><div class="row nowrap">${iconSay(g.replace(/\.\.\./g, ''))}<div>${esc(g)}</div></div></li>`).join('')}</ul></div>
       </div>
       ${fillerChips()}
       ${last ? `<p class="muted small center">Lần trước: ${last.wpm} từ/phút</p>` : ''}
@@ -215,7 +215,7 @@ function renderMinute(body) {
     if (url) URL.revokeObjectURL(url);
     url = blob ? URL.createObjectURL(blob) : null;
     body.innerHTML = `<div class="card">
-      <h3>${esc(tp.t)}</h3>
+      <h2 class="h3">${esc(tp.t)}</h2>
       <div class="stats three">
         <div class="stat"><span>Số từ</span><b>${words}</b></div>
         <div class="stat"><span>Từ / phút</span><b>${secs >= 10 ? wpm : '—'}</b>${first && first !== talks[talks.length - 1] ? `<span class="delta ${wpm >= first.wpm ? 'up' : 'down'}">${wpm >= first.wpm ? '▲' : '▼'} lần đầu: ${first.wpm}</span>` : ''}</div>
@@ -223,8 +223,8 @@ function renderMinute(body) {
       </div>
       ${secs < 10 ? '<p class="fb">Bài nói dưới 10 giây nên chưa được tính vào trang Tiến bộ. Cố nói hết 60 giây — bí thì dùng câu câu giờ.</p>' : ''}
       ${secs >= 10 && words < 15 ? '<p class="fb">Nói được ít cũng không sao. Lần sau dùng câu mở đầu và câu câu giờ để nói liền mạch hơn — cứ nói tiếp, đừng dừng lại sửa.</p>' : ''}
-      ${url ? `<h3 class="mt">Nghe lại giọng bạn</h3><audio controls src="${url}"></audio><div class="row"><button class="btn ghost sm" id="keep">Lưu vào Ghi âm so sánh</button></div>` : ''}
-      <h3 class="mt">App nghe được</h3><p class="pre">${esc(text || '…')}</p>
+      ${url ? `<h2 class="h3 mt">Nghe lại giọng bạn</h2><audio controls src="${url}"></audio><div class="row"><button class="btn ghost sm" id="keep">Lưu vào Ghi âm so sánh</button></div>` : ''}
+      <h2 class="h3 mt">App nghe được</h2><p class="pre">${esc(text || '…')}</p>
       <p class="muted small">Từ bị chép sai thường là từ cần luyện phát âm.</p>
       <div id="ai"></div>
       <div class="row mt"><button class="btn" id="again">Nói lại chủ đề này</button><button class="btn ghost" id="new">Chủ đề khác</button></div></div>`;
@@ -253,9 +253,9 @@ Return JSON only:
       if (!el.isConnected) return;
       el.innerHTML = `<div class="card inner">
         ${d.good_vi ? `<p class="fb good">${esc(d.good_vi)}</p>` : ''}
-        ${d.mistakes?.length ? `<h3>Sửa lỗi</h3><ul class="lines">${d.mistakes.map((m) => `<li><div><span class="bad-text">${esc(m.you)}</span> → <b>${esc(m.better)}</b> ${iconSay(m.better)}</div><div class="muted small">${esc(m.why_vi)}</div></li>`).join('')}</ul>` : ''}
-        ${d.better ? `<h3>Bài nói đã sửa — đọc to 2 lần</h3><p class="pre">${esc(d.better)}</p><div class="row">${sayBtn(d.better)}${sayBtn(d.better, { label: 'Slow', rate: 0.7 })}</div>` : ''}
-        ${d.extra?.length ? `<h3>Lần sau thử thêm</h3><ul class="lines">${d.extra.map((x) => `<li><div class="row nowrap">${iconSay(x)}<div>${esc(x)}</div></div></li>`).join('')}</ul>` : ''}
+        ${d.mistakes?.length ? `<h2 class="h3">Sửa lỗi</h2><ul class="lines">${d.mistakes.map((m) => `<li><div><span class="bad-text">${esc(m.you)}</span> → <b>${esc(m.better)}</b> ${iconSay(m.better)}</div><div class="muted small">${esc(m.why_vi)}</div></li>`).join('')}</ul>` : ''}
+        ${d.better ? `<h2 class="h3">Bài nói đã sửa — đọc to 2 lần</h2><p class="pre">${esc(d.better)}</p><div class="row">${sayBtn(d.better)}${sayBtn(d.better, { label: 'Slow', rate: 0.7 })}</div>` : ''}
+        ${d.extra?.length ? `<h2 class="h3">Lần sau thử thêm</h2><ul class="lines">${d.extra.map((x) => `<li><div class="row nowrap">${iconSay(x)}<div>${esc(x)}</div></div></li>`).join('')}</ul>` : ''}
         ${d.next_vi ? `<p class="fb">${esc(d.next_vi)}</p>` : ''}</div>`;
     } catch (e) { if (el.isConnected) el.innerHTML = `<p class="warn small">${esc(e.message)}</p>`; }
   }

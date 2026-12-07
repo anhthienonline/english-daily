@@ -115,3 +115,9 @@ service cloud.firestore {
 - **Hồ sơ** (Settings): tên + avatar (ảnh Google, chữ cái đầu hoặc hình OpenMoji). Chỉ có khi đã đăng nhập: Today chào bằng tên, đồng bộ giữa các máy. Chưa đăng nhập thì chỗ đó hiện nút Đăng nhập.
 - Chạy thử ở máy: mở bằng `http://localhost:…` (Firebase cho phép `localhost` sẵn) hoặc thêm `127.0.0.1` vào Authorized domains.
 
+## Hiệu năng, SEO, trợ năng
+
+- `index.html` có `<link rel="modulepreload">` cho mọi module JS import tĩnh từ `js/app.js` để tải song song. Thêm / bỏ `import` thì cập nhật danh sách này.
+- Font Google tải không chặn hiển thị; Firebase tải khi trình duyệt rảnh (sau khi trang đã hiện).
+- Kiểm tra bằng Lighthouse (Performance / Accessibility / Best Practices / SEO) và axe-core (WCAG 2.2 AA) trên tất cả các trang, giao diện sáng và tối.
+

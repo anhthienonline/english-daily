@@ -82,7 +82,7 @@ function renderPlayer(root, v, V) {
       <label class="inline small"><input type="checkbox" id="vi" ${viOn() ? 'checked' : ''}> Tiếng Việt</label>
     </div>
     <p class="vtip small muted" id="tip">Bấm vào câu để nghe lại. Câu đang dừng: bấm vào từ để lưu vào Vocabulary.</p></div>
-    <div class="card tx-card"><ol class="tx${viOn() ? ' show-vi' : ''}" id="tx">${L.map(([s, , t], i) => `
+    <div class="card tx-card" tabindex="0" role="region" aria-label="Lời thoại"><ol class="tx${viOn() ? ' show-vi' : ''}" id="tx">${L.map(([s, , t], i) => `
       <li data-i="${i}"><button class="tx-time" data-go="${i}" aria-label="Phát câu ${i + 1}">${fmt(s)}</button>
         <div class="tx-body"><div class="tx-s">${t.split(/(\s+)/).map((w) => (w.trim() ? `<span class="w">${esc(w)}</span>` : w)).join('')}</div>${LV[i] ? `<div class="tx-vi">${esc(LV[i])}</div>` : ''}</div>
         <div class="tx-a"><button class="icon-btn" data-go="${i}" aria-label="Nghe câu này">${ICON.play}</button><button class="icon-btn mic" data-mic="${i}" aria-label="Nói theo câu này">${ICON.mic}</button><button class="icon-btn tr" data-tr="${i}" aria-label="Dịch câu này">VI</button></div><div class="tx-out"></div></li>`).join('')}</ol></div></div>

@@ -13,7 +13,7 @@ export function render(root, args) {
   root.innerHTML = `<h1>Hội thoại meeting</h1>
     <div class="grid2">${SCRIPTS.map((s) => `<a class="card link-card scene" href="#meetings/${s.id}"><span class="scene-pic" aria-hidden="true">${emo(SCENE[s.id] || '💬')}</span><div>
       <div class="small muted">${s.accent === 'en-GB' ? 'Giọng Anh (UK)' : 'Giọng Mỹ (US)'} · ${s.lines.length} câu</div>
-      <h3>${esc(s.title)}</h3><p class="muted small">${esc(s.desc)}</p></div></a>`).join('')}</div>`;
+      <h2 class="h3">${esc(s.title)}</h2><p class="muted small">${esc(s.desc)}</p></div></a>`).join('')}</div>`;
 }
 
 function renderScript(root, sc) {
@@ -63,7 +63,7 @@ function renderScript(root, sc) {
     $('#hm', body).addEventListener('change', (e) => { hideMine = e.target.checked; drawRole(); });
     const box = $('#cur', body);
     if (!cur) {
-      box.innerHTML = '<div class="center"><h3>Done!</h3><button class="btn" id="again">Try again</button></div>';
+      box.innerHTML = '<div class="center"><h2 class="h3">Done!</h2><button class="btn" id="again">Try again</button></div>';
       $('#again', box).addEventListener('click', () => { step = 0; drawRole(); });
       return;
     }

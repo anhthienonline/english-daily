@@ -3,14 +3,59 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>English Daily</title>
+  <title>English Daily · Tự học tiếng Anh giao tiếp cho người đi làm</title>
+  <meta name="description" content="Tự học tiếng Anh giao tiếp cho người đi làm: từ vựng có ôn lặp lại, nói theo, phản xạ, nghe video VOA có phụ đề Việt, luyện họp. Miễn phí, dùng trên điện thoại và máy tính.">
+  <link rel="canonical" href="https://anhthienonline.github.io/english-daily/">
+  <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#15191b" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="English Daily">
+  <meta property="og:title" content="English Daily · Tự học tiếng Anh giao tiếp cho người đi làm">
+  <meta property="og:description" content="Tự học tiếng Anh giao tiếp cho người đi làm: từ vựng có ôn lặp lại, nói theo, phản xạ, nghe video VOA có phụ đề Việt, luyện họp. Miễn phí, dùng trên điện thoại và máy tính.">
+  <meta property="og:url" content="https://anhthienonline.github.io/english-daily/">
+  <meta property="og:image" content="https://anhthienonline.github.io/english-daily/img/v/l1-01.jpg">
+  <meta property="og:locale" content="vi_VN">
+  <meta name="twitter:card" content="summary">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f6f66'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='15' fill='white' text-anchor='middle'%3EEn%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font tải không chặn hiển thị: hiện chữ bằng font máy trước, có font thì đổi. -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"></noscript>
   <link rel="stylesheet" href="css/style.css">
+  <!-- Tải song song các module JS (thay vì nối đuôi nhau). Cập nhật khi thêm import: xem README. -->
+  <link rel="modulepreload" href="js/sync.js">
+  <link rel="modulepreload" href="js/merge.js">
+  <link rel="modulepreload" href="js/store.js">
+  <link rel="modulepreload" href="js/firebase-config.js">
+  <link rel="modulepreload" href="js/profile.js">
+  <link rel="modulepreload" href="js/emoji.js">
+  <link rel="modulepreload" href="js/ui.js">
+  <link rel="modulepreload" href="js/speech.js">
+  <link rel="modulepreload" href="js/ipa.js">
+  <link rel="modulepreload" href="js/gemini.js">
+  <link rel="modulepreload" href="js/data.js">
+  <link rel="modulepreload" href="js/words.js">
+  <link rel="modulepreload" href="js/quickadd.js">
+  <link rel="modulepreload" href="js/views/vocab.js">
+  <link rel="modulepreload" href="js/player.js">
+  <link rel="modulepreload" href="js/views/short.js">
+  <link rel="modulepreload" href="js/views/guide.js">
+  <link rel="modulepreload" href="js/views/video.js">
+  <link rel="modulepreload" href="js/views/talk.js">
+  <link rel="modulepreload" href="js/views/progress.js">
+  <link rel="modulepreload" href="js/chart.js">
+  <link rel="modulepreload" href="js/views/sos.js">
+  <link rel="modulepreload" href="js/views/ai.js">
+  <link rel="modulepreload" href="js/views/meetings.js">
+  <link rel="modulepreload" href="js/views/listen.js">
+  <link rel="modulepreload" href="js/pool.js">
+  <link rel="modulepreload" href="js/views/speak.js">
+  <link rel="modulepreload" href="js/views/patterns.js">
 </head>
 <body>
+  <button class="skip" type="button" onclick="document.getElementById('view').focus()">Bỏ qua tới nội dung</button>
+  <noscript><p style="padding:16px">English Daily cần bật JavaScript.</p></noscript>
   <div class="app">
     <nav id="nav" aria-label="Mục học"></nav>
     <main id="main"><div id="flowbar"></div><div id="back"></div><div id="view" tabindex="-1"></div>

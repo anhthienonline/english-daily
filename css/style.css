@@ -32,7 +32,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 "Be 
 a { color: var(--accent); }
 h1 { font-size: 1.7rem; margin: 0 0 .5rem; letter-spacing: -.01em; }
 h2 { font-size: 1.2rem; margin: 1.6rem 0 .6rem; }
-h3 { font-size: 1.05rem; margin: .2rem 0 .5rem; }
+h3, h2.h3 { font-size: 1.05rem; margin: .2rem 0 .5rem; }
 .m0 { margin: 0; }
 .mt { margin-top: 1rem; }
 ul, ol { padding-left: 1.2rem; }
@@ -604,7 +604,7 @@ body.qa-open { overflow: hidden; }
 .btn.gbtn { display: inline-flex; align-items: center; gap: 10px; background: #fff; color: #1f1f1f; border: 1px solid #dadce0; }
 .btn.gbtn:hover { background: #f6f8fa; filter: none; }
 #acct > * + * { margin-top: 10px; }
-#acct h3 { margin-bottom: 4px; }
+#acct h2 { margin-bottom: 4px; }
 
 /* Hồ sơ & avatar */
 .av { display: inline-grid; place-items: center; width: var(--av, 40px); height: var(--av, 40px); flex: none; border-radius: 50%; object-fit: cover; overflow: hidden; }
@@ -631,3 +631,10 @@ body.qa-open { overflow: hidden; }
 #prof[hidden], #nav a.me[hidden], .me-link[hidden] { display: none !important; }
 .credits { margin: 10px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: .92rem; }
 #credits { scroll-margin-top: 16px; }
+
+/* Trợ năng: nút đỏ ở giao diện tối đủ tương phản */
+@media (prefers-color-scheme: dark) { .btn.danger { color: #1a1a1a; } }
+/* Link "Bỏ qua tới nội dung" cho người dùng bàn phím / trình đọc màn hình: chỉ hiện khi focus */
+.skip { position: absolute; left: 8px; top: -60px; z-index: 100; padding: 8px 14px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.skip:focus { top: 8px; }
+.foot a { display: inline-block; padding: 6px 4px; margin: -6px -4px; }

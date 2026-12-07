@@ -156,7 +156,8 @@ onSyncChange(drawMe);
 addEventListener('synced-data', drawMe);
 window.addEventListener('hashchange', route);
 initQuickAdd();
-initSync();
+// Firebase (~230 KB) tải sau khi trang đã hiện, để mở app nhanh hơn.
+(window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 2500 }) : (f) => setTimeout(f, 1200))(() => initSync());
 // Có dữ liệu mới từ máy khác: vẽ lại nếu đang ở trang xem (không làm gián đoạn bài đang học).
 addEventListener('synced-data', () => {
   const h = location.hash.slice(1) || 'today';
@@ -287,7 +288,7 @@ function renderToday(root) {
     <div class="hello-row"><p class="hello"><span aria-hidden="true">${emo(hello[0])}</span> ${hello[1]}<span id="helloName">${me.name ? `, <b>${esc(me.name)}</b>` : ''}</span>!</p>
       <a class="me-link" href="#settings" title="Hồ sơ" aria-label="Hồ sơ">${avatarHTML(36, me)}</a></div>
     <div class="row between"><h1 class="m0">Today</h1>${sk ? `<span class="pill">${sk} day${sk > 1 ? 's' : ''} streak</span>` : ''}</div>
-    <div class="dots" aria-label="${doneN}/${L.length} bài">${L.map((t) => `<i class="${t.done ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="dots" role="img" aria-label="${doneN}/${L.length} bài">${L.map((t) => `<i class="${t.done ? 'on' : ''}"></i>`).join('')}</div>
     ${sttSupported ? '' : '<p class="warn">Mở bằng Google Chrome để luyện nói.</p>'}
     ${next ? `<button class="start" id="go">${icon('play')}<span><b>${doneN ? 'Continue' : 'Start'}</b><small>Lesson ${L.indexOf(next) + 1}: ${esc(next.label)}</small></span></button>`
       : `<div class="start done-card"><span class="done-pic" aria-hidden="true">${emo('🎉')}</span><b>Done for today!</b><small>Muốn luyện thêm: <a href="#video">Videos</a> · <a href="#talk/minute">Nói 1 phút</a> · <a href="#ai">Nói với AI</a></small></div>`}
@@ -321,10 +322,10 @@ function renderPlan(root) {
         <p class="small"><b>Mục tiêu:</b> ${esc(wk.goal)}</p>
         ${wk.decks.length ? `<p class="small muted">Từ vựng: ${wk.decks.map((d) => esc(DECKS.find((x) => x.id === d)?.name)).join(', ')}</p>` : ''}</div>`; }).join('')}</div></div>`).join('')}
     <div class="grid2">
-      <div class="card"><h3>Thói quen ngoài app</h3><ul>${PLAN.habits.map((h) => `<li>${esc(h)}</li>`).join('')}</ul></div>
-      <div class="card"><h3>Tài liệu miễn phí</h3><ul>${PLAN.resources.map(([n, u, d]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a><div class="muted small">${esc(d)}</div></li>`).join('')}</ul></div>
+      <div class="card"><h2 class="h3">Thói quen ngoài app</h2><ul>${PLAN.habits.map((h) => `<li>${esc(h)}</li>`).join('')}</ul></div>
+      <div class="card"><h2 class="h3">Tài liệu miễn phí</h2><ul>${PLAN.resources.map(([n, u, d]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a><div class="muted small">${esc(d)}</div></li>`).join('')}</ul></div>
     </div>
-    <div class="card"><h3>Kỳ vọng thực tế</h3>
+    <div class="card"><h2 class="h3">Kỳ vọng thực tế</h2>
       <p>Sau 12 tuần học đều: tự giới thiệu, báo cáo standup, hỏi lại khi không hiểu, nhận góp ý và xác nhận lại được; nghe hiểu ý chính khi người ta nói chậm hoặc có phụ đề.
       Nghe hiểu thoải mái meeting tốc độ thật thường cần 6–12 tháng. Sau tuần 12, lặp lại giai đoạn 2–3 với từ mới của chính bạn.</p></div>`;
 }
@@ -342,7 +343,7 @@ function drawProfile(box) {
     const p = profile();
     const opts = [...(p.photo ? [['photo', 'Ảnh Google']] : []), ['letter', 'Chữ cái đầu'], ...AVATARS.map((e) => [e, e])];
     const cur = p.avatar || (p.photo ? 'photo' : 'letter');
-    box.innerHTML = `<h3>Hồ sơ</h3>
+    box.innerHTML = `<h2 class="h3">Hồ sơ</h2>
       <div class="prof-top">${avatarHTML(56, p)}<div><b>${esc(p.name || 'Chưa có tên')}</b><div class="muted small">App sẽ chào bạn bằng tên này.</div></div></div>
       <label>Tên của bạn <input id="pname" maxlength="30" autocomplete="off" placeholder="VD: Thiện" value="${esc(S().profile?.name || '')}"></label>
       <div><div class="lbl">Avatar</div>
@@ -360,7 +361,7 @@ function drawProfile(box) {
 // Ô Tài khoản & đồng bộ ở Settings. Không đăng nhập vẫn học bình thường.
 function drawAccount(box) {
   if (!syncEnabled) {
-    box.innerHTML = `<h3>Tài khoản & đồng bộ</h3><p class="muted small m0">Chưa bật đồng bộ. Tiến độ đang lưu trên máy này (dùng "Sao lưu tiến độ" ở dưới để không mất).</p>`;
+    box.innerHTML = `<h2 class="h3">Tài khoản & đồng bộ</h2><p class="muted small m0">Chưa bật đồng bộ. Tiến độ đang lưu trên máy này (dùng "Sao lưu tiến độ" ở dưới để không mất).</p>`;
     return;
   }
   const draw = () => {
@@ -368,7 +369,7 @@ function drawAccount(box) {
     const u = getUser(), s = getStatus();
     const when = s.at ? new Date(s.at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : '';
     const line = s.state === 'syncing' ? `${CLOUD} Đang đồng bộ…` : s.state === 'error' ? `<span class="warn">${esc(s.msg)}</span>` : when ? `${CLOUD} Đã đồng bộ lúc ${when}` : '';
-    box.innerHTML = `<h3>Tài khoản & đồng bộ</h3>` + (!s.ready ? '<p class="muted small m0">Đang tải…</p>'
+    box.innerHTML = `<h2 class="h3">Tài khoản & đồng bộ</h2>` + (!s.ready ? '<p class="muted small m0">Đang tải…</p>'
       : u ? `<div class="acct">${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="" width="40" height="40" referrerpolicy="no-referrer">` : ''}
           <div><b>${esc(u.displayName || u.email || '')}</b><div class="muted small">${esc(u.email || '')}</div></div></div>
           <p class="small m0">${line}</p>
@@ -404,7 +405,7 @@ function renderSettings(root, args = []) {
     <div class="card form" id="prof"></div>
     <div class="card form" id="acct"></div>
     <div class="card form">
-      <h3>Giọng đọc</h3>
+      <h2 class="h3">Giọng đọc</h2>
       <label>Giọng mặc định <select id="accent"><option value="en-US">Mỹ (US)</option><option value="en-GB">Anh (UK)</option></select></label>
       <label>Giọng US ${voiceSel('en-US')}</label>
       <label>Giọng UK ${voiceSel('en-GB')}</label>
@@ -414,12 +415,12 @@ function renderSettings(root, args = []) {
       <label class="inline"><input type="checkbox" id="rAI" ${st.reflexAI === false ? '' : 'checked'}> AI sửa từng câu trả lời trong Phản xạ nhanh (cần Gemini key)</label>
     </div>
     <div class="card form">
-      <h3>Học</h3>
+      <h2 class="h3">Học</h2>
       <label>Số từ mới mỗi ngày <input type="number" id="newPerDay" min="1" max="30" value="${st.newPerDay}"></label>
       <label>Ngày bắt đầu lộ trình <input type="date" id="start" value="${S().startDate}"></label>
     </div>
     <div class="card form">
-      <h3>Gemini AI (miễn phí)</h3>
+      <h2 class="h3">Gemini AI (miễn phí)</h2>
       <p class="muted small">Lấy key tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Key chỉ lưu trong trình duyệt này.</p>
       <label>API key <input type="password" id="key" value="${esc(st.geminiKey)}" placeholder="AIza…" autocomplete="off"></label>
       <label>Model <input id="model" list="models" value="${esc(st.geminiModel)}"><datalist id="models"></datalist></label>
@@ -427,7 +428,7 @@ function renderSettings(root, args = []) {
       <p class="small" id="mres"></p>
     </div>
     <div class="card form">
-      <h3>Sao lưu tiến độ</h3>
+      <h2 class="h3">Sao lưu tiến độ</h2>
       <p class="muted small">Tiến độ lưu trong trình duyệt. Sao lưu ra file để không mất khi xóa dữ liệu trình duyệt hoặc đổi máy.</p>
       <div class="row"><button class="btn ghost" id="exp">Tải file sao lưu</button>
       <label class="btn ghost">Khôi phục từ file<input type="file" id="imp" accept="application/json" hidden></label>
@@ -435,7 +436,7 @@ function renderSettings(root, args = []) {
       <p class="small" id="bres"></p>
     </div>
     <div class="card" id="credits">
-      <h3>Giới thiệu & nguồn</h3>
+      <h2 class="h3">Giới thiệu & nguồn</h2>
       <p class="muted small m0">English Daily: app tự học tiếng Anh cho người đi làm. © 2026 Thien Ho.</p>
       <ul class="credits">
         <li><b>Video:</b> <a href="https://learningenglish.voanews.com" target="_blank" rel="noopener">VOA Learning English</a> – “Let's Learn English” (public domain, chính phủ Mỹ). Lời thoại tạo bằng Whisper, bản dịch tiếng Việt do AI làm.</li>

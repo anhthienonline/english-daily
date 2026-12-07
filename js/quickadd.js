@@ -70,7 +70,7 @@ function open({ word, ex }) {
   document.body.classList.add('qa-open');
   const card = $('.qa-card', wrap);
   card.innerHTML = `
-    <div class="qa-top"><h3 class="m0" id="qa-h">${emoStar()} Thêm vào Từ của tôi</h3><button type="button" class="qa-x" data-x aria-label="Đóng">✕</button></div>
+    <div class="qa-top"><h2 class="h3 m0" id="qa-h">${emoStar()} Thêm vào Từ của tôi</h2><button type="button" class="qa-x" data-x aria-label="Đóng">✕</button></div>
     <form id="qa-f">
       <label>Từ tiếng Anh<span class="qa-row"><input name="en" required autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(word)}">
         <button type="button" class="icon-btn" id="qa-say" aria-label="Nghe">${ICON.play}</button></span></label>

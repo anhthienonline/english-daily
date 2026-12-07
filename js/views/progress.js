@@ -64,18 +64,18 @@ function renderOverview(body) {
   body.innerHTML = `
     <div class="card ${due.due ? 'callout' : ''}">
       ${due.first
-        ? '<h3>Làm bài kiểm tra đầu vào</h3><p>Khoảng 10 phút: nói 8 câu, nghe – chép 8 câu, nhận biết 12 từ. Điểm thấp là bình thường — đây là mốc để sau này so sánh.</p><a class="btn" href="#progress/test">Bắt đầu kiểm tra</a>'
-        : due.due ? '<h3>Đến lúc kiểm tra định kỳ</h3><p>Đã 2 tuần từ lần kiểm tra trước. Làm lại cùng bộ câu để xem bạn tiến bộ bao nhiêu.</p><a class="btn" href="#progress/test">Làm bài kiểm tra</a>'
-          : `<h3>Bài kiểm tra tiếp theo: ${due.inDays} ngày nữa</h3><a class="btn ghost" href="#progress/test">Làm ngay</a>`}
+        ? '<h2 class="h3">Làm bài kiểm tra đầu vào</h2><p>Khoảng 10 phút: nói 8 câu, nghe – chép 8 câu, nhận biết 12 từ. Điểm thấp là bình thường — đây là mốc để sau này so sánh.</p><a class="btn" href="#progress/test">Bắt đầu kiểm tra</a>'
+        : due.due ? '<h2 class="h3">Đến lúc kiểm tra định kỳ</h2><p>Đã 2 tuần từ lần kiểm tra trước. Làm lại cùng bộ câu để xem bạn tiến bộ bao nhiêu.</p><a class="btn" href="#progress/test">Làm bài kiểm tra</a>'
+          : `<h2 class="h3">Bài kiểm tra tiếp theo: ${due.inDays} ngày nữa</h2><a class="btn ghost" href="#progress/test">Làm ngay</a>`}
     </div>
     <h2>Kết quả kiểm tra ${last ? `<span class="small muted">— lần gần nhất ${short(last.date)}</span>` : ''}</h2>
     <div class="stats">${tile('total', 'Total')}${tile('speak', 'Speaking')}${tile('listen', 'Listening')}${tile('vocab', 'Vocabulary')}</div>
-    ${tests.length >= 2 ? '<div class="card"><h3 class="m0">Điểm qua các lần kiểm tra</h3><div id="cTests"></div></div>'
+    ${tests.length >= 2 ? '<div class="card"><h2 class="h3 m0">Điểm qua các lần kiểm tra</h2><div id="cTests"></div></div>'
       : tests.length === 1 ? '<p class="muted">Biểu đồ sẽ hiện từ lần kiểm tra thứ 2.</p>' : ''}
-    <div class="card"><h3 class="m0">Điểm luyện tập hằng ngày (30 ngày)</h3><div id="cDaily"></div></div>
-    <div class="card"><h3 class="m0">Luyện nói tự do</h3><div id="tSum"></div></div>
-    <div class="card"><h3 class="m0">Meeting thật</h3><div id="mSum"></div></div>
-    <div class="card"><h3 class="m0">Ghi âm</h3><a class="btn ghost" href="#progress/record">Mở ghi âm so sánh</a></div>`;
+    <div class="card"><h2 class="h3 m0">Điểm luyện tập hằng ngày (30 ngày)</h2><div id="cDaily"></div></div>
+    <div class="card"><h2 class="h3 m0">Luyện nói tự do</h2><div id="tSum"></div></div>
+    <div class="card"><h2 class="h3 m0">Meeting thật</h2><div id="mSum"></div></div>
+    <div class="card"><h2 class="h3 m0">Ghi âm</h2><a class="btn ghost" href="#progress/record">Mở ghi âm so sánh</a></div>`;
 
   if (tests.length >= 2) {
     lineChart($('#cTests', body), {
@@ -134,7 +134,7 @@ function renderTalkSummary(el) {
       <div class="stat"><span>Phản xạ TB (7 ngày)</span><b>${r7 == null ? '—' : r7.toFixed(1) + 's'}</b>${rPrev != null ? `<span class="delta ${r7 != null && r7 <= rPrev ? 'up' : 'down'}">7 ngày trước: ${rPrev.toFixed(1)}s</span>` : '<span class="muted small">mục tiêu dưới 3 giây</span>'}</div>
       <div class="stat"><span>Nói 1 phút gần nhất</span><b>${last ? last.wpm + ' từ/phút' : '—'}</b>${first && first !== last ? `<span class="delta ${last.wpm >= first.wpm ? 'up' : 'down'}">lần đầu: ${first.wpm}</span>` : ''}</div>
       <div class="stat"><span>Số lần nói 1 phút</span><b>${talks.length}</b></div></div>
-    ${talks.length >= 2 ? '<h3 class="mt m0">Số từ nói được mỗi phút</h3><div id="cTalk"></div>' : ''}`;
+    ${talks.length >= 2 ? '<h2 class="h3 mt m0">Số từ nói được mỗi phút</h2><div id="cTalk"></div>' : ''}`;
   if (talks.length >= 2) {
     const mx = Math.max(60, ...talks.map((t) => t.wpm));
     lineChart($('#cTalk', el), { xs: talks.map((t) => short(t.date)), series: [{ name: 'Từ/phút', cls: 's1', values: talks.map((t) => t.wpm) }], yMax: Math.ceil(mx / 20) * 20, unit: '', height: 200 });
@@ -149,7 +149,7 @@ function renderTest(body) {
 
   function draw() {
     if (part === 'intro') {
-      body.innerHTML = `<div class="card"><h3>Bài kiểm tra định kỳ (~10 phút)</h3>
+      body.innerHTML = `<div class="card"><h2 class="h3">Bài kiểm tra định kỳ (~10 phút)</h2>
         <ol><li><b>Nói</b> — 8 câu. Được nghe mẫu, mỗi câu nói tối đa 2 lần, app lấy lần tốt hơn.</li>
         <li><b>Nghe – chép</b> — 8 câu (4 câu tốc độ vừa, 4 câu tốc độ thật, giọng Mỹ và Anh). Mỗi câu nghe tối đa 3 lần.</li>
         <li><b>Từ vựng</b> — 12 từ, chọn nghĩa đúng.</li></ol>
@@ -239,7 +239,7 @@ function renderTest(body) {
     const prev = S().tests[S().tests.length - 1];
     S().tests.push(r); save();
     const cmp = (k) => (prev ? (() => { const d = pct(r[k] - prev[k]); return `<span class="delta ${d >= 0 ? 'up' : 'down'}">${d >= 0 ? '▲ +' : '▼ '}${d}</span>`; })() : '');
-    body.innerHTML = `<div class="card"><h3>Kết quả hôm nay</h3>
+    body.innerHTML = `<div class="card"><h2 class="h3">Kết quả hôm nay</h2>
       <div class="stats">${[['total', 'Total'], ['speak', 'Speaking'], ['listen', 'Listening'], ['vocab', 'Vocabulary']].map(([k, l]) => `<div class="stat"><span>${l}</span><b>${pct(r[k])}%</b>${cmp(k)}</div>`).join('')}</div>
       ${prev ? `<p class="muted small">▲/▼ so với lần kiểm tra ${short(prev.date)}.</p>` : '<p>Đây là mốc đầu vào của bạn. Kiểm tra lại sau 2 tuần.</p>'}
       <p>${advice(r)}</p>
@@ -281,7 +281,7 @@ async function recOp(mode, fn) {
 function renderRecord(body) {
   let media = null, chunks = [], timer = null, started = 0;
   const urls = [];
-  body.innerHTML = `<div class="card"><h3>Ghi âm 1 phút</h3>
+  body.innerHTML = `<div class="card"><h2 class="h3">Ghi âm 1 phút</h2>
       <p>Nói không nhìn giấy, càng tự nhiên càng tốt. Gợi ý:</p>
       <ol class="small"><li>Tự giới thiệu: tên, công việc, làm ở đâu, dùng công cụ gì.</li>
       <li>Standup: hôm qua làm gì, hôm nay làm gì, có vướng gì không.</li>
@@ -300,7 +300,7 @@ function renderRecord(body) {
     recs.sort((a, b) => a.id - b.id);
     const item = (r, label) => { const u = URL.createObjectURL(r.blob); urls.push(u); return `<div class="rec"><div class="row between"><b>${label || short(r.date)}</b><span class="small muted">${r.date} · ${Math.round(r.secs)} giây</span></div><audio controls src="${u}" preload="metadata"></audio>
       <div class="row small"><a href="${u}" download="english-${r.date}.${r.ext}">Tải về</a><button class="icon-del" data-del="${r.id}" title="Xoá" aria-label="Xoá bản ghi">${ICON.trash}</button></div></div>`; };
-    $('#cmp', body).innerHTML = recs.length >= 2 ? `<div class="card"><h3>So sánh</h3><div class="grid2">${item(recs[0], 'Bản đầu tiên')}${item(recs[recs.length - 1], 'Bản mới nhất')}</div></div>` : '';
+    $('#cmp', body).innerHTML = recs.length >= 2 ? `<div class="card"><h2 class="h3">So sánh</h2><div class="grid2">${item(recs[0], 'Bản đầu tiên')}${item(recs[recs.length - 1], 'Bản mới nhất')}</div></div>` : '';
     $('#list', body).innerHTML = recs.length ? `<h2>Tất cả bản ghi</h2>${recs.slice().reverse().map((r) => item(r)).join('')}` : '<p class="muted">Chưa có bản ghi nào.</p>';
   }
 
@@ -350,7 +350,7 @@ function renderRecord(body) {
 
 // ---------------- Nhật ký meeting ----------------
 function renderMeeting(body) {
-  body.innerHTML = `<div class="card form"><h3>Ghi lại sau mỗi meeting (20 giây)</h3>
+  body.innerHTML = `<div class="card form"><h2 class="h3">Ghi lại sau mỗi meeting (20 giây)</h2>
       <form id="mf">
         <div class="grid2 tight">
           <label>Ngày <input type="date" name="date" value="${today()}" required></label>
@@ -382,8 +382,8 @@ function renderMeeting(body) {
     const log = S().meetingLog;
     const xs = log.map((m) => short(m.date));
     $('#charts', body).innerHTML = log.length >= 2 ? `<div>
-      <div class="card"><h3 class="m0">Hiểu được (%)</h3><div id="c1"></div></div>
-      <div class="card"><h3 class="m0">Số câu đã nói</h3><div id="c2"></div></div></div>` : '';
+      <div class="card"><h2 class="h3 m0">Hiểu được (%)</h2><div id="c1"></div></div>
+      <div class="card"><h2 class="h3 m0">Số câu đã nói</h2><div id="c2"></div></div></div>` : '';
     if (log.length >= 2) {
       lineChart($('#c1', body), { xs, series: [{ name: 'Hiểu được', cls: 's1', values: log.map((m) => m.understand) }], height: 200 });
       const mx = Math.max(5, ...log.map((m) => m.spoke));

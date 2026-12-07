@@ -163,7 +163,7 @@ function renderList(body, mine = false) {
       <p class="muted small m0 mt">Từ của bạn được học trước ở tab <a href="#vocab">Learn</a>, rồi app tự nhắc ôn.</p>
     </div>` : ''}
     <div class="row mt">
-      ${mine ? '' : `<select id="deckF"><option value="">Tất cả chủ đề</option>${DECKS.map((d) => `<option value="${d.id}">${esc(d.name)}</option>`).join('')}</select>`}
+      ${mine ? '' : `<select id="deckF" aria-label="Chủ đề"><option value="">Tất cả chủ đề</option>${DECKS.map((d) => `<option value="${d.id}">${esc(d.name)}</option>`).join('')}</select>`}
       <input id="search" type="search" placeholder="Tìm từ…">
     </div>
     <ul class="words" id="list"></ul>`;
@@ -217,7 +217,7 @@ Return JSON only: {"words": [{"en": "word or phrase", "vi": "short Vietnamese me
       const list = (d.words || []).filter((w) => w?.en && w?.vi).map((w) => ({ ...w, have: k.has(String(w.en).toLowerCase()) }));
       if (!body.isConnected) return;
       if (!list.length) { res.innerHTML = '<p class="muted">Không tìm thấy từ nào khó. Bạn hiểu hết rồi!</p>'; return; }
-      res.innerHTML = `<div class="card"><h3 class="m0">Chọn từ muốn học</h3>
+      res.innerHTML = `<div class="card"><h2 class="h3 m0">Chọn từ muốn học</h2>
         <ul class="pick">${list.map((w, i) => `<li><label><input type="checkbox" data-i="${i}" ${w.have ? 'disabled' : 'checked'}>
           <span><span><b>${esc(w.en)}</b> — ${esc(w.vi)} ${w.have ? '<span class="badge">Đã có</span>' : ''}</span>${w.ex ? `<span class="muted small">${esc(w.ex)}${w.exVi ? ' · ' + esc(w.exVi) : ''}</span>` : ''}</span></label>${iconSay(w.en)}</li>`).join('')}</ul>
         <div class="row mt"><button class="btn" id="add">Thêm vào thẻ ôn</button><a class="btn ghost" href="#vocab">Học ngay</a></div><div id="added"></div></div>`;
