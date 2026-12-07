@@ -435,3 +435,30 @@ label.inline { max-width: 100%; }
 #view { margin-bottom: 40px; }
 .foot { margin-top: auto; }
 @media (min-width: 761px) { #main { padding-bottom: 20px; } }
+
+/* ---------- Chỉ nghe ---------- */
+.vmodes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 560px) { .vmodes { grid-template-columns: 1fr; } }
+.lp { max-width: 640px; }
+.lp-opts { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-bottom: 14px; }
+.lp-go { margin-top: 4px; }
+.lp-now { display: flex; flex-direction: column; gap: 2px; text-align: center; margin: 6px 0 12px; }
+.lp-title { font-size: 1.3rem; }
+#seek { width: 100%; accent-color: var(--accent); }
+.lp-ctrl { display: flex; justify-content: center; align-items: center; gap: 24px; margin: 10px 0 16px; }
+.icon-btn.lg { width: 48px; height: 48px; }
+.icon-btn.lg svg { width: 20px; height: 20px; }
+.lp-play { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; border: 0; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+.lp-play .ic { width: 30px; height: 30px; stroke: none; }
+.lp-line { background: var(--bg); border-radius: 12px; padding: 12px 16px; margin-bottom: 12px; min-height: 92px; }
+.lp-text { margin: 4px 0 0; font-size: 1.15rem; line-height: 1.5; }
+#mini[hidden] { display: none; }
+#mini { position: fixed; z-index: 20; right: 16px; bottom: 16px; width: min(420px, calc(100vw - 32px)); display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 6px 24px rgb(0 0 0 / .18); }
+.mini-pp { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; border: 0; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+.mini-pp .ic { width: 18px; height: 18px; stroke: none; }
+.mini-t { flex: 1; min-width: 0; display: flex; flex-direction: column; color: var(--ink); text-decoration: none; }
+.mini-t b, .mini-t span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-t span { color: var(--muted); font-size: .82rem; }
+@media (max-width: 760px) { #mini { left: 8px; right: 8px; width: auto; bottom: calc(70px + env(safe-area-inset-bottom)); } }
+body:has(#mini:not([hidden])) #main { padding-bottom: calc(160px + env(safe-area-inset-bottom)); }
+@media (min-width: 761px) { body:has(#mini:not([hidden])) #main { padding-bottom: 90px; } }

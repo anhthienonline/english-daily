@@ -39,7 +39,8 @@ Thời gian phản xạ và số từ/phút được vẽ biểu đồ ở trang
 - Lời thoại chia theo câu, câu đang phát được tô sáng. Bấm vào câu để nghe lại đúng câu đó; tick "Lặp câu" để nghe đi nghe lại.
 - Mỗi câu có nút nói theo (app chấm điểm như phần Nhại theo) và nút VI (dịch bằng Gemini, cần key).
 - Câu đang dừng: bấm vào một từ để lưu vào Vocabulary.
-- **Nghe liên tục** (nút ở danh sách) hoặc tick **Tự phát bài tiếp**: hết bài tự sang bài sau, giữ nguyên tốc độ. Tai nghe / phím media bấm Next để chuyển bài.
+- **Chỉ nghe · vừa làm việc**: phát tiếng hội thoại liên tục (không hình), chọn mức, số lần nghe mỗi bài, tốc độ. Đổi trang trong app vẫn nghe, có thanh mini ở góc dưới; khoá màn hình / tai nghe vẫn điều khiển được. Lần sau mở lại nghe tiếp chỗ cũ.
+- **Xem liên tục** (nút ở danh sách) hoặc tick **Tự phát bài tiếp**: hết bài tự sang bài sau, giữ nguyên tốc độ. Tai nghe / phím media bấm Next để chuyển bài.
 - Cuối bài có 3 câu hỏi hiểu bài; điểm tính vào phần Nghe ở trang Progress.
 - Lời thoại được tạo bằng Whisper nên có thể sai vài chữ. Video phát trực tiếp từ máy chủ VOA, cần mạng.
 

@@ -13,6 +13,7 @@ import * as sos from './views/sos.js';
 import * as progress from './views/progress.js';
 import * as talk from './views/talk.js';
 import * as video from './views/video.js';
+import * as player from './player.js';
 
 const ROUTES = {
   today: ['Today', renderToday],
@@ -101,6 +102,7 @@ function route() {
   view.innerHTML = '';
   cleanup = ROUTES[r][1](view, args.map(decodeURIComponent));
   drawFlowBar();
+  drawMini();
   window.scrollTo(0, 0);
   document.title = `${ROUTES[r][0]} · English Daily`;
 }
@@ -168,6 +170,34 @@ function drawFlowBar() {
   });
   $('#flowX', bar).addEventListener('click', () => { setFlow(null); bar.innerHTML = ''; });
 }
+
+// Thanh mini của chế độ Chỉ nghe: hiện ở mọi trang (trừ trang Chỉ nghe) khi đang nghe.
+const mini = document.createElement('div');
+mini.id = 'mini';
+document.body.appendChild(mini);
+let miniId = null;
+function drawMini() {
+  const v = player.current();
+  const onPage = location.hash === '#video/listen';
+  if (!player.st.active || !v || onPage) { mini.hidden = true; miniId = null; return; }
+  mini.hidden = false;
+  if (miniId !== v.id) {
+    miniId = v.id;
+    mini.innerHTML = `<button class="mini-pp" id="miniPP" aria-label="Phát / dừng"></button>
+      <a class="mini-t" href="#video/listen"><b>${esc(v.title)}</b><span id="miniLn"></span></a>
+      <button class="icon-btn" id="miniNext" aria-label="Bài tiếp"><svg class="ic" viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z" fill="currentColor"/></svg></button>
+      <button class="icon-btn" id="miniX" aria-label="Tắt">✕</button>`;
+    $('#miniPP', mini).addEventListener('click', player.toggle);
+    $('#miniNext', mini).addEventListener('click', player.next);
+    $('#miniX', mini).addEventListener('click', player.stop);
+  }
+  $('#miniPP', mini).innerHTML = player.audio.paused
+    ? '<svg class="ic" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>'
+    : '<svg class="ic" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>';
+  const k = player.lineAt();
+  $('#miniLn', mini).textContent = k >= 0 ? v.lines[k][2] : '';
+}
+player.onChange(drawMini);
 
 route();
 
