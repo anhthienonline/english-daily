@@ -34,7 +34,7 @@ function renderShadow(body) {
       <div class="row center mt"><button class="btn ghost" id="prev">← Trước</button><button class="btn ghost" id="rand">Câu ngẫu nhiên</button><button class="btn" id="next">Tiếp →</button></div>`;
     speak(en, { lang });
     $('[data-mic]', box).addEventListener('click', async (e) => {
-      const r = await runMic(e.currentTarget, $('#out', box), en);
+      const r = await runMic(e.currentTarget, $('#out', box), en, { lang });
       if (r && r.score >= 0.7 && !counted.has(src + i)) { counted.add(src + i); bump('shadow'); }
     });
     $('#prev', box).addEventListener('click', () => { i = (i - 1 + list.length) % list.length; draw(); });

@@ -11,6 +11,7 @@ import * as meetings from './views/meetings.js';
 import * as ai from './views/ai.js';
 import * as sos from './views/sos.js';
 import * as progress from './views/progress.js';
+import * as talk from './views/talk.js';
 
 const ROUTES = [
   ['today', 'Hôm nay', renderToday],
@@ -19,6 +20,7 @@ const ROUTES = [
   ['vocab', 'Từ vựng', vocab.render],
   ['patterns', 'Mẫu câu', patterns.render],
   ['speak', 'Phát âm', speakView.render],
+  ['talk', 'Luyện nói', talk.render],
   ['listen', 'Nghe – chép', listen.render],
   ['meetings', 'Hội thoại meeting', meetings.render],
   ['ai', 'Luyện với AI', ai.render],
@@ -66,6 +68,7 @@ function renderToday(root) {
     { label: `Học ${n} từ mới`, href: '#vocab', done: (st.learned || 0) >= n || q.fresh.length === 0, prog: `${st.learned || 0}/${n}` },
     { label: `Mẫu câu: ${pat.title}`, href: `#patterns/${pat.id}`, done: (st.pattern || 0) >= 3, prog: `${st.pattern || 0}/3 câu đúng` },
     { label: 'Nhại theo 5 câu (phát âm)', href: '#speak', done: (st.shadow || 0) >= 5, prog: `${st.shadow || 0}/5` },
+    { label: 'Luyện nói: phản xạ 8 câu hoặc nói 1 phút', href: (st.reflex || 0) >= 8 ? '#talk/minute' : '#talk', done: (st.reflex || 0) >= 8 || (st.talk || 0) >= 1, prog: (st.talk || 0) ? `${st.talk} lần nói 1 phút` : `${st.reflex || 0}/8 câu` },
     { label: 'Nghe – chép 5 câu', href: '#listen', done: (st.dictation || 0) >= 5, prog: `${st.dictation || 0}/5` },
     { label: w >= 5 ? 'Nói chuyện với AI 5 lượt' : 'Nói chuyện với AI (từ tuần 5, làm sớm cũng được)', href: '#ai', done: (st.ai || 0) >= 5, prog: `${st.ai || 0}/5`, optional: w < 5 },
   ];
@@ -83,8 +86,8 @@ function renderToday(root) {
     ${testBanner()}
     ${sttSupported ? '' : '<p class="warn">Trình duyệt này không hỗ trợ nhận giọng nói. Mở app bằng Google Chrome để luyện nói.</p>'}
     <div class="card">
-      <h2 class="m0">Buổi học 25 phút</h2>
-      <p class="muted small">Làm theo thứ tự. Mỗi mục khoảng 5 phút.</p>
+      <h2 class="m0">Buổi học 30 phút</h2>
+      <p class="muted small">Làm theo thứ tự. Mỗi mục khoảng 5 phút. Bận thì ưu tiên: ôn từ → luyện nói → nhại theo.</p>
       <ol class="tasks">${tasks.map((t) => `<li class="${t.done ? 'done' : ''}"><a href="${t.href}"><span class="tick" aria-hidden="true"></span><span class="tl">${esc(t.label)}</span><span class="tp">${t.done ? 'Xong' : esc(t.prog)}</span></a></li>`).join('')}</ol>
     </div>
     <div class="grid2">
@@ -141,6 +144,8 @@ function renderSettings(root) {
       <label>Giọng UK ${voiceSel('en-GB')}</label>
       <label>Tốc độ đọc: <b id="rateV">${st.rate}</b> <input type="range" id="rate" min="0.5" max="1.2" step="0.05" value="${st.rate}"></label>
       <div class="row"><button class="btn ghost" id="test">Nghe thử</button></div>
+      <label class="inline"><input type="checkbox" id="recOn" ${st.recordOff ? '' : 'checked'}> Ghi âm giọng tôi khi bấm Nói, để nghe lại và so với giọng mẫu</label>
+      <label class="inline"><input type="checkbox" id="rAI" ${st.reflexAI === false ? '' : 'checked'}> AI sửa từng câu trả lời trong Phản xạ nhanh (cần Gemini key)</label>
     </div>
     <div class="card form">
       <h3>Học</h3>
@@ -171,6 +176,8 @@ function renderSettings(root) {
     speak('Hello, this is my voice.', { lang: e.target.dataset.voice });
   }));
   $('#rate', root).addEventListener('input', (e) => { $('#rateV', root).textContent = e.target.value; set('rate', +e.target.value); });
+  $('#recOn', root).addEventListener('change', (e) => set('recordOff', !e.target.checked));
+  $('#rAI', root).addEventListener('change', (e) => set('reflexAI', e.target.checked));
   $('#test', root).addEventListener('click', () => speak("Hi! I'll send you the file by end of day."));
   $('#newPerDay', root).addEventListener('change', (e) => set('newPerDay', Math.max(1, Math.min(30, +e.target.value || 8))));
   $('#start', root).addEventListener('change', (e) => { if (e.target.value) { S().startDate = e.target.value; save(); } });

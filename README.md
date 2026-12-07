@@ -10,14 +10,23 @@ Bấm đúp `start.command` → Chrome mở `http://localhost:5178`. Đóng cử
 
 Lần đầu bấm micro, Chrome sẽ hỏi quyền Microphone → chọn **Allow**.
 
-## Mỗi ngày (25 phút) — trang "Hôm nay"
+## Mỗi ngày (30 phút) — trang "Hôm nay"
 
 1. Ôn từ đến hạn (app tự nhắc đúng lúc bạn sắp quên)
 2. Học 8 từ mới
 3. Mẫu câu của tuần: đọc giải thích → nghe ví dụ → tự dịch Việt → Anh
 4. Nhại theo 5 câu (bấm Nói, app tô xanh từ đúng, đỏ từ sai)
-5. Nghe – chép 5 câu
-6. Từ tuần 5: nói chuyện với AI 5 lượt
+5. Luyện nói: phản xạ 8 câu hoặc nói 1 phút
+6. Nghe – chép 5 câu
+7. Từ tuần 5: nói chuyện với AI 5 lượt
+
+## Luyện nói (cho người ít nói, phát âm chưa chuẩn)
+
+- **So sánh giọng**: mỗi lần bấm Nói, app ghi âm lại. Bấm "Mẫu → Tôi" để nghe giọng mẫu rồi giọng mình liền nhau và tự tìm chỗ khác.
+- **Phản xạ nhanh**: app hỏi như trong meeting, micro tự bật, đo số giây tới khi bạn bắt đầu nói. Mục tiêu dưới 3 giây. Bí thì nói câu câu giờ ("Let me think.").
+- **Nói 1 phút**: mỗi ngày một chủ đề, nói liên tục 60 giây; app đếm số từ/phút, Gemini sửa lỗi và đưa bản nói đã sửa để đọc to.
+
+Thời gian phản xạ và số từ/phút được vẽ biểu đồ ở trang Tiến bộ.
 
 ## Lộ trình 12 tuần
 

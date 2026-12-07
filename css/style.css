@@ -233,3 +233,23 @@ td.nowrap { white-space: nowrap; }
 i.s1 { background: var(--s1); } i.s2 { background: var(--s2); } i.s3 { background: var(--s3); }
 .c-tip { position: absolute; top: 8px; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: .85rem; box-shadow: 0 4px 14px rgb(0 0 0 / .12); white-space: nowrap; }
 .c-table { margin-top: 6px; }
+
+/* ---------- Luyện nói ---------- */
+.cmp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; padding: 10px 12px; border: 1px dashed var(--accent); border-radius: 8px; background: var(--accent-soft); }
+.cmp-bar audio { display: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; margin-top: 12px; }
+.chips .chip { margin: 0; padding: 4px 12px; }
+.countdown { display: none; align-items: center; justify-content: center; gap: 12px; margin: 14px auto 4px; padding: 10px 16px; border-radius: 999px; width: fit-content; max-width: 100%; }
+.countdown.on, .countdown.late, .countdown.talking { display: flex; }
+.countdown b { font-size: 1.6rem; line-height: 1; min-width: 1.2em; }
+.countdown.on { background: var(--accent-soft); color: var(--accent); }
+.countdown.late { background: var(--warn-soft); color: var(--warn); }
+.countdown.talking { background: var(--good-soft); color: var(--good); }
+.countdown.talking b { animation: rec 0.8s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .countdown.talking b { animation: none; } }
+.timer { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.live { min-height: 140px; max-height: 260px; overflow-y: auto; margin: 12px 0; padding: 14px; background: var(--bg); border-radius: 8px; font-size: 1.1rem; line-height: 1.6; }
+.card.inner { background: var(--bg); margin-top: 14px; }
+audio { max-width: 100%; }
+.flash .result, .flash .lines { text-align: left; }
+.flash .lines .row, .flash .result .row { justify-content: flex-start; }

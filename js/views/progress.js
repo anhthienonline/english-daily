@@ -74,6 +74,7 @@ function renderOverview(body) {
       : tests.length === 1 ? '<p class="muted">Biểu đồ sẽ hiện từ lần kiểm tra thứ 2.</p>' : ''}
     <div class="card"><h3 class="m0">Điểm luyện tập hằng ngày (30 ngày)</h3>
       <p class="muted small">Trung bình điểm mỗi lần bấm Nói (phát âm) và mỗi câu Nghe – chép.</p><div id="cDaily"></div></div>
+    <div class="card"><h3 class="m0">Luyện nói tự do</h3><div id="tSum"></div></div>
     <div class="card"><h3 class="m0">Meeting thật</h3><div id="mSum"></div></div>
     <div class="card"><h3 class="m0">Ghi âm</h3><p class="muted small">So sánh bản ghi âm đầu tiên và mới nhất là cách rõ nhất để <i>nghe thấy</i> mình tiến bộ.</p><a class="btn ghost" href="#progress/record">Mở ghi âm so sánh</a></div>`;
 
@@ -102,6 +103,8 @@ function renderOverview(body) {
     });
   } else $('#cDaily', body).innerHTML = '<p class="muted">Chưa có dữ liệu. Luyện ở tab Phát âm hoặc Nghe – chép, điểm sẽ hiện ở đây.</p>';
 
+  renderTalkSummary($('#tSum', body));
+
   const log = S().meetingLog;
   const m = $('#mSum', body);
   if (!log.length) { m.innerHTML = '<p class="muted">Chưa ghi meeting nào. Sau mỗi buổi họp, mất 20 giây ghi lại: hiểu được bao nhiêu, nói được mấy câu.</p><a class="btn ghost" href="#progress/meeting">Ghi meeting</a>'; return; }
@@ -112,6 +115,31 @@ function renderOverview(body) {
       <div class="stat"><span>Số câu nói / buổi</span><b>${(recent.reduce((s, x) => s + x.spoke, 0) / recent.length).toFixed(1)}</b>${older.length ? `<span class="muted small">trước đó: ${(older.reduce((s, x) => s + x.spoke, 0) / older.length).toFixed(1)}</span>` : ''}</div>
       <div class="stat"><span>Đã ghi</span><b>${log.length}</b><span class="muted small">buổi meeting</span></div></div>
     <a class="btn ghost" href="#progress/meeting">Xem nhật ký & biểu đồ</a>`;
+}
+
+function renderTalkSummary(el) {
+  const sc = S().scores;
+  const reflexAvg = (from, to) => {
+    let sum = 0, n = 0;
+    for (let k = from; k < to; k++) { const a = sc[addDays(today(), -k)]?.reflex; if (a) { sum += a[0]; n += a[1]; } }
+    return n ? sum / n : null;
+  };
+  const r7 = reflexAvg(0, 7), rPrev = reflexAvg(7, 14);
+  const talks = S().talks;
+  const last = talks[talks.length - 1], first = talks[0];
+  if (r7 == null && !talks.length) {
+    el.innerHTML = '<p class="muted">Chưa có dữ liệu. Vào Luyện nói: phản xạ nhanh đo thời gian bạn bắt đầu trả lời; nói 1 phút đếm số từ bạn nói được.</p><a class="btn ghost" href="#talk">Mở Luyện nói</a>';
+    return;
+  }
+  el.innerHTML = `<div class="stats three">
+      <div class="stat"><span>Phản xạ TB (7 ngày)</span><b>${r7 == null ? '—' : r7.toFixed(1) + 's'}</b>${rPrev != null ? `<span class="delta ${r7 != null && r7 <= rPrev ? 'up' : 'down'}">7 ngày trước: ${rPrev.toFixed(1)}s</span>` : '<span class="muted small">mục tiêu dưới 3 giây</span>'}</div>
+      <div class="stat"><span>Nói 1 phút gần nhất</span><b>${last ? last.wpm + ' từ/phút' : '—'}</b>${first && first !== last ? `<span class="delta ${last.wpm >= first.wpm ? 'up' : 'down'}">lần đầu: ${first.wpm}</span>` : ''}</div>
+      <div class="stat"><span>Số lần nói 1 phút</span><b>${talks.length}</b></div></div>
+    ${talks.length >= 2 ? '<h3 class="mt m0">Số từ nói được mỗi phút</h3><div id="cTalk"></div>' : ''}`;
+  if (talks.length >= 2) {
+    const mx = Math.max(60, ...talks.map((t) => t.wpm));
+    lineChart($('#cTalk', el), { xs: talks.map((t) => short(t.date)), series: [{ name: 'Từ/phút', cls: 's1', values: talks.map((t) => t.wpm) }], yMax: Math.ceil(mx / 20) * 20, unit: '', height: 200 });
+  }
 }
 
 // ---------------- Bài kiểm tra ----------------
@@ -229,6 +257,11 @@ function advice(r) {
 }
 
 // ---------------- Ghi âm so sánh (lưu trong IndexedDB của trình duyệt) ----------------
+export async function saveRecording(blob, secs) {
+  const type = blob.type || 'audio/webm';
+  await recOp('readwrite', (s) => s.put({ id: Date.now(), date: today(), blob, secs, ext: type.includes('mp4') ? 'm4a' : 'webm' }));
+}
+
 function idb() {
   return new Promise((res, rej) => {
     const r = indexedDB.open('english-daily-audio', 1);

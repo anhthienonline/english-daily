@@ -32,8 +32,10 @@ export function speak(text, { rate, lang } = {}) {
     u.rate = rate ?? st.rate;
     const v = pickVoice(u.lang);
     if (v) u.voice = v;
-    u.onend = () => resolve();
-    u.onerror = () => resolve();
+    // Chốt an toàn: có máy không bao giờ báo onend → tự đi tiếp.
+    const safety = setTimeout(resolve, 2500 + (text.length * 120) / (u.rate || 1));
+    u.onend = () => { clearTimeout(safety); resolve(); };
+    u.onerror = () => { clearTimeout(safety); resolve(); };
     synth.speak(u);
   });
 }
@@ -44,7 +46,8 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 export const sttSupported = !!SR;
 
 // Trả về danh sách các cách app nghe được (tốt nhất trước).
-export function listen(lang = 'en-US') {
+// onSpeechStart: gọi khi bắt đầu nghe thấy tiếng nói (để đo thời gian phản xạ). maxMs: tự dừng sau chừng đó ms.
+export function listen(lang = 'en-US', { onSpeechStart, maxMs } = {}) {
   return new Promise((resolve, reject) => {
     if (!SR) return reject(new Error('unsupported'));
     stopSpeak();
@@ -54,12 +57,67 @@ export function listen(lang = 'en-US') {
     r.maxAlternatives = 5;
     r.continuous = false;
     let out = null;
+    const timer = maxMs ? setTimeout(() => { try { r.stop(); } catch { /* đã dừng */ } }, maxMs) : null;
+    r.onspeechstart = () => onSpeechStart?.(performance.now());
     r.onresult = (e) => { out = [...e.results[0]].map((a) => a.transcript.trim()); };
-    r.onerror = (e) => reject(new Error(e.error || 'error'));
-    r.onend = () => resolve(out || []);
+    r.onerror = (e) => { clearTimeout(timer); reject(new Error(e.error || 'error')); };
+    r.onend = () => { clearTimeout(timer); resolve(out || []); };
     r.start();
   });
 }
+
+// Ghi âm micro song song (để nghe lại giọng mình). Trả về { stop(): Promise<Blob|null> } hoặc null nếu không ghi được.
+export async function startRecorder() {
+  if (!window.MediaRecorder || !navigator.mediaDevices?.getUserMedia) return null;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    const rec = new MediaRecorder(stream);
+    const chunks = [];
+    rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+    rec.start();
+    return {
+      stop: () => new Promise((res) => {
+        const done = () => { stream.getTracks().forEach((t) => t.stop()); res(chunks.length ? new Blob(chunks, { type: rec.mimeType || 'audio/webm' }) : null); };
+        if (rec.state === 'inactive') return done();
+        rec.onstop = done;
+        rec.stop();
+      }),
+    };
+  } catch { return null; }
+}
+
+// Nhận giọng nói liên tục (cho bài nói 1 phút). onText(chữ hiện tại) được gọi liên tục.
+// Trả về { stop(), done: Promise<{ text, error }> }.
+export function transcribe({ lang = 'en-US', maxMs = 60000, onText } = {}) {
+  let finals = '', error = null, stopped = false, finish;
+  const done = new Promise((res) => { finish = () => res({ text: finals.trim(), error }); });
+  if (!SR) { error = 'unsupported'; finish(); return { stop() {}, done }; }
+  stopSpeak();
+  const deadline = Date.now() + maxMs;
+  const r = new SR();
+  r.lang = lang; r.continuous = true; r.interimResults = true;
+  r.onresult = (e) => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) finals += t.trim() + ' '; else interim += t;
+    }
+    onText?.((finals + interim).trim());
+  };
+  r.onerror = (e) => {
+    if (['not-allowed', 'service-not-allowed', 'audio-capture', 'network'].includes(e.error)) { error = e.error; stopped = true; }
+  };
+  // Chrome tự ngắt sau một lúc im lặng: tự bật lại cho tới hết giờ.
+  r.onend = () => {
+    if (!stopped && Date.now() < deadline) { try { r.start(); return; } catch { /* không bật lại được */ } }
+    finish();
+  };
+  const timer = setTimeout(() => { stopped = true; try { r.stop(); } catch { finish(); } }, maxMs);
+  r.start();
+  return { stop() { clearTimeout(timer); stopped = true; try { r.stop(); } catch { finish(); } }, done };
+}
+
+export const wordCount = (s) => (String(s).match(/[A-Za-z0-9']+/g) || []).length;
 
 // ---------- So sánh câu nói / câu gõ với câu mẫu ----------
 const CONTR = {

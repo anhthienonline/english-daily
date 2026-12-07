@@ -13,14 +13,17 @@ const DEFAULTS = {
     geminiModel: 'gemini-2.5-flash',
     autoSpeakAI: true,
     voices: {},
+    recordOff: false,
+    reflexAI: true,
   },
   cards: {},     // id -> { box, due }
   myWords: [],   // { en, vi, ex }
   days: {},      // 'YYYY-MM-DD' -> { reviewed, learned, pattern, shadow, dictation, ai }
   patterns: {},  // patternId -> { idx: true }
-  scores: {},    // 'YYYY-MM-DD' -> { speak: [tổng, số lần], listen: [tổng, số lần] }
+  scores: {},    // 'YYYY-MM-DD' -> { speak, listen: [tổng điểm 0–1, số lần], reflex: [tổng giây, số lần] }
   tests: [],     // { date, speak, listen, vocab, total }
   meetingLog: [],// { id, date, name, understand, spoke, note }
+  talks: [],     // bài nói 1 phút: { date, topic, secs, words, wpm }
 };
 
 const clone = (o) => JSON.parse(JSON.stringify(o));

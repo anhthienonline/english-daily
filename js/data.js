@@ -476,3 +476,79 @@ export const SCENARIOS = [
   { id: 'smalltalk', title: 'Small talk', role: 'Lisa, a friendly colleague from London', learner: 'a colleague from Vietnam', setup: 'Casual small talk at the start of a video call: weekend, weather, food, hobbies, Vietnam.' },
   { id: 'intro', title: 'Giới thiệu bản thân', role: 'David, a new team lead from the US', learner: 'a team member meeting David for the first time', setup: 'First 1:1 call. Ask the learner about their name, job, experience, the tools they use and what they enjoy about their work.' },
 ];
+
+// ---------- Luyện nói ----------
+
+// Câu "câu giờ": nói ngay khi bí, để có thêm vài giây suy nghĩ.
+export const FILLERS = [
+  ['Let me think.', 'Để tôi nghĩ đã.'],
+  ['Good question.', 'Câu hỏi hay đấy.'],
+  ['Well, …', 'À, thì…'],
+  ['Let me check.', 'Để tôi kiểm tra.'],
+  ['Sorry, one second.', 'Xin lỗi, chờ tôi một giây.'],
+  ['So, basically, …', 'Thì, về cơ bản là…'],
+  ['To be honest, …', 'Nói thật là…'],
+  ['The main thing is …', 'Điều chính là…'],
+];
+
+// Câu hỏi luyện phản xạ: [câu hỏi, nghĩa, giọng, [câu trả lời mẫu]]
+export const REFLEX = [
+  { group: 'Cập nhật công việc', items: [
+    ["How's it going?", 'Mọi việc thế nào rồi?', 'en-US', ["It's going well, thanks.", "Pretty good. I'm almost done with the banner."]],
+    ['Any updates on the banner?', 'Banner có gì mới không?', 'en-GB', ["Yes, I finished the first version. I'll send it today.", "Not yet. I'm still working on it."]],
+    ['What are you working on today?', 'Hôm nay bạn làm gì?', 'en-US', ["Today, I'm working on the homepage animation.", "I'm resizing the banners for the new campaign."]],
+    ['When can you finish it?', 'Khi nào bạn làm xong?', 'en-GB', ['I can finish it by tomorrow morning.', "I think by Friday. I'll let you know."]],
+    ['Any blockers?', 'Có vướng mắc gì không?', 'en-US', ["No, everything's fine.", "Yes, I'm waiting for the final logo."]],
+    ['Is it ready for review?', 'Đã sẵn sàng để review chưa?', 'en-GB', ["Yes, it's ready. I'll send you the link.", 'Almost. Give me one more hour.']],
+    ['Did you get my email?', 'Bạn nhận được email của tôi chưa?', 'en-US', ['Yes, I did. Thank you.', "Sorry, I haven't seen it yet. I'll check now."]],
+    ['Can you share your screen?', 'Bạn chia sẻ màn hình được không?', 'en-GB', ['Sure, one second.', 'Yes. Can you see my screen now?']],
+  ] },
+  { group: 'Xác nhận & ý kiến', items: [
+    ['Does that make sense?', 'Như vậy có hợp lý / bạn hiểu không?', 'en-US', ['Yes, that makes sense.', 'Mostly. Could you explain the last part again?']],
+    ['Any questions?', 'Có câu hỏi nào không?', 'en-GB', ['No, all clear. Thank you.', 'Yes, one question. When is the deadline?']],
+    ['Can you do it by Friday?', 'Bạn làm xong trước thứ Sáu được không?', 'en-US', ['Yes, no problem.', "I'll try, but I may need one more day."]],
+    ['Which option do you prefer?', 'Bạn thích phương án nào hơn?', 'en-GB', ['I prefer option two. It looks cleaner.', 'I like the first one, because the text is easier to read.']],
+    ['What do you think about this color?', 'Bạn thấy màu này thế nào?', 'en-US', ['I think it looks good.', "I think it's a bit too dark."]],
+    ['Could you send me the files?', 'Bạn gửi tôi các file được không?', 'en-GB', ["Sure, I'll send them after the call.", "Of course. I'll share the link on Slack."]],
+    ['Are you free for a quick call?', 'Bạn rảnh gọi nhanh một chút không?', 'en-US', ['Yes, I am. Now is fine.', "Sorry, I'm busy now. How about in thirty minutes?"]],
+    ['Is that OK for you?', 'Như vậy bạn thấy ổn không?', 'en-GB', ["Yes, that's fine.", 'Yes. Just one small question.']],
+  ] },
+  { group: 'Small talk', items: [
+    ['How are you today?', 'Hôm nay bạn thế nào?', 'en-GB', ["I'm good, thanks. How about you?", 'A bit tired, but good. And you?']],
+    ['How was your weekend?', 'Cuối tuần của bạn thế nào?', 'en-US', ['It was great. I went to the beach.', 'It was quiet. I stayed home and relaxed.']],
+    ["How's the weather there?", 'Thời tiết chỗ bạn thế nào?', 'en-GB', ["It's hot and sunny today.", "It's raining a lot this week."]],
+    ['What time is it in Vietnam?', 'Ở Việt Nam bây giờ mấy giờ?', 'en-US', ["It's four o'clock in the afternoon.", "It's almost nine in the evening."]],
+    ['Did you have lunch?', 'Bạn ăn trưa chưa?', 'en-GB', ['Yes, I had pho. It was delicious.', 'Not yet. I will eat after this meeting.']],
+    ['Any plans for the holiday?', 'Kỳ nghỉ bạn có kế hoạch gì không?', 'en-US', ["I'm going to visit my family.", 'Not really. I just want to rest.']],
+  ] },
+  { group: 'Góp ý & vấn đề', items: [
+    ['Can you make the logo bigger?', 'Bạn làm logo to hơn được không?', 'en-GB', ['Sure. How much bigger?', "No problem. I'll update it now."]],
+    ['The client wants more changes. Is that possible?', 'Khách muốn sửa thêm. Có được không?', 'en-US', ['Yes, it is. What do they want to change?', 'Yes, but I need more time. Can we move the deadline?']],
+    ["The page doesn't work on my phone. Can you check?", 'Trang không chạy trên điện thoại tôi. Bạn kiểm tra được không?', 'en-GB', ['Sure. Which phone are you using?', "Thanks for letting me know. I'll check it today."]],
+    ['We need to move the deadline. Is that OK?', 'Mình cần dời deadline. Có ổn không?', 'en-US', ["Yes, that's OK. What's the new date?", 'Sure, that gives me more time. Thank you.']],
+  ] },
+];
+
+// Chủ đề nói 1 phút: tiêu đề tiếng Việt, câu hỏi chính, câu hỏi gợi ý, câu mở đầu.
+export const TOPICS = [
+  { t: 'Giới thiệu bản thân', q: 'Tell me about yourself and your job.', guide: ['What is your job?', 'Where do you work?', 'What do you do every day?'], starters: ["Hi, I'm a ...", 'I work at ...', 'Every day, I ...'] },
+  { t: 'Hôm qua bạn làm gì', q: 'What did you do yesterday at work?', guide: ['What tasks did you finish?', 'Was anything difficult?', 'Who did you work with?'], starters: ['Yesterday, I finished ...', 'It was a bit difficult because ...', 'I worked with ...'] },
+  { t: 'Kế hoạch hôm nay', q: 'What are you going to do today?', guide: ['What is your main task?', 'When will you finish it?', 'Do you need help?'], starters: ["Today, I'm going to ...", "I'll finish it by ...", 'I need ...'] },
+  { t: 'Thiết kế gần nhất', q: 'Describe the last design you made.', guide: ['What was it for?', 'What colors and fonts did you use?', 'Did the client like it?'], starters: ['The last design I made was ...', 'I used ...', 'The client ...'] },
+  { t: 'Công cụ hằng ngày', q: 'What tools do you use every day?', guide: ['Which apps do you use?', 'What do you use them for?', 'Which one do you like most?'], starters: ['Every day, I use ...', 'I use it to ...', 'My favorite tool is ... because ...'] },
+  { t: 'Một lỗi bạn đã sửa', q: 'Tell me about a problem you fixed at work.', guide: ['What was the problem?', 'How did you find it?', 'How did you fix it?'], starters: ['Last week, there was a problem with ...', 'I found that ...', 'I fixed it by ...'] },
+  { t: 'Cuối tuần', q: 'What did you do last weekend?', guide: ['Where did you go?', 'Who were you with?', 'Did you enjoy it?'], starters: ['Last weekend, I ...', 'I went to ... with ...', 'It was ...'] },
+  { t: 'Thành phố bạn sống', q: 'Tell me about the city you live in.', guide: ['Where is it?', 'What is it famous for?', 'Do you like living there? Why?'], starters: ['I live in ...', "It's famous for ...", 'I like it because ...'] },
+  { t: 'Món ăn yêu thích', q: 'What is your favorite Vietnamese food?', guide: ['What is it?', 'What is in it?', 'When do you usually eat it?'], starters: ['My favorite food is ...', 'It has ...', 'I usually eat it ...'] },
+  { t: 'Quy trình làm banner', q: 'Explain how you make a banner, step by step.', guide: ['What do you do first?', 'What do you do next?', 'How do you finish and deliver it?'], starters: ['First, I read the brief.', 'Next, I ...', 'Finally, I ...'] },
+  { t: 'Dự án bạn tự hào', q: 'Tell me about a project you are proud of.', guide: ['What was the project?', 'What was your part?', 'Why are you proud of it?'], starters: ["I'm proud of ...", 'My part was ...', "I'm proud of it because ..."] },
+  { t: 'Thích / không thích trong công việc', q: 'What do you like and dislike about your job?', guide: ['What do you enjoy?', 'What is hard?', 'What would you change?'], starters: ['I really enjoy ...', 'The hard part is ...', 'I would like to ...'] },
+  { t: 'Team của bạn', q: 'Describe your team.', guide: ['How many people are there?', 'What does each person do?', 'How do you work together?'], starters: ['There are ... people in my team.', '... is a ...', 'We usually ...'] },
+  { t: 'Một ngày làm việc', q: 'Describe a normal workday for you.', guide: ['What time do you start?', 'What do you do in the morning and afternoon?', 'When do you have meetings?'], starters: ['I usually start at ...', 'In the morning, I ...', 'In the afternoon, I ...'] },
+  { t: 'Sở thích', q: 'What do you do in your free time?', guide: ['What are your hobbies?', 'How often do you do them?', 'Why do you like them?'], starters: ['In my free time, I ...', 'I do it about ... times a week.', 'I like it because ...'] },
+  { t: 'Thời tiết ở Việt Nam', q: 'Tell me about the weather in Vietnam.', guide: ['How is the weather today?', 'What are the seasons like?', 'Which season do you like?'], starters: ["Today, it's ...", 'In Vietnam, we have ...', 'I like ... because ...'] },
+  { t: 'Cách bạn học tiếng Anh', q: 'How are you learning English?', guide: ['Why do you want to learn English?', 'What do you practice every day?', 'What is difficult for you?'], starters: ['I want to learn English because ...', 'Every day, I ...', 'The difficult part is ...'] },
+  { t: 'Góp ý một website', q: 'Give feedback on a website you use often.', guide: ['Which website is it?', 'What do you like about the design?', 'What would you change?'], starters: ['I often use ...', 'I like the ...', 'I would change ...'] },
+  { t: 'Kế hoạch tuần này', q: 'What are your plans for this week?', guide: ['What are the main tasks?', 'Are there any deadlines?', 'Any meetings?'], starters: ['This week, I need to ...', 'The deadline for ... is ...', 'I have a meeting on ...'] },
+  { t: 'Nơi làm việc', q: 'Describe the place where you work.', guide: ['Do you work at home or in an office?', 'What is on your desk?', 'Do you like it?'], starters: ['I usually work ...', 'On my desk, there is ...', 'I like it because ...'] },
+];

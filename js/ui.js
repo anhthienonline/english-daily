@@ -1,5 +1,5 @@
-import { listen, sttSupported, bestMatch } from './speech.js';
-import { recordScore } from './store.js';
+import { listen, sttSupported, bestMatch, startRecorder, speak, stopSpeak } from './speech.js';
+import { recordScore, S, save } from './store.js';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const $ = (sel, root = document) => root.querySelector(sel);
@@ -31,31 +31,75 @@ export function micError(code) {
   return `Không nghe được (${code}). Thử lại nhé.`;
 }
 
-// Nghe một lần qua micro, trả về mảng câu nghe được (hoặc null nếu lỗi — lỗi được hiển thị trong outEl).
-export async function captureSpeech(btn, outEl) {
+// Nghe một lần qua micro. Trả về { alts, blob, speechStart } (hoặc null nếu lỗi — lỗi hiện trong outEl).
+// record: ghi âm song song để nghe lại. onSpeechStart / maxMs: chuyển cho listen().
+export async function captureWithAudio(btn, outEl, { record = false, onSpeechStart, maxMs } = {}) {
   if (!sttSupported) { if (outEl) outEl.innerHTML = `<p class="warn">${micError('unsupported')}</p>`; return null; }
-  btn.classList.add('rec'); btn.disabled = true;
-  const label = btn.querySelector('span'); const old = label?.textContent;
+  const label = btn?.querySelector('span'); const old = label?.textContent;
+  if (btn) { btn.classList.add('rec'); btn.disabled = true; }
   if (label) label.textContent = 'Đang nghe…';
+  const useRec = record && !S().settings.recordOff;
+  const recorder = useRec ? await startRecorder() : null;
   try {
-    return await listen();
+    const alts = await listen('en-US', { onSpeechStart, maxMs });
+    const blob = recorder ? await recorder.stop() : null;
+    return { alts, blob };
   } catch (e) {
+    await recorder?.stop();
+    // Một số máy (thường là iPhone) không cho vừa ghi âm vừa nhận giọng: tắt ghi âm và báo nói lại.
+    if (recorder && ['audio-capture', 'aborted', 'not-allowed'].includes(e.message)) {
+      S().settings.recordOff = true; save();
+      if (outEl) outEl.innerHTML = '<p class="warn">Máy này không vừa ghi âm vừa nhận giọng được nên app đã tắt ghi âm (bật lại trong Cài đặt). Bấm Nói lại nhé.</p>';
+      return null;
+    }
     if (outEl) outEl.innerHTML = `<p class="warn">${esc(micError(e.message))}</p>`;
     return null;
   } finally {
-    btn.classList.remove('rec'); btn.disabled = false;
+    if (btn) { btn.classList.remove('rec'); btn.disabled = false; }
     if (label) label.textContent = old;
   }
 }
 
-// Bấm mic → nghe → so với câu mẫu → hiển thị từ đúng (xanh) / sai (đỏ).
-export async function runMic(btn, outEl, targets) {
+// Như trên nhưng chỉ trả về mảng câu nghe được (không ghi âm).
+export async function captureSpeech(btn, outEl) {
+  const r = await captureWithAudio(btn, outEl);
+  return r ? r.alts : null;
+}
+
+// Thanh so sánh: nghe mẫu / nghe giọng mình / mẫu rồi tới mình. Gắn vào el, trả về hàm dọn dẹp.
+export function compareBar(el, blob, text, { lang } = {}) {
+  if (el._audioUrl) URL.revokeObjectURL(el._audioUrl);
+  const url = URL.createObjectURL(blob);
+  el._audioUrl = url;
+  const box = document.createElement('div');
+  box.className = 'cmp-bar';
+  box.innerHTML = `<span class="small muted">So sánh giọng:</span>
+    <button type="button" class="btn ghost sm" data-c="model">${ICON.play}<span>Mẫu</span></button>
+    <button type="button" class="btn ghost sm" data-c="me">${ICON.play}<span>Giọng tôi</span></button>
+    <button type="button" class="btn sm" data-c="both">${ICON.play}<span>Mẫu → Tôi</span></button>
+    <audio src="${url}" preload="auto"></audio>`;
+  el.appendChild(box);
+  const audio = box.querySelector('audio');
+  const playMe = () => new Promise((res) => { audio.currentTime = 0; audio.onended = res; audio.onerror = res; audio.play().catch(res); });
+  box.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-c]');
+    if (!b) return;
+    audio.pause(); stopSpeak();
+    if (b.dataset.c === 'model') speak(text, { lang });
+    if (b.dataset.c === 'me') playMe();
+    if (b.dataset.c === 'both') { await speak(text, { lang }); await new Promise((r) => setTimeout(r, 300)); await playMe(); }
+  });
+}
+
+// Bấm mic → nghe + ghi âm → so với câu mẫu → từ đúng (xanh) / sai (đỏ) + thanh so sánh giọng.
+export async function runMic(btn, outEl, targets, { lang } = {}) {
   outEl.innerHTML = '<p class="muted">Đang nghe… hãy nói câu trên.</p>';
-  const alts = await captureSpeech(btn, outEl);
-  if (!alts) return null;
-  if (!alts.length) { outEl.innerHTML = `<p class="warn">${micError('no-speech')}</p>`; return null; }
-  const r = bestMatch(targets, alts);
+  const got = await captureWithAudio(btn, outEl, { record: true });
+  if (!got) return null;
+  if (!got.alts.length) { outEl.innerHTML = `<p class="warn">${micError('no-speech')}</p>`; return null; }
+  const r = bestMatch(targets, got.alts);
   outEl.innerHTML = diffHTML(r, 'App nghe được');
+  if (got.blob) compareBar(outEl, got.blob, Array.isArray(targets) ? targets[0] : targets, { lang });
   recordScore('speak', r.score);
   return r;
 }
