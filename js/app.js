@@ -14,14 +14,14 @@ import * as progress from './views/progress.js';
 import * as talk from './views/talk.js';
 
 const ROUTES = {
-  today: ['Hôm nay', renderToday],
-  learn: ['Học', (r) => renderHub(r, 'learn')],
-  say: ['Nói', (r) => renderHub(r, 'say')],
-  hear: ['Nghe', (r) => renderHub(r, 'hear')],
-  more: ['Thêm', (r) => renderHub(r, 'more')],
-  progress: ['Tiến bộ', progress.render],
+  today: ['Today', renderToday],
+  learn: ['Learn', (r) => renderHub(r, 'learn')],
+  say: ['Speak', (r) => renderHub(r, 'say')],
+  hear: ['Listen', (r) => renderHub(r, 'hear')],
+  more: ['More', (r) => renderHub(r, 'more')],
+  progress: ['Progress', progress.render],
   plan: ['Lộ trình 12 tuần', renderPlan],
-  vocab: ['Từ vựng', vocab.render],
+  vocab: ['Vocabulary', vocab.render],
   patterns: ['Mẫu câu', patterns.render],
   speak: ['Phát âm', speakView.render],
   talk: ['Luyện nói', talk.render],
@@ -29,7 +29,7 @@ const ROUTES = {
   meetings: ['Hội thoại meeting', meetings.render],
   ai: ['Luyện với AI', ai.render],
   sos: ['Câu cứu nguy', sos.render],
-  settings: ['Cài đặt', renderSettings],
+  settings: ['Settings', renderSettings],
 };
 
 // Icon nét mảnh 24px
@@ -58,14 +58,14 @@ const P = {
 };
 const icon = (k, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
 
-const NAV = [['today', 'Hôm nay', 'home'], ['learn', 'Học', 'book'], ['say', 'Nói', 'mic'], ['hear', 'Nghe', 'ear'], ['progress', 'Tiến bộ', 'chart'], ['more', 'Thêm', 'dots']];
+const NAV = [['today', 'Today', 'home'], ['learn', 'Learn', 'book'], ['say', 'Speak', 'mic'], ['hear', 'Listen', 'ear'], ['progress', 'Progress', 'chart'], ['more', 'More', 'dots']];
 
 // Các trang con trong mỗi nhóm: [đường dẫn, tên, mô tả ngắn, icon]
 const HUBS = {
-  learn: [['vocab', 'Từ vựng', 'Thẻ từ, tự nhắc ôn', 'cards'], ['patterns', 'Mẫu câu', 'Ngữ pháp qua câu thật', 'lines'], ['speak/tips', 'Mẹo phát âm', 'Lỗi hay gặp', 'bulb']],
+  learn: [['vocab', 'Vocabulary', 'Thẻ từ, tự nhắc ôn', 'cards'], ['patterns', 'Mẫu câu', 'Ngữ pháp qua câu thật', 'lines'], ['speak/tips', 'Mẹo phát âm', 'Lỗi hay gặp', 'bulb']],
   say: [['speak', 'Nhại theo', 'Nghe rồi nói lại', 'repeat'], ['talk', 'Phản xạ', 'Trả lời trong 7 giây', 'bolt'], ['talk/minute', 'Nói 1 phút', 'Nói liền một chủ đề', 'timer'], ['meetings', 'Đóng vai meeting', 'Hội thoại mẫu', 'users'], ['ai', 'Nói với AI', 'AI đóng vai đồng nghiệp', 'chat']],
   hear: [['listen', 'Nghe – chép', 'Nghe rồi gõ lại', 'keys'], ['meetings', 'Nghe hội thoại', 'Giọng Mỹ và Anh', 'users'], ['speak/pairs', 'Cặp âm dễ nhầm', 'ship / sheep', 'pairs']],
-  more: [['sos', 'Câu cứu nguy', 'Mở sẵn khi họp', 'buoy'], ['ai/write', 'Viết giúp', 'Soạn tin nhắn, giải thích câu', 'pen'], ['plan', 'Lộ trình', '12 tuần', 'map'], ['settings', 'Cài đặt', 'Giọng đọc, AI, sao lưu', 'gear']],
+  more: [['sos', 'Câu cứu nguy', 'Mở sẵn khi họp', 'buoy'], ['ai/write', 'Viết giúp', 'Soạn tin nhắn, giải thích câu', 'pen'], ['plan', 'Lộ trình', '12 tuần', 'map'], ['settings', 'Settings', 'Giọng đọc, AI, sao lưu', 'gear']],
 };
 
 // Trang con thuộc nhóm nào (để tô menu và hiện nút quay lại).
@@ -124,7 +124,7 @@ function lessons() {
   const pat = patterns.patternOfTheDay();
   const learned = st.learned || 0;
   return [
-    { id: 'vocab', label: 'Từ vựng', href: '#vocab', done: q.due.length === 0 && (learned >= n || q.fresh.length === 0), prog: q.due.length ? `ôn ${q.due.length}` : `${learned}/${n}` },
+    { id: 'vocab', label: 'Vocabulary', href: '#vocab', done: q.due.length === 0 && (learned >= n || q.fresh.length === 0), prog: q.due.length ? `ôn ${q.due.length}` : `${learned}/${n}` },
     { id: 'pattern', label: 'Mẫu câu', href: `#patterns/${pat.id}`, done: (st.pattern || 0) >= 3, prog: `${st.pattern || 0}/3` },
     { id: 'shadow', label: 'Nhại theo', href: '#speak', done: (st.shadow || 0) >= 5, prog: `${st.shadow || 0}/5` },
     { id: 'talk', label: 'Phản xạ', href: '#talk', done: (st.reflex || 0) >= 8 || (st.talk || 0) >= 1, prog: `${Math.min(st.reflex || 0, 8)}/8` },
@@ -154,8 +154,8 @@ function drawFlowBar() {
   const t = L[k];
   const next = L.slice(k + 1).find((x) => !x.done) || L.find((x) => !x.done && x.id !== t.id);
   bar.innerHTML = `<div class="flow ${t.done ? 'done' : ''}">
-    <a href="${t.href}" class="flow-t"><span class="muted">Bài ${k + 1}/${L.length}</span> <b>${esc(t.label)}</b> <span class="flow-p">${t.done ? 'Xong' : esc(t.prog)}</span></a>
-    <button class="btn ${t.done ? '' : 'ghost'} sm" id="flowNext">${next ? (t.done ? 'Bài tiếp →' : 'Bỏ qua →') : 'Hoàn thành'}</button>
+    <a href="${t.href}" class="flow-t"><span class="muted">Lesson ${k + 1}/${L.length}</span> <b>${esc(t.label)}</b> <span class="flow-p">${t.done ? 'Done' : esc(t.prog)}</span></a>
+    <button class="btn ${t.done ? '' : 'ghost'} sm" id="flowNext">${next ? (t.done ? 'Next →' : 'Skip →') : 'Finish'}</button>
     <button class="icon-btn sm" id="flowX" aria-label="Thoát buổi học">✕</button></div>`;
   $('#flowNext', bar).addEventListener('click', () => {
     if (next) { setFlow({ date: today(), id: next.id }); location.hash = next.href; } else { setFlow(null); location.hash = '#today'; }
@@ -173,13 +173,13 @@ function renderToday(root) {
   const sk = streak();
   const test = progress.testDue();
   root.innerHTML = `
-    <div class="row between"><h1 class="m0">Hôm nay</h1>${sk ? `<span class="pill">Chuỗi ${sk} ngày</span>` : ''}</div>
+    <div class="row between"><h1 class="m0">Today</h1>${sk ? `<span class="pill">${sk} day${sk > 1 ? 's' : ''} streak</span>` : ''}</div>
     <div class="dots" aria-label="${doneN}/${L.length} bài">${L.map((t) => `<i class="${t.done ? 'on' : ''}"></i>`).join('')}</div>
     ${sttSupported ? '' : '<p class="warn">Mở bằng Google Chrome để luyện nói.</p>'}
-    ${next ? `<button class="start" id="go">${icon('play')}<span><b>${doneN ? 'Tiếp tục' : 'Bắt đầu'}</b><small>Bài ${L.indexOf(next) + 1}: ${esc(next.label)}</small></span></button>`
-      : `<div class="start done-card"><b>Xong buổi học hôm nay</b><small>Muốn luyện thêm: <a href="#talk/minute">Nói 1 phút</a> · <a href="#ai">Nói với AI</a></small></div>`}
+    ${next ? `<button class="start" id="go">${icon('play')}<span><b>${doneN ? 'Continue' : 'Start'}</b><small>Lesson ${L.indexOf(next) + 1}: ${esc(next.label)}</small></span></button>`
+      : `<div class="start done-card"><b>Done for today!</b><small>Muốn luyện thêm: <a href="#talk/minute">Nói 1 phút</a> · <a href="#ai">Nói với AI</a></small></div>`}
     <ol class="tasks">${L.map((t) => `<li class="${t.done ? 'done' : ''}"><a href="${t.href}" data-lesson="${t.id}"><span class="tick" aria-hidden="true"></span><span class="tl">${esc(t.label)}</span><span class="tp">${t.done ? '' : esc(t.prog)}</span></a></li>`).join('')}</ol>
-    ${test.due ? `<a class="note" href="#progress/test">${icon('chart')}<span>${test.first ? 'Kiểm tra đầu vào' : 'Kiểm tra 2 tuần'} · 10 phút</span><b>Làm →</b></a>` : ''}`;
+    ${test.due ? `<a class="note" href="#progress/test">${icon('chart')}<span>${test.first ? 'Kiểm tra đầu vào' : 'Kiểm tra 2 tuần'} · 10 phút</span><b>Start →</b></a>` : ''}`;
   $('#go', root)?.addEventListener('click', () => startLesson(next.id));
   root.querySelectorAll('[data-lesson]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); startLesson(a.dataset.lesson); }));
 }
@@ -213,7 +213,7 @@ function renderSettings(root) {
     const vs = voicesFor(lang);
     return `<select data-voice="${lang}"><option value="">Tự chọn</option>${vs.map((v) => `<option ${st.voices?.[lang] === v.name ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select>`;
   };
-  root.innerHTML = `<h1>Cài đặt</h1>
+  root.innerHTML = `<h1>Settings</h1>
     <div class="card form">
       <h3>Giọng đọc</h3>
       <label>Giọng mặc định <select id="accent"><option value="en-US">Mỹ (US)</option><option value="en-GB">Anh (UK)</option></select></label>

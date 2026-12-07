@@ -33,7 +33,7 @@ function renderReflex(body) {
       <p class="lead">App hỏi — bạn trả lời trong <b>${LIMIT} giây</b>. Micro tự bật.</p>
       <select id="grp" aria-label="Chủ đề"><option value="">Tất cả chủ đề</option>${REFLEX.map((g) => `<option ${g.group === group ? 'selected' : ''}>${esc(g.group)}</option>`).join('')}</select>
       <label class="inline mt"><input type="checkbox" id="txt" ${showText ? 'checked' : ''}> Hiện chữ câu hỏi (dễ hơn)</label>
-      <button class="btn big block mt" id="start">${ICON.mic}<span>Bắt đầu · ${ROUND} câu</span></button>
+      <button class="btn big block mt" id="start">${ICON.mic}<span>Start · ${ROUND} câu</span></button>
     </div>`;
     $('#grp', body).addEventListener('change', (e) => { group = e.target.value; st.reflexGroup = group; save(); });
     $('#txt', body).addEventListener('change', (e) => { showText = e.target.checked; st.reflexShowText = showText; save(); });
@@ -99,9 +99,9 @@ function renderReflex(body) {
         <div id="cmp"></div>
         <div id="ai"></div>
         <h3 class="mt">Câu trả lời mẫu</h3>
-        <ul class="lines">${samples.map((s) => `<li><div class="row nowrap">${iconSay(s)}${sayBtn(s, { label: 'Chậm', rate: 0.65 })}<div>${esc(s)}</div></div></li>`).join('')}</ul>
+        <ul class="lines">${samples.map((s) => `<li><div class="row nowrap">${iconSay(s)}${sayBtn(s, { label: 'Slow', rate: 0.65 })}<div>${esc(s)}</div></div></li>`).join('')}</ul>
       </div>
-      <div class="row center mt"><button class="btn ghost" id="retry">Trả lời lại</button><button class="btn" id="next">${idx + 1 < round.length ? 'Câu tiếp →' : 'Xem kết quả'}</button></div>`;
+      <div class="row center mt"><button class="btn ghost" id="retry">Trả lời lại</button><button class="btn" id="next">${idx + 1 < round.length ? 'Next →' : 'Xem kết quả'}</button></div>`;
     if (blob) compareBar($('#cmp', ans), blob, samples[0]);
     if (said && hasKey() && st.reflexAI !== false) aiCheck(q, said, $('#ai', ans));
     $('#retry', ans).addEventListener('click', () => { results = results.filter((r) => r.q !== q); listenAnswer(q, vi, lang, samples); });
@@ -254,7 +254,7 @@ Return JSON only:
       el.innerHTML = `<div class="card inner">
         ${d.good_vi ? `<p class="fb good">${esc(d.good_vi)}</p>` : ''}
         ${d.mistakes?.length ? `<h3>Sửa lỗi</h3><ul class="lines">${d.mistakes.map((m) => `<li><div><span class="bad-text">${esc(m.you)}</span> → <b>${esc(m.better)}</b> ${iconSay(m.better)}</div><div class="muted small">${esc(m.why_vi)}</div></li>`).join('')}</ul>` : ''}
-        ${d.better ? `<h3>Bài nói đã sửa — đọc to 2 lần</h3><p class="pre">${esc(d.better)}</p><div class="row">${sayBtn(d.better)}${sayBtn(d.better, { label: 'Chậm', rate: 0.7 })}</div>` : ''}
+        ${d.better ? `<h3>Bài nói đã sửa — đọc to 2 lần</h3><p class="pre">${esc(d.better)}</p><div class="row">${sayBtn(d.better)}${sayBtn(d.better, { label: 'Slow', rate: 0.7 })}</div>` : ''}
         ${d.extra?.length ? `<h3>Lần sau thử thêm</h3><ul class="lines">${d.extra.map((x) => `<li><div class="row nowrap">${iconSay(x)}<div>${esc(x)}</div></div></li>`).join('')}</ul>` : ''}
         ${d.next_vi ? `<p class="fb">${esc(d.next_vi)}</p>` : ''}</div>`;
     } catch (e) { if (el.isConnected) el.innerHTML = `<p class="warn small">${esc(e.message)}</p>`; }

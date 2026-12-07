@@ -26,7 +26,7 @@ function renderKeySetup(body, done) {
       <li>Dán vào ô dưới và bấm Lưu.</li>
     </ol>
     <p class="muted small">Key chỉ lưu trong trình duyệt trên máy bạn và chỉ gửi tới Google. Gói miễn phí có giới hạn số lượt mỗi phút/ngày — đủ cho 20–30 phút luyện mỗi ngày. Lưu ý: ở gói miễn phí, Google có thể dùng nội dung bạn gửi để cải thiện sản phẩm, nên đừng dán thông tin mật của khách hàng.</p>
-    <div class="row nowrap"><input id="key" type="password" placeholder="AIza…" autocomplete="off"><button class="btn" id="save">Lưu</button></div>
+    <div class="row nowrap"><input id="key" type="password" placeholder="AIza…" autocomplete="off"><button class="btn" id="save">Save</button></div>
   </div>`;
   $('#save', body).addEventListener('click', () => {
     const k = $('#key', body).value.trim();
@@ -66,11 +66,11 @@ function renderRoleplay(body) {
   let busy = false, error = '';
   body.innerHTML = `<div class="row between"><h2 class="m0">${esc(chat.sc.title)}</h2>
       <div class="row"><label class="inline small"><input type="checkbox" id="auto" ${S().settings.autoSpeakAI ? 'checked' : ''}> Tự đọc câu AI</label>
-      <button class="btn ghost sm" id="restart">Làm lại</button><button class="btn ghost sm" id="change">Đổi tình huống</button></div></div>
+      <button class="btn ghost sm" id="restart">Try again</button><button class="btn ghost sm" id="change">Đổi tình huống</button></div></div>
     <div class="chat card" id="log"></div>
     <div id="sug"></div>
     <form class="row nowrap composer" id="form">
-      <button type="button" class="btn mic" id="mic" aria-label="Nói">${ICON.mic}<span>Nói</span></button>
+      <button type="button" class="btn mic" id="mic" aria-label="Speak">${ICON.mic}<span>Speak</span></button>
       <input id="msg" autocomplete="off" placeholder="Gõ câu trả lời bằng tiếng Anh…">
       <button class="btn" id="send">Gửi</button>
     </form>

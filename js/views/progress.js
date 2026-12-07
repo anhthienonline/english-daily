@@ -43,8 +43,8 @@ export function testDue() {
 
 export function render(root, args) {
   const tab = ['test', 'record', 'meeting'].includes(args[0]) ? args[0] : '';
-  root.innerHTML = `<h1>Tiến bộ</h1>
-    ${tabs([['', 'Tổng quan'], ['test', 'Kiểm tra'], ['record', 'Ghi âm'], ['meeting', 'Meeting']], tab, 'progress')}
+  root.innerHTML = `<h1>Progress</h1>
+    ${tabs([['', 'Overview'], ['test', 'Test'], ['record', 'Recordings'], ['meeting', 'Meeting']], tab, 'progress')}
     <div id="pbody"></div>`;
   const body = $('#pbody', root);
   if (tab === 'test') return renderTest(body);
@@ -69,7 +69,7 @@ function renderOverview(body) {
           : `<h3>Bài kiểm tra tiếp theo: ${due.inDays} ngày nữa</h3><a class="btn ghost" href="#progress/test">Làm ngay</a>`}
     </div>
     <h2>Kết quả kiểm tra ${last ? `<span class="small muted">— lần gần nhất ${short(last.date)}</span>` : ''}</h2>
-    <div class="stats">${tile('total', 'Tổng')}${tile('speak', 'Nói')}${tile('listen', 'Nghe')}${tile('vocab', 'Từ vựng')}</div>
+    <div class="stats">${tile('total', 'Total')}${tile('speak', 'Speaking')}${tile('listen', 'Listening')}${tile('vocab', 'Vocabulary')}</div>
     ${tests.length >= 2 ? '<div class="card"><h3 class="m0">Điểm qua các lần kiểm tra</h3><div id="cTests"></div></div>'
       : tests.length === 1 ? '<p class="muted">Biểu đồ sẽ hiện từ lần kiểm tra thứ 2.</p>' : ''}
     <div class="card"><h3 class="m0">Điểm luyện tập hằng ngày (30 ngày)</h3><div id="cDaily"></div></div>
@@ -81,8 +81,8 @@ function renderOverview(body) {
     lineChart($('#cTests', body), {
       xs: tests.map((t) => short(t.date)),
       series: [
-        { name: 'Nói', cls: 's1', values: tests.map((t) => pct(t.speak)) },
-        { name: 'Nghe', cls: 's2', values: tests.map((t) => pct(t.listen)) },
+        { name: 'Speaking', cls: 's1', values: tests.map((t) => pct(t.speak)) },
+        { name: 'Listening', cls: 's2', values: tests.map((t) => pct(t.listen)) },
         { name: 'Từ vựng', cls: 's3', values: tests.map((t) => pct(t.vocab)) },
       ],
     });
@@ -95,8 +95,8 @@ function renderOverview(body) {
     lineChart($('#cDaily', body), {
       xs: days.map(short),
       series: [
-        { name: 'Nói', cls: 's1', values: days.map((d) => avg(d, 'speak')) },
-        { name: 'Nghe', cls: 's2', values: days.map((d) => avg(d, 'listen')) },
+        { name: 'Speaking', cls: 's1', values: days.map((d) => avg(d, 'speak')) },
+        { name: 'Listening', cls: 's2', values: days.map((d) => avg(d, 'listen')) },
       ],
       connectGaps: true,
     });
@@ -153,7 +153,7 @@ function renderTest(body) {
         <ol><li><b>Nói</b> — 8 câu. Được nghe mẫu, mỗi câu nói tối đa 2 lần, app lấy lần tốt hơn.</li>
         <li><b>Nghe – chép</b> — 8 câu (4 câu tốc độ vừa, 4 câu tốc độ thật, giọng Mỹ và Anh). Mỗi câu nghe tối đa 3 lần.</li>
         <li><b>Từ vựng</b> — 12 từ, chọn nghĩa đúng.</li></ol>
-        <button class="btn" id="go">Bắt đầu</button></div>`;
+        <button class="btn" id="go">Start</button></div>`;
       $('#go', body).addEventListener('click', () => { part = 'speak'; i = 0; draw(); });
       return;
     }
@@ -165,7 +165,7 @@ function renderTest(body) {
       body.innerHTML = `<div class="card flash">${header('Phần 1 · Nói', i + 1, TEST_SPEAK.length)}
         <div class="sentence">${esc(en)}</div><div class="muted">${esc(vi)}</div>
         <div class="row center mt">${sayBtn(en, { label: 'Nghe mẫu' })}<button class="btn mic" id="mic">${ICON.mic}<span>Nói (còn 2 lần)</span></button></div>
-        <div id="out"></div><div class="row center mt"><button class="btn ghost" id="next">${i + 1 < TEST_SPEAK.length ? 'Câu tiếp →' : 'Sang phần Nghe →'}</button></div></div>`;
+        <div id="out"></div><div class="row center mt"><button class="btn ghost" id="next">${i + 1 < TEST_SPEAK.length ? 'Next →' : 'Sang phần Nghe →'}</button></div></div>`;
       const mic = $('#mic', body), out = $('#out', body);
       mic.addEventListener('click', async () => {
         const alts = await captureSpeech(mic, out);
@@ -189,7 +189,7 @@ function renderTest(body) {
       body.innerHTML = `<div class="card">${header(`Phần 2 · Nghe – chép · ${rate === 1 ? 'tốc độ thật' : 'tốc độ vừa'}`, i + 1, TEST_LISTEN.length)}
         <div class="row center"><button class="btn big" id="play">${ICON.play}<span>Phát (còn 3 lần)</span></button></div>
         <textarea id="typed" rows="2" placeholder="Gõ những gì bạn nghe được…"></textarea>
-        <div class="row"><button class="btn" id="check">Kiểm tra</button></div><div id="out"></div></div>`;
+        <div class="row"><button class="btn" id="check">Check</button></div><div id="out"></div></div>`;
       const play = $('#play', body), ta = $('#typed', body);
       const doPlay = () => {
         if (plays >= 3) return;
@@ -206,7 +206,7 @@ function renderTest(body) {
         res.listen[i] = r.score;
         ta.disabled = true;
         $('#out', body).innerHTML = `${diffHTML(r)}<p>Câu đúng: <b>${esc(en)}</b> ${iconSay(en, { lang })}</p>`;
-        $('#check', body).textContent = i + 1 < TEST_LISTEN.length ? 'Câu tiếp →' : 'Sang phần Từ vựng →';
+        $('#check', body).textContent = i + 1 < TEST_LISTEN.length ? 'Next →' : 'Sang phần Từ vựng →';
       };
       $('#check', body).addEventListener('click', check);
       ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); check(); } });
@@ -240,7 +240,7 @@ function renderTest(body) {
     S().tests.push(r); save();
     const cmp = (k) => (prev ? (() => { const d = pct(r[k] - prev[k]); return `<span class="delta ${d >= 0 ? 'up' : 'down'}">${d >= 0 ? '▲ +' : '▼ '}${d}</span>`; })() : '');
     body.innerHTML = `<div class="card"><h3>Kết quả hôm nay</h3>
-      <div class="stats">${[['total', 'Tổng'], ['speak', 'Nói'], ['listen', 'Nghe'], ['vocab', 'Từ vựng']].map(([k, l]) => `<div class="stat"><span>${l}</span><b>${pct(r[k])}%</b>${cmp(k)}</div>`).join('')}</div>
+      <div class="stats">${[['total', 'Total'], ['speak', 'Speaking'], ['listen', 'Listening'], ['vocab', 'Vocabulary']].map(([k, l]) => `<div class="stat"><span>${l}</span><b>${pct(r[k])}%</b>${cmp(k)}</div>`).join('')}</div>
       ${prev ? `<p class="muted small">▲/▼ so với lần kiểm tra ${short(prev.date)}.</p>` : '<p>Đây là mốc đầu vào của bạn. Kiểm tra lại sau 2 tuần.</p>'}
       <p>${advice(r)}</p>
       <div class="row"><a class="btn" href="#progress/record">Ghi âm 1 phút để làm mốc</a><a class="btn ghost" href="#progress">Xem tổng quan</a></div></div>`;
@@ -299,7 +299,7 @@ function renderRecord(body) {
     urls.splice(0).forEach((u) => URL.revokeObjectURL(u));
     recs.sort((a, b) => a.id - b.id);
     const item = (r, label) => { const u = URL.createObjectURL(r.blob); urls.push(u); return `<div class="rec"><div class="row between"><b>${label || short(r.date)}</b><span class="small muted">${r.date} · ${Math.round(r.secs)} giây</span></div><audio controls src="${u}" preload="metadata"></audio>
-      <div class="row small"><a href="${u}" download="english-${r.date}.${r.ext}">Tải về</a><button class="link danger" data-del="${r.id}">Xóa</button></div></div>`; };
+      <div class="row small"><a href="${u}" download="english-${r.date}.${r.ext}">Tải về</a><button class="link danger" data-del="${r.id}">Delete</button></div></div>`; };
     $('#cmp', body).innerHTML = recs.length >= 2 ? `<div class="card"><h3>So sánh</h3><div class="grid2">${item(recs[0], 'Bản đầu tiên')}${item(recs[recs.length - 1], 'Bản mới nhất')}</div></div>` : '';
     $('#list', body).innerHTML = recs.length ? `<h2>Tất cả bản ghi</h2>${recs.slice().reverse().map((r) => item(r)).join('')}` : '<p class="muted">Chưa có bản ghi nào.</p>';
   }
@@ -324,7 +324,7 @@ function renderRecord(body) {
     };
     media.start();
     started = Date.now();
-    btn.classList.add('rec'); btn.querySelector('span').textContent = 'Dừng';
+    btn.classList.add('rec'); btn.querySelector('span').textContent = 'Stop';
     timer = setInterval(() => {
       const s = Math.floor((Date.now() - started) / 1000);
       $('#time', body).textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} / 1:30`;
@@ -359,7 +359,7 @@ function renderMeeting(body) {
         <label>Bạn hiểu được khoảng bao nhiêu? <b id="uv">30%</b><input type="range" name="understand" min="0" max="100" step="10" value="30"></label>
         <label>Bạn đã nói mấy câu bằng tiếng Anh? <input type="number" name="spoke" min="0" max="50" value="0"></label>
         <label>Từ / câu mới nghe được, hoặc điều muốn nói mà chưa nói được <textarea name="note" rows="2"></textarea></label>
-        <button class="btn">Lưu</button>
+        <button class="btn">Save</button>
       </form></div>
     <div id="charts"></div><div id="mlist"></div>`;
   const f = $('#mf', body);
@@ -391,7 +391,7 @@ function renderMeeting(body) {
     }
     $('#mlist', body).innerHTML = log.length ? `<h2>Nhật ký</h2><div class="table-wrap"><table class="list">
       ${log.slice().reverse().map((m) => `<tr><td class="nowrap">${esc(m.date)}</td><td><b>${esc(m.name || 'Meeting')}</b>${m.note ? `<div class="muted small">${esc(m.note)}</div>` : ''}</td>
-      <td class="nowrap">Hiểu ${m.understand}%</td><td class="nowrap">${m.spoke} câu</td><td><button class="link danger" data-mdel="${m.id}">Xóa</button></td></tr>`).join('')}
+      <td class="nowrap">Hiểu ${m.understand}%</td><td class="nowrap">${m.spoke} câu</td><td><button class="link danger" data-mdel="${m.id}">Delete</button></td></tr>`).join('')}
       </table></div>` : '<p class="muted">Chưa có meeting nào.</p>';
   }
   draw();

@@ -30,7 +30,7 @@ function renderScript(root, sc) {
   function draw() { if (mode === 'read') drawRead(); else drawRole(); }
 
   function drawRead() {
-    body.innerHTML = `<div class="row"><button class="btn" id="all">${ICON.play}<span>${playing ? 'Dừng' : 'Nghe cả bài'}</span></button>
+    body.innerHTML = `<div class="row"><button class="btn" id="all">${ICON.play}<span>${playing ? 'Stop' : 'Nghe cả bài'}</span></button>
       <label class="inline"><input type="checkbox" id="vi" ${showVi ? 'checked' : ''}> Hiện tiếng Việt</label></div>
       <div class="card mt"><ul class="dialog">${sc.lines.map(([who, en, vi], k) => `
         <li class="${who}" data-k="${k}"><div class="who">${who === 'you' ? 'Bạn' : esc(sc.them)}</div>
@@ -60,7 +60,7 @@ function renderScript(root, sc) {
     $('#hm', body).addEventListener('change', (e) => { hideMine = e.target.checked; drawRole(); });
     const box = $('#cur', body);
     if (!cur) {
-      box.innerHTML = '<div class="center"><h3>Hoàn thành!</h3><button class="btn" id="again">Làm lại</button></div>';
+      box.innerHTML = '<div class="center"><h3>Done!</h3><button class="btn" id="again">Try again</button></div>';
       $('#again', box).addEventListener('click', () => { step = 0; drawRole(); });
       return;
     }
@@ -69,14 +69,14 @@ function renderScript(root, sc) {
       box.innerHTML = `<div class="turn them"><div class="who">${esc(sc.them)}</div>
         ${hideTheirs ? '<p class="muted">(Đang nói… nghe và hiểu ý chính)</p>' : `<p>${esc(en)}</p>`}
         <p class="muted small reveal" hidden>${esc(en)} — ${esc(vi)}</p>
-        <div class="row">${iconSay(en, { lang: sc.accent })}<button class="btn ghost sm" id="rev">Xem nghĩa</button><button class="btn" id="go">Tiếp →</button></div></div>`;
+        <div class="row">${iconSay(en, { lang: sc.accent })}<button class="btn ghost sm" id="rev">Xem nghĩa</button><button class="btn" id="go">Next →</button></div></div>`;
       speak(en, { lang: sc.accent });
       $('#rev', box).addEventListener('click', () => { $('.reveal', box).hidden = false; });
       $('#go', box).addEventListener('click', () => { step++; drawRole(); });
     } else {
       box.innerHTML = `<div class="turn you"><div class="who">Lượt của bạn</div>
         ${hideMine ? `<p>${esc(vi)}</p><p class="muted small reveal" hidden>${esc(en)}</p>` : `<p class="sentence">${esc(en)}</p><p class="muted small">${esc(vi)}</p>`}
-        <div class="row">${micBtn('Nói câu của bạn')}${iconSay(en)}${hideMine ? '<button class="btn ghost sm" id="rev">Xem câu mẫu</button>' : ''}<button class="btn ghost" id="go">Tiếp →</button></div>
+        <div class="row">${micBtn('Nói câu của bạn')}${iconSay(en)}${hideMine ? '<button class="btn ghost sm" id="rev">Xem câu mẫu</button>' : ''}<button class="btn ghost" id="go">Next →</button></div>
         <div id="out"></div></div>`;
       $('#rev', box)?.addEventListener('click', () => { $('.reveal', box).hidden = false; });
       $('[data-mic]', box).addEventListener('click', async (e) => {

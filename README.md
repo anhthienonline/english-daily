@@ -12,9 +12,9 @@ Lần đầu bấm micro, Chrome sẽ hỏi quyền Microphone → chọn **Allo
 
 ## Cách dùng
 
-Menu: **Hôm nay · Học · Nói · Nghe · Tiến bộ · Thêm**.
+Menu: **Today · Learn · Speak · Listen · Progress · More** (các nhãn ngắn, phổ biến để tiếng Anh cho quen mắt).
 
-Mỗi ngày chỉ cần mở **Hôm nay** → bấm **Bắt đầu**. App dẫn qua 5 bài liền nhau (~30 phút):
+Mỗi ngày chỉ cần mở **Today** → bấm **Start**. App dẫn qua 5 bài liền nhau (~30 phút):
 
 1. Từ vựng (ôn từ đến hạn + 8 từ mới)
 2. Mẫu câu của tuần
@@ -22,7 +22,7 @@ Mỗi ngày chỉ cần mở **Hôm nay** → bấm **Bắt đầu**. App dẫn 
 4. Phản xạ 8 câu
 5. Nghe – chép 5 câu
 
-Thanh trên cùng cho biết đang ở bài mấy; bấm **Bài tiếp** / **Bỏ qua** để đi tiếp. Lộ trình, Câu cứu nguy, Viết giúp, Cài đặt nằm trong **Thêm**.
+Thanh trên cùng cho biết đang ở bài mấy; bấm **Next** / **Skip** để đi tiếp. Lộ trình, Câu cứu nguy, Viết giúp, Cài đặt nằm trong **More**.
 
 ## Luyện nói (cho người ít nói, phát âm chưa chuẩn)
 
@@ -40,7 +40,7 @@ Thời gian phản xạ và số từ/phút được vẽ biểu đồ ở trang
 | Giao tiếp công việc | 5–8 | Từ vựng task / design / dev; báo tiến độ, nhận góp ý; nói với AI |
 | Meeting thật | 9–12 | Nghe tốc độ thật, giọng UK + US; mỗi meeting nói ít nhất 1–2 câu |
 
-Chi tiết từng tuần nằm trong mục Thêm → Lộ trình.
+Chi tiết từng tuần nằm trong mục More → Lộ trình.
 
 ## Luyện với AI (Gemini miễn phí)
 

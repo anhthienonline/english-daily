@@ -12,7 +12,7 @@ export const ICON = {
 };
 
 // Nút nghe: dùng data-say để app.js bắt sự kiện chung.
-export function sayBtn(text, { label = 'Nghe', rate, lang, cls = '' } = {}) {
+export function sayBtn(text, { label = 'Listen', rate, lang, cls = '' } = {}) {
   return `<button type="button" class="btn ghost sm ${cls}"${label ? '' : ` aria-label="Nghe ${esc(text)}"`} data-say="${esc(text)}"${rate ? ` data-rate="${rate}"` : ''}${lang ? ` data-lang="${lang}"` : ''}>${ICON.play}<span>${label}</span></button>`;
 }
 export function iconSay(text, { rate, lang } = {}) {

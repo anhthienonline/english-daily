@@ -38,8 +38,8 @@ function buildQueue(extraNew = 0) {
 
 export function render(root, args) {
   const tab = args[0] === 'list' ? 'list' : '';
-  root.innerHTML = `<h1>Từ vựng</h1>
-    ${tabs([['', 'Học'], ['list', 'Danh sách']], tab, 'vocab')}
+  root.innerHTML = `<h1>Vocabulary</h1>
+    ${tabs([['', 'Learn'], ['list', 'List']], tab, 'vocab')}
     <div id="vbody"></div>`;
   const body = $('#vbody', root);
   if (tab === 'list') return renderList(body);
@@ -98,7 +98,7 @@ function renderSession(body) {
         ${c.ipa ? `<div class="ipa">${esc(c.ipa)}</div>` : ''}
         ${show ? `
           <div class="meaning">${esc(c.vi)}</div>
-          ${c.ex ? `<div class="example"><div>${esc(c.ex)} ${iconSay(c.ex)} ${sayBtn(c.ex, { label: 'Chậm', rate: 0.65 })}</div>${c.exVi ? `<div class="muted">${esc(c.exVi)}</div>` : ''}</div>` : ''}
+          ${c.ex ? `<div class="example"><div>${esc(c.ex)} ${iconSay(c.ex)} ${sayBtn(c.ex, { label: 'Slow', rate: 0.65 })}</div>${c.exVi ? `<div class="muted">${esc(c.exVi)}</div>` : ''}</div>` : ''}
           <div class="row">${micBtn('Nói từ này', 'data-mic-word')}${c.ex ? micBtn('Nói câu ví dụ', 'data-mic-ex') : ''}</div>
           <div id="micOut"></div>` : '<p class="muted">Nhớ nghĩa không?</p>'}
       </div>
@@ -140,7 +140,7 @@ function renderList(body) {
       <tr><td>${iconSay(c.en)}</td>
       <td><b>${esc(c.en)}</b> ${c.ipa ? `<span class="ipa sm">${esc(c.ipa)}</span>` : ''}${c.ex ? `<div class="muted small">${esc(c.ex)}</div>` : ''}</td>
       <td>${esc(c.vi)}</td><td>${status(c)}</td>
-      <td>${c.deck === 'mine' ? `<button class="link danger" data-del="${esc(c.en)}">Xóa</button>` : ''}</td></tr>`).join('')
+      <td>${c.deck === 'mine' ? `<button class="link danger" data-del="${esc(c.en)}">Delete</button>` : ''}</td></tr>`).join('')
       : '<tr><td colspan="5" class="muted">Không có từ nào.</td></tr>';
   }
   body.innerHTML = `

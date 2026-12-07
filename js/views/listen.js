@@ -29,7 +29,7 @@ export function render(root) {
     box.innerHTML = `<div class="row between small muted"><span>Câu ${i + 1} / ${list.length}</span><span>${n} từ</span></div>
       <div class="row center"><button class="btn big" id="play">${ICON.play}<span>Phát</span></button><button class="btn ghost" id="slow">Chậm hơn</button></div>
       <textarea id="typed" rows="2" placeholder="Gõ những gì bạn nghe được… (Enter để kiểm tra)"></textarea>
-      <div class="row"><button class="btn" id="check">Kiểm tra</button><button class="btn ghost" id="next">Câu tiếp →</button></div>
+      <div class="row"><button class="btn" id="check">Check</button><button class="btn ghost" id="next">Next →</button></div>
       <div id="out"></div>`;
     const play = (r) => speak(item[0], { rate: r, lang: langOf(item) });
     $('#play', box).addEventListener('click', () => play(rate));

@@ -27,10 +27,10 @@ function renderShadow(body) {
     const [en, vi, lang] = list[i];
     box.innerHTML = `<div class="small muted">Câu ${i + 1} / ${list.length}</div>
       <div class="sentence">${esc(en)}</div><div class="muted">${esc(vi)}</div>
-      <div class="row center mt">${sayBtn(en, { lang })}${sayBtn(en, { label: 'Chậm', rate: 0.6, lang })}</div>
-      <button class="btn mic big-mic" data-mic>${ICON.mic}<span>Nói</span></button>
+      <div class="row center mt">${sayBtn(en, { lang })}${sayBtn(en, { label: 'Slow', rate: 0.6, lang })}</div>
+      <button class="btn mic big-mic" data-mic>${ICON.mic}<span>Speak</span></button>
       <div id="out"></div>
-      <div class="row between mt"><button class="btn ghost sm" id="prev" aria-label="Câu trước">←</button><button class="btn sm" id="next">Câu tiếp →</button></div>`;
+      <div class="row between mt"><button class="btn ghost sm" id="prev" aria-label="Câu trước">←</button><button class="btn sm" id="next">Next →</button></div>`;
     speak(en, { lang });
     $('[data-mic]', box).addEventListener('click', async (e) => {
       const r = await runMic(e.currentTarget, $('#out', box), en, { lang });
@@ -55,7 +55,7 @@ function renderPairs(body) {
     <div class="grid2">${PAIRS.map(([a, ia, b, ib, tip], k) => `
       <div class="card pair">
         ${[[a, ia], [b, ib]].map(([w, ipa]) => `<div class="row between nowrap"><div><b class="big">${esc(w)}</b> <span class="ipa sm">${esc(ipa)}</span></div>
-          <div class="row nowrap">${sayBtn(w, { label: '' })}<button class="btn mic sm" data-pm="${k}" data-w="${esc(w)}" aria-label="Nói ${esc(w)}">${ICON.mic}<span>Nói</span></button></div></div>`).join('')}
+          <div class="row nowrap">${sayBtn(w, { label: '' })}<button class="btn mic sm" data-pm="${k}" data-w="${esc(w)}" aria-label="Nói ${esc(w)}">${ICON.mic}<span>Speak</span></button></div></div>`).join('')}
         <p class="muted small">${esc(tip)}</p><div class="pout small" id="pout${k}"></div>
       </div>`).join('')}</div>`;
 

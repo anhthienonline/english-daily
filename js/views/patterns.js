@@ -36,7 +36,7 @@ function renderDetail(root, p) {
     <h1>${esc(p.title)}</h1>
     <div class="card"><p>${p.vi}</p><div class="formula">${esc(p.formula)}</div></div>
     <h2>Ví dụ</h2>
-    <div class="card"><ul class="lines">${p.examples.map(([en, vi]) => `<li><div class="row nowrap">${iconSay(en)}${sayBtn(en, { label: 'Chậm', rate: 0.65 })}<div><div>${esc(en)}</div><div class="muted small">${esc(vi)}</div></div></div></li>`).join('')}</ul></div>
+    <div class="card"><ul class="lines">${p.examples.map(([en, vi]) => `<li><div class="row nowrap">${iconSay(en)}${sayBtn(en, { label: 'Slow', rate: 0.65 })}<div><div>${esc(en)}</div><div class="muted small">${esc(vi)}</div></div></div></li>`).join('')}</ul></div>
     <h2>Tự dịch sang tiếng Anh</h2>
     <div class="card" id="prac"></div>`;
   const box = $('#prac', root);
@@ -46,8 +46,8 @@ function renderDetail(root, p) {
     const ok = (S().patterns[p.id] || {})[i];
     box.innerHTML = `<div class="row between small muted"><span>Câu ${i + 1} / ${p.practice.length}</span>${ok ? `<span class="badge good">${ICON.check} Đã làm đúng</span>` : ''}</div>
       <p class="prompt">${esc(vi)}</p>
-      <div class="row nowrap"><input id="ans" type="text" autocomplete="off" placeholder="Gõ câu tiếng Anh, hoặc bấm micro để nói"><button class="btn mic sm" id="mic">${ICON.mic}<span>Nói</span></button></div>
-      <div class="row mt"><button class="btn" id="check">Kiểm tra</button><button class="btn ghost" id="hint">Gợi ý</button><button class="btn ghost" id="show">Xem đáp án</button><button class="btn ghost" id="next">Câu tiếp →</button></div>
+      <div class="row nowrap"><input id="ans" type="text" autocomplete="off" placeholder="Gõ câu tiếng Anh, hoặc bấm micro để nói"><button class="btn mic sm" id="mic">${ICON.mic}<span>Speak</span></button></div>
+      <div class="row mt"><button class="btn" id="check">Check</button><button class="btn ghost" id="hint">Hint</button><button class="btn ghost" id="show">Show answer</button><button class="btn ghost" id="next">Next →</button></div>
       <div id="out"></div>`;
     const input = $('#ans', box), out = $('#out', box);
     autoFocus(input);
