@@ -495,7 +495,7 @@ body:has(#mini:not([hidden])) #main { padding-bottom: calc(160px + env(safe-area
 .done-pic { font-size: 2.4rem; line-height: 1; margin-bottom: 4px; }
 .vsug { display: flex; align-items: center; gap: 14px; margin-top: 12px; padding: 8px 14px 8px 8px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-decoration: none; }
 .vsug:hover { border-color: var(--accent); }
-.vsug img { flex: none; width: 104px; height: 78px; object-fit: cover; border-radius: 10px; }
+.vsug > img { flex: none; width: 104px; height: 78px; object-fit: cover; border-radius: 10px; }
 .vsug-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .vsug-t small { color: var(--muted); font-size: .8rem; }
 .vsug-t span { color: var(--muted); font-size: .88rem; }
@@ -508,3 +508,15 @@ body:has(#mini:not([hidden])) #main { padding-bottom: calc(160px + env(safe-area
 @media (min-width: 761px) { .hub { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
 @media (min-width: 1200px) { .hub { gap: 20px; } }
 @media (max-width: 560px) { .tile-pic { height: 80px; font-size: 2.2rem; } }
+
+/* OpenMoji */
+.emo { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -0.28em; }
+.pic .emo, .tile-pic .emo, .scene-pic .emo, .t-e .emo, .done-pic .emo { width: 1.3em; height: 1.3em; vertical-align: middle; }
+@media (prefers-color-scheme: dark) {
+  /* OpenMoji có nét đen: đặt trên nền sáng để dễ nhìn ở giao diện tối */
+  .pic, .scene-pic, .tasks .t-ic { background: #dcebe7; }
+  .tile-pic { background: hsl(var(--h, 200) 55% 84%); }
+  .pic.hide { color: #2c5f57; }
+  .emo { background: #e6ecea; border-radius: 28%; }
+  .pic .emo, .tile-pic .emo, .scene-pic .emo, .t-e .emo, .done-pic .emo { background: none; }
+}

@@ -14,6 +14,7 @@ import * as progress from './views/progress.js';
 import * as talk from './views/talk.js';
 import * as video from './views/video.js';
 import * as player from './player.js';
+import { emo } from './emoji.js';
 
 const ROUTES = {
   today: ['Today', renderToday],
@@ -133,7 +134,7 @@ function renderHub(root, g) {
     <div class="hub">${HUBS[g].map(([href, t, d]) => {
       const [e, h] = HUB_PIC[href] || ['📘', 200];
       const pic = href === 'video' ? '<span class="tile-pic vids" id="hubVids"></span>'
-        : `<span class="tile-pic" style="--h:${h}" aria-hidden="true">${e}</span>`;
+        : `<span class="tile-pic" style="--h:${h}" aria-hidden="true">${emo(e)}</span>`;
       return `<a class="tile" href="#${href}">${pic}<b>${esc(t)}</b><span>${esc(d)}</span></a>`;
     }).join('')}</div>`;
   const vb = $('#hubVids', root);
@@ -232,13 +233,13 @@ function renderToday(root) {
   const h = new Date().getHours();
   const hello = h < 12 ? ['🌅', 'Good morning!'] : h < 18 ? ['🌤️', 'Good afternoon!'] : ['🌙', 'Good evening!'];
   root.innerHTML = `
-    <p class="hello"><span aria-hidden="true">${hello[0]}</span> ${hello[1]}</p>
+    <p class="hello"><span aria-hidden="true">${emo(hello[0])}</span> ${hello[1]}</p>
     <div class="row between"><h1 class="m0">Today</h1>${sk ? `<span class="pill">${sk} day${sk > 1 ? 's' : ''} streak</span>` : ''}</div>
     <div class="dots" aria-label="${doneN}/${L.length} bài">${L.map((t) => `<i class="${t.done ? 'on' : ''}"></i>`).join('')}</div>
     ${sttSupported ? '' : '<p class="warn">Mở bằng Google Chrome để luyện nói.</p>'}
     ${next ? `<button class="start" id="go">${icon('play')}<span><b>${doneN ? 'Continue' : 'Start'}</b><small>Lesson ${L.indexOf(next) + 1}: ${esc(next.label)}</small></span></button>`
-      : `<div class="start done-card"><span class="done-pic" aria-hidden="true">🎉</span><b>Done for today!</b><small>Muốn luyện thêm: <a href="#video">Videos</a> · <a href="#talk/minute">Nói 1 phút</a> · <a href="#ai">Nói với AI</a></small></div>`}
-    <ol class="tasks">${L.map((t) => `<li class="${t.done ? 'done' : ''}"><a href="${t.href}" data-lesson="${t.id}"><span class="t-ic" aria-hidden="true"><span class="t-e">${LESSON_PIC[t.id] || '📘'}</span><span class="tick"></span></span><span class="tl">${esc(t.label)}</span><span class="tp">${t.done ? '' : esc(t.prog)}</span></a></li>`).join('')}</ol>
+      : `<div class="start done-card"><span class="done-pic" aria-hidden="true">${emo('🎉')}</span><b>Done for today!</b><small>Muốn luyện thêm: <a href="#video">Videos</a> · <a href="#talk/minute">Nói 1 phút</a> · <a href="#ai">Nói với AI</a></small></div>`}
+    <ol class="tasks">${L.map((t) => `<li class="${t.done ? 'done' : ''}"><a href="${t.href}" data-lesson="${t.id}"><span class="t-ic" aria-hidden="true"><span class="t-e">${emo(LESSON_PIC[t.id] || '📘')}</span><span class="tick"></span></span><span class="tl">${esc(t.label)}</span><span class="tp">${t.done ? '' : esc(t.prog)}</span></a></li>`).join('')}</ol>
     ${test.due ? `<a class="note" href="#progress/test">${icon('chart')}<span>${test.first ? 'Kiểm tra đầu vào' : 'Kiểm tra 2 tuần'} · 10 phút</span><b>Start →</b></a>` : ''}
     <div id="vsug"></div>`;
   player.loadVideos().then((V) => {
@@ -247,7 +248,7 @@ function renderToday(root) {
     const seen = S().videos || {};
     const v = V.find((x) => !seen[x.id]?.watched) || V[Math.floor(Math.random() * V.length)];
     box.innerHTML = `<a class="vsug" href="#video/${v.id}"><img src="${player.thumb(v)}" alt="" width="240" height="180">
-      <span class="vsug-t"><small>🎬 Video hôm nay · ${Math.round(v.dur / 60)} phút</small><b>${esc(v.title)}</b><span>${esc(v.vi)}</span></span></a>`;
+      <span class="vsug-t"><small>${emo('🎬')} Video hôm nay · ${Math.round(v.dur / 60)} phút</small><b>${esc(v.title)}</b><span>${esc(v.vi)}</span></span></a>`;
   }).catch(() => {});
   $('#go', root)?.addEventListener('click', () => startLesson(next.id));
   root.querySelectorAll('[data-lesson]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); startLesson(a.dataset.lesson); }));

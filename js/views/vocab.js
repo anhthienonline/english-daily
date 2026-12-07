@@ -3,7 +3,7 @@ import { S, save, today, addDays, bump, dayStats } from '../store.js';
 import { VOCAB, DECKS } from '../data.js';
 import { esc, iconSay, sayBtn, micBtn, runMic, shuffle, tabs, $ } from '../ui.js';
 import { speak } from '../speech.js';
-import { emojiFor } from '../emoji.js';
+import { emojiFor, emo } from '../emoji.js';
 
 const INTERVALS = [0, 1, 2, 4, 7, 15, 30, 60]; // số ngày cho tới lần ôn sau, theo "hộp"
 const idOf = (c) => `${c.deck}|${c.en}`;
@@ -95,7 +95,7 @@ function renderSession(body) {
     body.innerHTML = `
       <div class="row between small muted"><span>${pos + 1} / ${queue.length}</span><span class="badge ${kind}">${kind === 'new' ? 'Từ mới' : 'Ôn lại'} · ${esc(deckName(c.deck))}</span></div>
       <div class="card flash">
-        <div class="pic${show ? '' : ' hide'}" aria-hidden="true">${show ? emojiFor(c) : '?'}</div>
+        <div class="pic${show ? '' : ' hide'}" aria-hidden="true">${show ? emo(emojiFor(c)) : '?'}</div>
         <div class="word">${esc(c.en)} ${iconSay(c.en)}</div>
         ${c.ipa ? `<div class="ipa">${esc(c.ipa)}</div>` : ''}
         ${show ? `
@@ -140,7 +140,7 @@ function renderList(body) {
     const list = allCards().filter((c) => (!deck || c.deck === deck) && (!q || (c.en + ' ' + c.vi).toLowerCase().includes(q)));
     $('#list', body).innerHTML = list.length ? list.map((c) => `
       <li>${iconSay(c.en)}
-        <div class="w-main"><b><span class="wemo" aria-hidden="true">${emojiFor(c)}</span>${esc(c.en)}</b> ${c.ipa ? `<span class="ipa sm">${esc(c.ipa)}</span>` : ''}${c.ex ? `<div class="muted small">${esc(c.ex)}</div>` : ''}</div>
+        <div class="w-main"><b><span class="wemo" aria-hidden="true">${emo(emojiFor(c))}</span>${esc(c.en)}</b> ${c.ipa ? `<span class="ipa sm">${esc(c.ipa)}</span>` : ''}${c.ex ? `<div class="muted small">${esc(c.ex)}</div>` : ''}</div>
         <div class="w-vi">${esc(c.vi)}</div>
         <div class="w-st">${status(c)}${c.deck === 'mine' ? `<button class="link danger" data-del="${esc(c.en)}">Delete</button>` : ''}</div></li>`).join('')
       : '<li class="muted">Không có từ nào.</li>';

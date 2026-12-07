@@ -3,7 +3,7 @@ import { S, bump } from '../store.js';
 import { SCRIPTS } from '../data.js';
 import { esc, iconSay, micBtn, runMic, ICON, $ } from '../ui.js';
 import { speak, stopSpeak } from '../speech.js';
-import { SCENE } from '../emoji.js';
+import { SCENE, emo } from '../emoji.js';
 
 const av = (who, sc) => `<span class="av ${who}" aria-hidden="true">${who === 'you' ? 'Me' : esc(sc.them[0])}</span>`;
 
@@ -11,7 +11,7 @@ export function render(root, args) {
   const sc = SCRIPTS.find((s) => s.id === args[0]);
   if (sc) return renderScript(root, sc);
   root.innerHTML = `<h1>Hội thoại meeting</h1>
-    <div class="grid2">${SCRIPTS.map((s) => `<a class="card link-card scene" href="#meetings/${s.id}"><span class="scene-pic" aria-hidden="true">${SCENE[s.id] || '💬'}</span><div>
+    <div class="grid2">${SCRIPTS.map((s) => `<a class="card link-card scene" href="#meetings/${s.id}"><span class="scene-pic" aria-hidden="true">${emo(SCENE[s.id] || '💬')}</span><div>
       <div class="small muted">${s.accent === 'en-GB' ? 'Giọng Anh (UK)' : 'Giọng Mỹ (US)'} · ${s.lines.length} câu</div>
       <h3>${esc(s.title)}</h3><p class="muted small">${esc(s.desc)}</p></div></a>`).join('')}</div>`;
 }
@@ -20,7 +20,7 @@ function renderScript(root, sc) {
   let mode = 'read', showVi = true, hideMine = false, hideTheirs = false, step = 0, playing = false;
   const voiceOf = (who) => (who === 'them' ? sc.accent : S().settings.accent);
   root.innerHTML = `<a href="#meetings" class="back">← Tất cả hội thoại</a>
-    <h1><span class="h-pic" aria-hidden="true">${SCENE[sc.id] || '💬'}</span>${esc(sc.title)}</h1>
+    <h1><span class="h-pic" aria-hidden="true">${emo(SCENE[sc.id] || '💬')}</span>${esc(sc.title)}</h1>
     <div class="tabs"><button class="tab on" data-mode="read">Nghe & đọc</button><button class="tab" data-mode="role">Đóng vai</button></div>
     <div id="mbody"></div>`;
   const body = $('#mbody', root);
