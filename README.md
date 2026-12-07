@@ -24,6 +24,10 @@ Mỗi ngày chỉ cần mở **Today** → bấm **Start**. App dẫn qua 5 bài
 
 Thanh trên cùng cho biết đang ở bài mấy; bấm **Next** / **Skip** để đi tiếp. Lộ trình, Câu cứu nguy, Viết giúp, Cài đặt nằm trong **More**.
 
+## Bí quyết học (Learn → Bí quyết học)
+
+Kiến thức ngắn: hiểu đúng khi bắt đầu, não học ngôn ngữ thế nào, phản xạ tiếng Anh và cách luyện, luyện nghe, phát âm (lỗi người Việt hay gặp), dùng tiếng Anh trong meeting, một ngày học mẫu 25 phút, sai lầm hay gặp, theo dõi tiến bộ. Mỗi phần có câu mẫu để nghe và nút mở bài luyện tương ứng.
+
 ## Luyện nói (cho người ít nói, phát âm chưa chuẩn)
 
 - **So sánh giọng**: mỗi lần bấm Nói, app ghi âm lại. Bấm "Mẫu → Tôi" để nghe giọng mẫu rồi giọng mình liền nhau và tự tìm chỗ khác.

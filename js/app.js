@@ -13,6 +13,7 @@ import * as sos from './views/sos.js';
 import * as progress from './views/progress.js';
 import * as talk from './views/talk.js';
 import * as video from './views/video.js';
+import * as guide from './views/guide.js';
 import * as player from './player.js';
 import { emo } from './emoji.js';
 
@@ -33,6 +34,7 @@ const ROUTES = {
   meetings: ['Hội thoại meeting', meetings.render],
   ai: ['Luyện với AI', ai.render],
   sos: ['Câu cứu nguy', sos.render],
+  guide: ['Bí quyết học', guide.render],
   settings: ['Settings', renderSettings],
 };
 
@@ -67,7 +69,7 @@ const NAV = [['today', 'Today', 'home'], ['learn', 'Learn', 'book'], ['say', 'Sp
 
 // Các trang con trong mỗi nhóm: [đường dẫn, tên, mô tả ngắn, icon]
 const HUBS = {
-  learn: [['vocab', 'Vocabulary', 'Thẻ từ, tự nhắc ôn', 'cards'], ['patterns', 'Mẫu câu', 'Ngữ pháp qua câu thật', 'lines'], ['speak/tips', 'Mẹo phát âm', 'Lỗi hay gặp', 'bulb']],
+  learn: [['guide', 'Bí quyết học', 'Cách giỏi tiếng Anh, luyện phản xạ', 'bulb'], ['vocab', 'Vocabulary', 'Thẻ từ, tự nhắc ôn', 'cards'], ['patterns', 'Mẫu câu', 'Ngữ pháp qua câu thật', 'lines'], ['speak/tips', 'Mẹo phát âm', 'Lỗi hay gặp', 'bulb']],
   say: [['speak', 'Nhại theo', 'Nghe rồi nói lại', 'repeat'], ['talk', 'Phản xạ', 'Trả lời trong 7 giây', 'bolt'], ['talk/minute', 'Nói 1 phút', 'Nói liền một chủ đề', 'timer'], ['meetings', 'Đóng vai meeting', 'Hội thoại mẫu', 'users'], ['ai', 'Nói với AI', 'AI đóng vai đồng nghiệp', 'chat']],
   hear: [['video', 'Videos', 'Phim ngắn có lời thoại', 'film'], ['listen', 'Nghe – chép', 'Nghe rồi gõ lại', 'keys'], ['meetings', 'Nghe hội thoại', 'Giọng Mỹ và Anh', 'users'], ['speak/pairs', 'Cặp âm dễ nhầm', 'ship / sheep', 'pairs']],
   more: [['sos', 'Câu cứu nguy', 'Mở sẵn khi họp', 'buoy'], ['ai/write', 'Viết giúp', 'Soạn tin nhắn, giải thích câu', 'pen'], ['plan', 'Lộ trình', '12 tuần', 'map'], ['settings', 'Settings', 'Giọng đọc, AI, sao lưu', 'gear']],
@@ -123,7 +125,7 @@ document.addEventListener('click', (e) => {
 
 // Hình minh hoạ cho từng ô: [emoji, màu nền (hue)]
 const HUB_PIC = {
-  vocab: ['📚', 200], patterns: ['🧩', 140], 'speak/tips': ['💡', 45],
+  guide: ['🧭', 170], vocab: ['📚', 200], patterns: ['🧩', 140], 'speak/tips': ['💡', 45],
   speak: ['🦜', 150], talk: ['⚡', 45], 'talk/minute': ['⏱️', 10], meetings: ['👥', 260], ai: ['🤖', 190],
   listen: ['✍️', 30], 'speak/pairs': ['🚢 🐑', 210],
   sos: ['🛟', 0], 'ai/write': ['📝', 50], plan: ['🗺️', 120], settings: ['⚙️', 220],
