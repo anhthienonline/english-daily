@@ -4,6 +4,7 @@ import { esc, $, ICON, autoFocus } from './ui.js';
 import { generate } from './gemini.js';
 import { speak } from './speech.js';
 import { allCards } from './views/vocab.js';
+import { fillIpa, refreshList } from './ipa.js';
 
 const WORD = /^[A-Za-z][A-Za-z'-]*(?: [A-Za-z][A-Za-z'-]*){0,3}$/; // 1–4 từ tiếng Anh
 const BLOCK = 'p, li, div, td, dd, h1, h2, h3, h4, blockquote, label';
@@ -80,7 +81,7 @@ function open({ word, ex }) {
     </form>`;
   const f = $('#qa-f', card), note = $('#qa-note', card);
   const { en, vi } = f.elements;
-  let exVi = '', enTouched = false;
+  let exVi = '', aiIpa = '', aiEn = '', enTouched = false;
   en.addEventListener('input', () => { enTouched = true; known(); });
   $('#qa-say', card).addEventListener('click', () => speak(en.value.trim()));
 
@@ -101,13 +102,14 @@ function open({ word, ex }) {
     const id = ++ask;
     generate({
       system: `A Vietnamese beginner selected an English word or phrase while reading. Return JSON only:
-{"en": "dictionary form (e.g. 'blocker' not 'blockers', 'follow up' not 'followed up'); keep acronyms in capitals", "vi": "short Vietnamese meaning as used in the sentence", "exVi": "Vietnamese translation of the sentence"}`,
+{"en": "dictionary form (e.g. 'blocker' not 'blockers', 'follow up' not 'followed up'); keep acronyms in capitals", "vi": "short Vietnamese meaning as used in the sentence", "ipa": "American IPA of the dictionary form, e.g. /ˈblɑkər/", "exVi": "Vietnamese translation of the sentence"}`,
       messages: [{ role: 'user', text: `Word: ${word}\nSentence: ${ex}` }], temperature: 0.2,
     }).then((d) => {
       if (id !== ask) return;
       if (d.en && !enTouched) en.value = String(d.en).trim();
       if (d.vi && !vi.value) vi.value = String(d.vi).trim();
       exVi = d.exVi ? String(d.exVi).trim() : '';
+      aiEn = String(d.en || '').trim().toLowerCase(); aiIpa = d.ipa ? String(d.ipa).trim() : '';
       known();
     }).catch((err) => { if (id === ask) note.textContent = err.message; })
       .finally(() => { if (id === ask) vi.placeholder = 'Nghĩa tiếng Việt'; });
@@ -119,10 +121,12 @@ function open({ word, ex }) {
     const w = { en: en.value.trim(), vi: vi.value.trim(), ex: f.elements.ex.value.trim() };
     if (!w.en || !w.vi) return;
     if (exVi && w.ex === ex) w.exVi = exVi;
+    if (aiIpa && w.en.toLowerCase() === aiEn) w.ipa = aiIpa;
     if (!S().myWords.some((x) => x.en.toLowerCase() === w.en.toLowerCase())) S().myWords.push(w);
     save();
     ask++;
     added = true;
+    fillIpa(() => { if (wrap.hidden) refreshList(); });
     card.innerHTML = `<div class="qa-done">
         <p class="good-text m0">${ICON.check} Đã thêm <b>${esc(w.en)}</b> — ${esc(w.vi)}</p>
         <p class="muted small m0">Bạn đang có ${S().myWords.length} từ. App sẽ đưa từ này vào bài học từ mới.</p>

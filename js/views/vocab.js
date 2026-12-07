@@ -1,10 +1,11 @@
 // Từ vựng: thẻ ghi nhớ + ôn lặp lại ngắt quãng (spaced repetition).
 import { S, save, today, addDays, bump, dayStats } from '../store.js';
 import { VOCAB, DECKS } from '../data.js';
-import { esc, iconSay, sayBtn, micBtn, runMic, shuffle, tabs, $ } from '../ui.js';
+import { ICON, esc, iconSay, sayBtn, micBtn, runMic, shuffle, tabs, $ } from '../ui.js';
 import { speak } from '../speech.js';
 import { emojiFor, emo } from '../emoji.js';
 import { generate } from '../gemini.js';
+import { fillIpa } from '../ipa.js';
 
 const INTERVALS = [0, 1, 2, 4, 7, 15, 30, 60]; // số ngày cho tới lần ôn sau, theo "hộp"
 const idOf = (c) => `${c.deck}|${c.en}`;
@@ -147,7 +148,7 @@ function renderList(body, mine = false) {
       <li>${iconSay(c.en)}
         <div class="w-main"><b><span class="wemo" aria-hidden="true">${emo(emojiFor(c))}</span>${esc(c.en)}</b> ${c.ipa ? `<span class="ipa sm">${esc(c.ipa)}</span>` : ''}${c.ex ? `<div class="muted small">${esc(c.ex)}</div>` : ''}</div>
         <div class="w-vi">${esc(c.vi)}</div>
-        <div class="w-st">${status(c)}${c.deck === 'mine' ? `<button class="link danger" data-del="${esc(c.en)}">Delete</button>` : ''}</div></li>`).join('')
+        <div class="w-st">${status(c)}${c.deck === 'mine' ? `<button class="icon-del" data-del="${esc(c.en)}" title="Xoá" aria-label="Xoá ${esc(c.en)}">${ICON.trash}</button>` : ''}</div></li>`).join('')
       : `<li class="muted">${mine ? 'Chưa có từ nào. Thêm ở ô trên, hoặc bôi đen một từ ở bất kỳ trang nào.' : 'Không có từ nào.'}</li>`;
   }
   body.innerHTML = `
@@ -157,7 +158,7 @@ function renderList(body, mine = false) {
         <input name="en" placeholder="Tiếng Anh, vd: heads-up" required autocomplete="off">
         <input name="vi" placeholder="Nghĩa tiếng Việt" required autocomplete="off">
         <input name="ex" placeholder="Câu ví dụ (không bắt buộc)" autocomplete="off">
-        <button class="btn">Thêm</button>
+        <button class="btn icon-only" title="Thêm" aria-label="Thêm">${ICON.plus}</button>
       </form>
       <p class="muted small m0 mt">Từ của bạn được học trước ở tab <a href="#vocab">Learn</a>, rồi app tự nhắc ôn.</p>
     </div>` : ''}
@@ -174,7 +175,7 @@ function renderList(body, mine = false) {
     const en = f.get('en').trim(), vi = f.get('vi').trim(), ex = f.get('ex').trim();
     if (!en || !vi) return;
     if (!S().myWords.some((w) => w.en.toLowerCase() === en.toLowerCase())) S().myWords.push({ en, vi, ex });
-    save(); e.target.reset(); draw(); syncCount();
+    save(); e.target.reset(); draw(); syncCount(); fillIpa(draw);
   });
   const syncCount = () => { const t = document.querySelector('.tabs a[href="#vocab/mine"]'); if (t) t.textContent = `Từ của tôi (${S().myWords.length})`; };
   $('#list', body).addEventListener('click', (e) => {
@@ -210,7 +211,7 @@ function renderText(body) {
         system: `You help a Vietnamese beginner (A1-A2) who works as a designer / front-end developer learn English words from real work messages.
 From the text, pick up to 10 words or short phrases that a beginner probably does not know and that are useful at work. Skip names, brands, URLs and very basic words (the, is, you, good, work, file, send...).
 Use the base form (e.g. "double-check", not "double-checked"). Keep common phrases together (e.g. "end of day", "heads-up").
-Return JSON only: {"words": [{"en": "word or phrase", "vi": "short Vietnamese meaning in this context", "ex": "a short simple example sentence, preferably the sentence from the text", "exVi": "Vietnamese translation of the example"}]}`,
+Return JSON only: {"words": [{"en": "word or phrase", "vi": "short Vietnamese meaning in this context", "ipa": "American IPA, e.g. /ˈdʌbəl tʃɛk/", "ex": "a short simple example sentence, preferably the sentence from the text", "exVi": "Vietnamese translation of the example"}]}`,
         messages: [{ role: 'user', text: text.slice(0, 4000) }], temperature: 0.2,
       });
       const k = known();
@@ -226,9 +227,9 @@ Return JSON only: {"words": [{"en": "word or phrase", "vi": "short Vietnamese me
         let n = 0;
         for (const w of picked) {
           if (S().myWords.some((x) => x.en.toLowerCase() === w.en.toLowerCase())) continue;
-          S().myWords.push({ en: w.en, vi: w.vi, ex: w.ex || '', exVi: w.exVi || '' }); n++;
+          S().myWords.push({ en: w.en, vi: w.vi, ex: w.ex || '', exVi: w.exVi || '', ...(w.ipa ? { ipa: String(w.ipa) } : {}) }); n++;
         }
-        save();
+        save(); fillIpa();
         res.querySelectorAll('input[data-i]:checked').forEach((c) => { c.checked = false; c.disabled = true; });
         $('#added', res).innerHTML = `<p class="good-text mt">Đã thêm ${n} từ vào "Từ của tôi". App sẽ đưa vào phần học từ mới.</p>`;
       });

@@ -592,3 +592,8 @@ body.qa-open { overflow: hidden; }
   #qa { place-items: end center; padding: 0; }
   .qa-card { border-radius: 16px 16px 0 0; padding-bottom: calc(20px + env(safe-area-inset-bottom)); max-height: 90dvh; }
 }
+
+/* Nút chỉ có icon: Thêm (+), Xoá (thùng rác) */
+.btn.icon-only { display: inline-grid; place-items: center; min-width: 44px; padding-left: 12px; padding-right: 12px; }
+.icon-del { display: inline-grid; place-items: center; width: 36px; height: 36px; flex: none; border: 0; border-radius: 50%; background: none; color: var(--bad); cursor: pointer; }
+.icon-del:hover { background: color-mix(in srgb, var(--bad) 14%, transparent); }

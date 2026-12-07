@@ -1,5 +1,6 @@
 // Video luyện nghe: phim ngắn VOA "Let's Learn English" + lời thoại theo câu, lặp câu, nói theo, câu hỏi.
 import { S, save, bump, recordScore } from '../store.js';
+import { fillIpa } from '../ipa.js';
 import { esc, $, ICON, runMic } from '../ui.js';
 import { generate } from '../gemini.js';
 import * as player from '../player.js';
@@ -213,7 +214,7 @@ function renderPlayer(root, v, V) {
     f.addEventListener('submit', (e) => {
       e.preventDefault();
       S().myWords.push({ en: word, vi: input.value.trim(), ex: sentence });
-      save();
+      save(); fillIpa();
       out.innerHTML = `<p class="small good-text">${ICON.check} Đã lưu <b>${esc(word)}</b> vào Vocabulary.</p>`;
     });
   }

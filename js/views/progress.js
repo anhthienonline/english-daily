@@ -299,7 +299,7 @@ function renderRecord(body) {
     urls.splice(0).forEach((u) => URL.revokeObjectURL(u));
     recs.sort((a, b) => a.id - b.id);
     const item = (r, label) => { const u = URL.createObjectURL(r.blob); urls.push(u); return `<div class="rec"><div class="row between"><b>${label || short(r.date)}</b><span class="small muted">${r.date} · ${Math.round(r.secs)} giây</span></div><audio controls src="${u}" preload="metadata"></audio>
-      <div class="row small"><a href="${u}" download="english-${r.date}.${r.ext}">Tải về</a><button class="link danger" data-del="${r.id}">Delete</button></div></div>`; };
+      <div class="row small"><a href="${u}" download="english-${r.date}.${r.ext}">Tải về</a><button class="icon-del" data-del="${r.id}" title="Xoá" aria-label="Xoá bản ghi">${ICON.trash}</button></div></div>`; };
     $('#cmp', body).innerHTML = recs.length >= 2 ? `<div class="card"><h3>So sánh</h3><div class="grid2">${item(recs[0], 'Bản đầu tiên')}${item(recs[recs.length - 1], 'Bản mới nhất')}</div></div>` : '';
     $('#list', body).innerHTML = recs.length ? `<h2>Tất cả bản ghi</h2>${recs.slice().reverse().map((r) => item(r)).join('')}` : '<p class="muted">Chưa có bản ghi nào.</p>';
   }

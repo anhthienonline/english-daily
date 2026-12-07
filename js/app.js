@@ -18,6 +18,7 @@ import * as short from './views/short.js';
 import * as player from './player.js';
 import { emo } from './emoji.js';
 import { initQuickAdd } from './quickadd.js';
+import { fillIpa, refreshList } from './ipa.js';
 
 const ROUTES = {
   today: ['Today', renderToday],
@@ -112,6 +113,7 @@ function route() {
   cleanup = ROUTES[r][1](view, args.map(decodeURIComponent));
   drawFlowBar();
   drawMini();
+  fillIpa(refreshList); // tra phiên âm còn thiếu cho Từ của tôi
   window.scrollTo(0, 0);
   document.title = `${ROUTES[r][0]} · English Daily`;
 }
