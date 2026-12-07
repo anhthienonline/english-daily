@@ -130,18 +130,18 @@ function renderList(body) {
   const t = today();
   function status(c) {
     const s = cards[idOf(c)];
-    if (!s) return '<span class="badge">Chưa học</span>';
-    if (s.due <= t) return '<span class="badge review">Cần ôn</span>';
-    return `<span class="badge good">Mức ${s.box}/7</span>`;
+    if (!s) return '';
+    if (s.due <= t) return '<span class="badge review">Review</span>';
+    return `<span class="lvl" title="Mức nhớ ${s.box}/7" aria-label="Mức nhớ ${s.box}/7">${Array.from({ length: 7 }, (_, k) => `<i class="${k < s.box ? 'on' : ''}"></i>`).join('')}</span>`;
   }
   function draw() {
     const list = allCards().filter((c) => (!deck || c.deck === deck) && (!q || (c.en + ' ' + c.vi).toLowerCase().includes(q)));
     $('#list', body).innerHTML = list.length ? list.map((c) => `
-      <tr><td>${iconSay(c.en)}</td>
-      <td><b>${esc(c.en)}</b> ${c.ipa ? `<span class="ipa sm">${esc(c.ipa)}</span>` : ''}${c.ex ? `<div class="muted small">${esc(c.ex)}</div>` : ''}</td>
-      <td>${esc(c.vi)}</td><td>${status(c)}</td>
-      <td>${c.deck === 'mine' ? `<button class="link danger" data-del="${esc(c.en)}">Delete</button>` : ''}</td></tr>`).join('')
-      : '<tr><td colspan="5" class="muted">Không có từ nào.</td></tr>';
+      <li>${iconSay(c.en)}
+        <div class="w-main"><b>${esc(c.en)}</b> ${c.ipa ? `<span class="ipa sm">${esc(c.ipa)}</span>` : ''}${c.ex ? `<div class="muted small">${esc(c.ex)}</div>` : ''}</div>
+        <div class="w-vi">${esc(c.vi)}</div>
+        <div class="w-st">${status(c)}${c.deck === 'mine' ? `<button class="link danger" data-del="${esc(c.en)}">Delete</button>` : ''}</div></li>`).join('')
+      : '<li class="muted">Không có từ nào.</li>';
   }
   body.innerHTML = `
     <div class="card">
@@ -157,7 +157,7 @@ function renderList(body) {
       <select id="deckF"><option value="">Tất cả chủ đề</option>${DECKS.map((d) => `<option value="${d.id}">${esc(d.name)}</option>`).join('')}</select>
       <input id="search" type="search" placeholder="Tìm từ…">
     </div>
-    <div class="table-wrap"><table class="list"><tbody id="list"></tbody></table></div>`;
+    <ul class="words" id="list"></ul>`;
   $('#deckF', body).addEventListener('change', (e) => { deck = e.target.value; draw(); });
   $('#search', body).addEventListener('input', (e) => { q = e.target.value.trim().toLowerCase(); draw(); });
   $('#addForm', body).addEventListener('submit', (e) => {
