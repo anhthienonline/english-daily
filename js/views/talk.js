@@ -1,7 +1,7 @@
 // Luyện nói: phản xạ trả lời nhanh (đo thời gian bắt đầu nói) và nói tự do 1 phút (đếm số từ, AI sửa).
 import { S, save, bump, recordScore, today } from '../store.js';
 import { REFLEX, FILLERS, TOPICS } from '../data.js';
-import { esc, iconSay, sayBtn, ICON, captureWithAudio, compareBar, micError, tabs, shuffle, $ } from '../ui.js';
+import { esc, iconSay, sayBtn, ICON, captureWithAudio, compareBar, micError, shuffle, $ } from '../ui.js';
 import { speak, stopSpeak, transcribe, startRecorder, wordCount, sttSupported } from '../speech.js';
 import { generate } from '../gemini.js';
 import { saveRecording } from './progress.js';
@@ -13,9 +13,7 @@ const fillerChips = () => `<div class="chips"><span class="small muted">Bí thì
 
 export function render(root, args) {
   const tab = args[0] === 'minute' ? 'minute' : '';
-  root.innerHTML = `<h1>Luyện nói</h1>
-    <p class="muted">Dành cho người ít nói: luyện mở miệng nhanh và nói liền mạch. Sai cũng được — mục tiêu là <b>nói ra</b>.</p>
-    ${tabs([['', 'Phản xạ nhanh'], ['minute', 'Nói 1 phút']], tab, 'talk')}
+  root.innerHTML = `<h1>${tab === 'minute' ? 'Nói 1 phút' : 'Phản xạ'}</h1>
     <div id="tbody"></div>`;
   const body = $('#tbody', root);
   if (!sttSupported) { body.innerHTML = `<p class="warn">${micError('unsupported')}</p>`; return; }
@@ -32,18 +30,10 @@ function renderReflex(body) {
 
   function intro() {
     body.innerHTML = `<div class="card">
-      <h3>Cách luyện</h3>
-      <ol><li>App hỏi một câu như trong meeting (giọng Mỹ hoặc Anh).</li>
-      <li>Bạn có <b>${LIMIT} giây</b> để bắt đầu trả lời. Micro tự bật, không cần bấm.</li>
-      <li>Chưa nghĩ ra thì nói ngay một câu câu giờ (“Let me think.”) rồi trả lời tiếp.</li>
-      <li>Xem thời gian phản xạ, nghe lại giọng mình, nghe câu trả lời mẫu${hasKey() ? ', và AI sửa câu của bạn' : ''}.</li></ol>
-      <div class="row">
-        <label class="inline">Chủ đề: <select id="grp"><option value="">Tất cả</option>${REFLEX.map((g) => `<option ${g.group === group ? 'selected' : ''}>${esc(g.group)}</option>`).join('')}</select></label>
-        <label class="inline"><input type="checkbox" id="txt" ${showText ? 'checked' : ''}> Hiện chữ câu hỏi (dễ hơn)</label>
-      </div>
-      ${fillerChips()}
-      <div class="row mt"><button class="btn big" id="start">${ICON.mic}<span>Bắt đầu vòng ${ROUND} câu</span></button></div>
-      ${hasKey() ? '' : '<p class="muted small">Mẹo: nhập Gemini key ở tab “Luyện với AI” để AI sửa từng câu trả lời.</p>'}
+      <p class="lead">App hỏi — bạn trả lời trong <b>${LIMIT} giây</b>. Micro tự bật.</p>
+      <select id="grp" aria-label="Chủ đề"><option value="">Tất cả chủ đề</option>${REFLEX.map((g) => `<option ${g.group === group ? 'selected' : ''}>${esc(g.group)}</option>`).join('')}</select>
+      <label class="inline mt"><input type="checkbox" id="txt" ${showText ? 'checked' : ''}> Hiện chữ câu hỏi (dễ hơn)</label>
+      <button class="btn big block mt" id="start">${ICON.mic}<span>Bắt đầu · ${ROUND} câu</span></button>
     </div>`;
     $('#grp', body).addEventListener('change', (e) => { group = e.target.value; st.reflexGroup = group; save(); });
     $('#txt', body).addEventListener('change', (e) => { showText = e.target.checked; st.reflexShowText = showText; save(); });
@@ -170,8 +160,8 @@ function renderMinute(body) {
         <div><h3>Câu mở đầu</h3><ul class="lines">${tp.starters.map((g) => `<li><div class="row nowrap">${iconSay(g.replace(/\.\.\./g, ''))}<div>${esc(g)}</div></div></li>`).join('')}</ul></div>
       </div>
       ${fillerChips()}
-      <p class="muted small mt">Đọc gợi ý 30 giây, rồi bấm Bắt đầu và nói liên tục. Không cần đúng ngữ pháp — cứ nói tiếp, đừng dừng lại sửa.${last ? ` Lần trước bạn nói <b>${last.wpm} từ/phút</b>.` : ''}</p>
-      <div class="row center"><button class="btn big" id="go">${ICON.mic}<span>Bắt đầu nói (60 giây)</span></button></div>
+      ${last ? `<p class="muted small center">Lần trước: ${last.wpm} từ/phút</p>` : ''}
+      <button class="btn big block" id="go">${ICON.mic}<span>Bắt đầu nói · 60 giây</span></button>
       <div id="err"></div></div>`;
     $('#other', body).addEventListener('click', () => { ti = (ti + 1 + Math.floor(Math.random() * (TOPICS.length - 1))) % TOPICS.length; prep(); });
     $('#go', body).addEventListener('click', start);
@@ -234,9 +224,9 @@ function renderMinute(body) {
       ${secs < 10 ? '<p class="fb">Bài nói dưới 10 giây nên chưa được tính vào trang Tiến bộ. Cố nói hết 60 giây — bí thì dùng câu câu giờ.</p>' : ''}
       ${secs >= 10 && words < 15 ? '<p class="fb">Nói được ít cũng không sao. Lần sau dùng câu mở đầu và câu câu giờ để nói liền mạch hơn — cứ nói tiếp, đừng dừng lại sửa.</p>' : ''}
       ${url ? `<h3 class="mt">Nghe lại giọng bạn</h3><audio controls src="${url}"></audio><div class="row"><button class="btn ghost sm" id="keep">Lưu vào Ghi âm so sánh</button></div>` : ''}
-      <h3 class="mt">App chép lại được</h3><p class="pre">${esc(text || '…')}</p>
-      <p class="muted small">App chép lại có thể sai vài từ — từ bị chép sai thường là từ bạn cần luyện phát âm.</p>
-      <div id="ai">${hasKey() ? '' : '<p class="muted small">Nhập Gemini key ở tab “Luyện với AI” để AI sửa bài nói và gợi ý câu hay hơn.</p>'}</div>
+      <h3 class="mt">App nghe được</h3><p class="pre">${esc(text || '…')}</p>
+      <p class="muted small">Từ bị chép sai thường là từ cần luyện phát âm.</p>
+      <div id="ai"></div>
       <div class="row mt"><button class="btn" id="again">Nói lại chủ đề này</button><button class="btn ghost" id="new">Chủ đề khác</button></div></div>`;
     $('#keep', body)?.addEventListener('click', async (e) => {
       e.currentTarget.disabled = true;

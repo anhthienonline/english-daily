@@ -2,15 +2,14 @@
 import { bump } from '../store.js';
 import { PAIRS, TIPS } from '../data.js';
 import { SOURCES, pool } from '../pool.js';
-import { esc, sayBtn, micBtn, runMic, captureSpeech, micError, tabs, $, ICON } from '../ui.js';
+import { esc, sayBtn, micBtn, runMic, captureSpeech, micError, $, ICON } from '../ui.js';
 import { speak, compare } from '../speech.js';
 
 let src = 'sos';
 
 export function render(root, args) {
   const tab = ['pairs', 'tips'].includes(args[0]) ? args[0] : '';
-  root.innerHTML = `<h1>Phát âm</h1>
-    ${tabs([['', 'Nhại theo (shadowing)'], ['pairs', 'Cặp âm dễ nhầm'], ['tips', 'Mẹo phát âm']], tab, 'speak')}
+  root.innerHTML = `<h1>${{ pairs: 'Cặp âm dễ nhầm', tips: 'Mẹo phát âm' }[tab] || 'Nhại theo'}</h1>
     <div id="sbody"></div>`;
   const body = $('#sbody', root);
   if (tab === 'pairs') return renderPairs(body);
@@ -21,17 +20,17 @@ export function render(root, args) {
 function renderShadow(body) {
   let list = pool(src), i = 0;
   const counted = new Set();
-  body.innerHTML = `<p class="muted">Cách luyện: bấm <b>Nghe</b> 2 lần → <b>Nghe chậm</b> và nói nhỏ theo → bấm <b>Nói</b> và nói to cả câu. Từ màu đỏ là từ app chưa nghe rõ.</p>
-    <label class="inline">Nguồn câu: <select id="src">${SOURCES.map(([id, n]) => `<option value="${id}" ${id === src ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+  body.innerHTML = `<label class="inline small"> <select id="src">${SOURCES.map(([id, n]) => `<option value="${id}" ${id === src ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
     <div class="card flash mt" id="sh"></div>`;
   const box = $('#sh', body);
   function draw() {
     const [en, vi, lang] = list[i];
     box.innerHTML = `<div class="small muted">Câu ${i + 1} / ${list.length}</div>
       <div class="sentence">${esc(en)}</div><div class="muted">${esc(vi)}</div>
-      <div class="row center mt">${sayBtn(en, { lang })}${sayBtn(en, { label: 'Nghe chậm', rate: 0.6, lang })}${micBtn('Nói')}</div>
+      <div class="row center mt">${sayBtn(en, { lang })}${sayBtn(en, { label: 'Chậm', rate: 0.6, lang })}</div>
+      <button class="btn mic big-mic" data-mic>${ICON.mic}<span>Nói</span></button>
       <div id="out"></div>
-      <div class="row center mt"><button class="btn ghost" id="prev">← Trước</button><button class="btn ghost" id="rand">Câu ngẫu nhiên</button><button class="btn" id="next">Tiếp →</button></div>`;
+      <div class="row between mt"><button class="btn ghost sm" id="prev" aria-label="Câu trước">←</button><button class="btn sm" id="next">Câu tiếp →</button></div>`;
     speak(en, { lang });
     $('[data-mic]', box).addEventListener('click', async (e) => {
       const r = await runMic(e.currentTarget, $('#out', box), en, { lang });
@@ -39,7 +38,6 @@ function renderShadow(body) {
     });
     $('#prev', box).addEventListener('click', () => { i = (i - 1 + list.length) % list.length; draw(); });
     $('#next', box).addEventListener('click', () => { i = (i + 1) % list.length; draw(); });
-    $('#rand', box).addEventListener('click', () => { i = Math.floor(Math.random() * list.length); draw(); });
   }
   $('#src', body).addEventListener('change', (e) => { src = e.target.value; list = pool(src); i = 0; draw(); });
   draw();
@@ -50,11 +48,10 @@ function renderPairs(body) {
   body.innerHTML = `
     <div class="card">
       <h3>Kiểm tra tai</h3>
-      <p class="muted small">App đọc một trong hai từ. Bạn chọn từ nghe được.</p>
+      <p class="muted small">Nghe và chọn từ đúng.</p>
       <div id="quiz"></div>
     </div>
     <h2>Luyện từng cặp</h2>
-    <p class="muted">Nghe từng từ, rồi bấm <b>Nói</b> để xem app nghe ra từ nào.</p>
     <div class="grid2">${PAIRS.map(([a, ia, b, ib, tip], k) => `
       <div class="card pair">
         ${[[a, ia], [b, ib]].map(([w, ipa]) => `<div class="row between nowrap"><div><b class="big">${esc(w)}</b> <span class="ipa sm">${esc(ipa)}</span></div>
@@ -99,6 +96,5 @@ function renderPairs(body) {
 }
 
 function renderTips(body) {
-  body.innerHTML = `<div class="grid2">${TIPS.map((t) => `<div class="card"><h3>${esc(t.t)}</h3><p>${esc(t.d)}</p></div>`).join('')}</div>
-  <p class="muted mt">Muốn giọng đọc trong app hay hơn trên Mac: System Settings → Accessibility → Spoken Content → System voice → Manage Voices → tải giọng English có chữ “Enhanced/Premium”, rồi chọn trong Cài đặt của app.</p>`;
+  body.innerHTML = `<div class="grid2">${TIPS.map((t) => `<div class="card"><h3>${esc(t.t)}</h3><p>${esc(t.d)}</p></div>`).join('')}</div>`;
 }

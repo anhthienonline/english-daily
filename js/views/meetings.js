@@ -8,7 +8,6 @@ export function render(root, args) {
   const sc = SCRIPTS.find((s) => s.id === args[0]);
   if (sc) return renderScript(root, sc);
   root.innerHTML = `<h1>Hội thoại meeting</h1>
-    <p class="muted">Các cuộc hội thoại ngắn giống meeting thật. Học theo 3 bước: <b>nghe cả bài</b> (có tiếng Việt) → <b>nghe không nhìn tiếng Việt</b> → <b>đóng vai</b>.</p>
     <div class="grid2">${SCRIPTS.map((s) => `<a class="card link-card" href="#meetings/${s.id}">
       <div class="small muted">${s.accent === 'en-GB' ? 'Giọng Anh (UK)' : 'Giọng Mỹ (US)'} · ${s.lines.length} câu</div>
       <h3>${esc(s.title)}</h3><p class="muted small">${esc(s.desc)}</p></a>`).join('')}</div>`;
@@ -18,7 +17,7 @@ function renderScript(root, sc) {
   let mode = 'read', showVi = true, hideMine = false, hideTheirs = false, step = 0, playing = false;
   const voiceOf = (who) => (who === 'them' ? sc.accent : S().settings.accent);
   root.innerHTML = `<a href="#meetings" class="back">← Tất cả hội thoại</a>
-    <h1>${esc(sc.title)}</h1><p class="muted">${esc(sc.desc)} Đồng nghiệp: <b>${esc(sc.them)}</b>.</p>
+    <h1>${esc(sc.title)}</h1>
     <div class="tabs"><button class="tab on" data-mode="read">Nghe & đọc</button><button class="tab" data-mode="role">Đóng vai</button></div>
     <div id="mbody"></div>`;
   const body = $('#mbody', root);
@@ -61,7 +60,7 @@ function renderScript(root, sc) {
     $('#hm', body).addEventListener('change', (e) => { hideMine = e.target.checked; drawRole(); });
     const box = $('#cur', body);
     if (!cur) {
-      box.innerHTML = '<div class="center"><h3>Hoàn thành!</h3><p class="muted">Làm lại với lựa chọn “Ẩn câu của tôi” để nhớ lâu hơn.</p><button class="btn" id="again">Làm lại</button></div>';
+      box.innerHTML = '<div class="center"><h3>Hoàn thành!</h3><button class="btn" id="again">Làm lại</button></div>';
       $('#again', box).addEventListener('click', () => { step = 0; drawRole(); });
       return;
     }

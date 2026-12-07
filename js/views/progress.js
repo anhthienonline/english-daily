@@ -44,7 +44,7 @@ export function testDue() {
 export function render(root, args) {
   const tab = ['test', 'record', 'meeting'].includes(args[0]) ? args[0] : '';
   root.innerHTML = `<h1>Tiến bộ</h1>
-    ${tabs([['', 'Tổng quan'], ['test', 'Bài kiểm tra'], ['record', 'Ghi âm so sánh'], ['meeting', 'Nhật ký meeting']], tab, 'progress')}
+    ${tabs([['', 'Tổng quan'], ['test', 'Kiểm tra'], ['record', 'Ghi âm'], ['meeting', 'Meeting']], tab, 'progress')}
     <div id="pbody"></div>`;
   const body = $('#pbody', root);
   if (tab === 'test') return renderTest(body);
@@ -66,17 +66,16 @@ function renderOverview(body) {
       ${due.first
         ? '<h3>Làm bài kiểm tra đầu vào</h3><p>Khoảng 10 phút: nói 8 câu, nghe – chép 8 câu, nhận biết 12 từ. Điểm thấp là bình thường — đây là mốc để sau này so sánh.</p><a class="btn" href="#progress/test">Bắt đầu kiểm tra</a>'
         : due.due ? '<h3>Đến lúc kiểm tra định kỳ</h3><p>Đã 2 tuần từ lần kiểm tra trước. Làm lại cùng bộ câu để xem bạn tiến bộ bao nhiêu.</p><a class="btn" href="#progress/test">Làm bài kiểm tra</a>'
-          : `<h3>Bài kiểm tra tiếp theo: ${due.inDays} ngày nữa</h3><p class="muted">Kiểm tra 2 tuần/lần. Làm sớm hơn cũng được, nhưng điểm sẽ ít thay đổi.</p><a class="btn ghost" href="#progress/test">Làm ngay</a>`}
+          : `<h3>Bài kiểm tra tiếp theo: ${due.inDays} ngày nữa</h3><a class="btn ghost" href="#progress/test">Làm ngay</a>`}
     </div>
     <h2>Kết quả kiểm tra ${last ? `<span class="small muted">— lần gần nhất ${short(last.date)}</span>` : ''}</h2>
     <div class="stats">${tile('total', 'Tổng')}${tile('speak', 'Nói')}${tile('listen', 'Nghe')}${tile('vocab', 'Từ vựng')}</div>
     ${tests.length >= 2 ? '<div class="card"><h3 class="m0">Điểm qua các lần kiểm tra</h3><div id="cTests"></div></div>'
       : tests.length === 1 ? '<p class="muted">Biểu đồ sẽ hiện từ lần kiểm tra thứ 2.</p>' : ''}
-    <div class="card"><h3 class="m0">Điểm luyện tập hằng ngày (30 ngày)</h3>
-      <p class="muted small">Trung bình điểm mỗi lần bấm Nói (phát âm) và mỗi câu Nghe – chép.</p><div id="cDaily"></div></div>
+    <div class="card"><h3 class="m0">Điểm luyện tập hằng ngày (30 ngày)</h3><div id="cDaily"></div></div>
     <div class="card"><h3 class="m0">Luyện nói tự do</h3><div id="tSum"></div></div>
     <div class="card"><h3 class="m0">Meeting thật</h3><div id="mSum"></div></div>
-    <div class="card"><h3 class="m0">Ghi âm</h3><p class="muted small">So sánh bản ghi âm đầu tiên và mới nhất là cách rõ nhất để <i>nghe thấy</i> mình tiến bộ.</p><a class="btn ghost" href="#progress/record">Mở ghi âm so sánh</a></div>`;
+    <div class="card"><h3 class="m0">Ghi âm</h3><a class="btn ghost" href="#progress/record">Mở ghi âm so sánh</a></div>`;
 
   if (tests.length >= 2) {
     lineChart($('#cTests', body), {
@@ -101,13 +100,13 @@ function renderOverview(body) {
       ],
       connectGaps: true,
     });
-  } else $('#cDaily', body).innerHTML = '<p class="muted">Chưa có dữ liệu. Luyện ở tab Phát âm hoặc Nghe – chép, điểm sẽ hiện ở đây.</p>';
+  } else $('#cDaily', body).innerHTML = '<p class="muted">Chưa có dữ liệu.</p>';
 
   renderTalkSummary($('#tSum', body));
 
   const log = S().meetingLog;
   const m = $('#mSum', body);
-  if (!log.length) { m.innerHTML = '<p class="muted">Chưa ghi meeting nào. Sau mỗi buổi họp, mất 20 giây ghi lại: hiểu được bao nhiêu, nói được mấy câu.</p><a class="btn ghost" href="#progress/meeting">Ghi meeting</a>'; return; }
+  if (!log.length) { m.innerHTML = '<p class="muted">Sau mỗi buổi họp, ghi lại 20 giây.</p><a class="btn ghost" href="#progress/meeting">Ghi meeting</a>'; return; }
   const recent = log.slice(-5), older = log.slice(0, Math.max(0, log.length - 5)).slice(-5);
   const mean = (a, k) => (a.length ? Math.round(a.reduce((s, x) => s + x[k], 0) / a.length) : null);
   m.innerHTML = `<div class="stats three">
@@ -128,7 +127,7 @@ function renderTalkSummary(el) {
   const talks = S().talks;
   const last = talks[talks.length - 1], first = talks[0];
   if (r7 == null && !talks.length) {
-    el.innerHTML = '<p class="muted">Chưa có dữ liệu. Vào Luyện nói: phản xạ nhanh đo thời gian bạn bắt đầu trả lời; nói 1 phút đếm số từ bạn nói được.</p><a class="btn ghost" href="#talk">Mở Luyện nói</a>';
+    el.innerHTML = '<p class="muted">Chưa có dữ liệu.</p><a class="btn ghost" href="#talk">Mở Luyện nói</a>';
     return;
   }
   el.innerHTML = `<div class="stats three">
@@ -154,7 +153,6 @@ function renderTest(body) {
         <ol><li><b>Nói</b> — 8 câu. Được nghe mẫu, mỗi câu nói tối đa 2 lần, app lấy lần tốt hơn.</li>
         <li><b>Nghe – chép</b> — 8 câu (4 câu tốc độ vừa, 4 câu tốc độ thật, giọng Mỹ và Anh). Mỗi câu nghe tối đa 3 lần.</li>
         <li><b>Từ vựng</b> — 12 từ, chọn nghĩa đúng.</li></ol>
-        <p class="muted small">Lần nào cũng là cùng một bộ câu, nên điểm các lần so sánh được với nhau. Đừng tra cứu — điểm thật mới có ích. Cần micro và tai nghe (hoặc loa).</p>
         <button class="btn" id="go">Bắt đầu</button></div>`;
       $('#go', body).addEventListener('click', () => { part = 'speak'; i = 0; draw(); });
       return;
@@ -288,7 +286,7 @@ function renderRecord(body) {
       <ol class="small"><li>Tự giới thiệu: tên, công việc, làm ở đâu, dùng công cụ gì.</li>
       <li>Standup: hôm qua làm gì, hôm nay làm gì, có vướng gì không.</li>
       <li>Một điều bạn thích trong công việc.</li></ol>
-      <p class="muted small">Ghi 2 tuần/lần, sau mỗi bài kiểm tra. Bản ghi chỉ lưu trong trình duyệt này — bấm “Tải về” để giữ lâu dài.</p>
+      <p class="muted small">Bản ghi chỉ lưu trên máy này — bấm “Tải về” để giữ.</p>
       <div class="row"><button class="btn mic" id="rec">${ICON.mic}<span>Bắt đầu ghi</span></button><span id="time" class="muted"></span></div>
       <div id="rerr"></div></div>
     <div id="cmp"></div><div id="list"></div>`;
@@ -302,8 +300,7 @@ function renderRecord(body) {
     recs.sort((a, b) => a.id - b.id);
     const item = (r, label) => { const u = URL.createObjectURL(r.blob); urls.push(u); return `<div class="rec"><div class="row between"><b>${label || short(r.date)}</b><span class="small muted">${r.date} · ${Math.round(r.secs)} giây</span></div><audio controls src="${u}" preload="metadata"></audio>
       <div class="row small"><a href="${u}" download="english-${r.date}.${r.ext}">Tải về</a><button class="link danger" data-del="${r.id}">Xóa</button></div></div>`; };
-    $('#cmp', body).innerHTML = recs.length >= 2 ? `<div class="card"><h3>So sánh</h3><div class="grid2">${item(recs[0], 'Bản đầu tiên')}${item(recs[recs.length - 1], 'Bản mới nhất')}</div>
-      <p class="muted small">Nghe lần lượt và tự hỏi: nói được nhiều câu hơn chưa? Ít ngập ngừng hơn chưa? Âm cuối (-s, -ed) rõ hơn chưa?</p></div>` : '';
+    $('#cmp', body).innerHTML = recs.length >= 2 ? `<div class="card"><h3>So sánh</h3><div class="grid2">${item(recs[0], 'Bản đầu tiên')}${item(recs[recs.length - 1], 'Bản mới nhất')}</div></div>` : '';
     $('#list', body).innerHTML = recs.length ? `<h2>Tất cả bản ghi</h2>${recs.slice().reverse().map((r) => item(r)).join('')}` : '<p class="muted">Chưa có bản ghi nào.</p>';
   }
 

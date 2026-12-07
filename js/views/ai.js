@@ -1,7 +1,7 @@
 // Luyện với AI (Gemini): đóng vai tình huống meeting + trợ lý viết / giải thích.
 import { S, save, bump } from '../store.js';
 import { SCENARIOS } from '../data.js';
-import { esc, iconSay, ICON, captureSpeech, tabs, $ } from '../ui.js';
+import { esc, iconSay, ICON, captureSpeech, $ } from '../ui.js';
 import { speak } from '../speech.js';
 import { generate } from '../gemini.js';
 
@@ -9,8 +9,7 @@ let chat = null; // { sc, msgs: [{ role, text, hidden, data, fb }] }
 
 export function render(root, args) {
   const tab = args[0] === 'write' ? 'write' : '';
-  root.innerHTML = `<h1>Luyện với AI</h1>
-    ${tabs([['', 'Đóng vai meeting'], ['write', 'Viết giúp / Giải thích']], tab, 'ai')}
+  root.innerHTML = `<h1>${tab === 'write' ? 'Viết giúp' : 'Nói với AI'}</h1>
     <div id="abody"></div>`;
   const body = $('#abody', root);
   if (!S().settings.geminiKey) return renderKeySetup(body, () => render(root, args));
@@ -56,7 +55,7 @@ Rules:
 
 function renderRoleplay(body) {
   if (!chat) {
-    body.innerHTML = `<p class="muted">Chọn tình huống. AI sẽ đóng vai đồng nghiệp US/UK, nói câu ngắn, sửa lỗi cho bạn bằng tiếng Việt và gợi ý câu tiếp theo. Có thể gõ hoặc bấm micro để nói. Bí quá thì gõ tiếng Việt cũng được.</p>
+    body.innerHTML = `<p class="muted">Chọn tình huống:</p>
       <div class="grid2">${SCENARIOS.map((s) => `<button class="card link-card left" data-sc="${s.id}"><h3>${esc(s.title)}</h3><p class="muted small">${esc(s.role)}</p></button>`).join('')}</div>`;
     body.querySelectorAll('[data-sc]').forEach((b) => b.addEventListener('click', () => {
       chat = { sc: SCENARIOS.find((s) => s.id === b.dataset.sc), msgs: [{ role: 'user', text: '(Start the role-play now. Say your first line. There is no learner message yet.)', hidden: true }] };

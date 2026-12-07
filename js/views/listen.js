@@ -10,7 +10,6 @@ export function render(root) {
   const st = S().settings;
   let list = shuffle(pool(src)), i = 0, rate = st.dictRate || 0.85, accent = st.dictAccent || 'auto', checked = false;
   root.innerHTML = `<h1>Nghe – chép</h1>
-    <p class="muted">Nghe câu (không nhìn chữ) rồi gõ lại những gì nghe được. Không chắc từ nào thì cứ đoán. Đây là cách nhanh nhất để tai quen với giọng US/UK.</p>
     <div class="row">
       <label class="inline">Nguồn: <select id="src">${SOURCES.map(([id, n]) => `<option value="${id}" ${id === src ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
       <label class="inline">Giọng: <select id="acc">

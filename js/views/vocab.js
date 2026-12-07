@@ -39,7 +39,7 @@ function buildQueue(extraNew = 0) {
 export function render(root, args) {
   const tab = args[0] === 'list' ? 'list' : '';
   root.innerHTML = `<h1>Từ vựng</h1>
-    ${tabs([['', 'Học hôm nay'], ['list', 'Danh sách & Từ của tôi']], tab, 'vocab')}
+    ${tabs([['', 'Học'], ['list', 'Danh sách']], tab, 'vocab')}
     <div id="vbody"></div>`;
   const body = $('#vbody', root);
   if (tab === 'list') return renderList(body);
@@ -82,7 +82,7 @@ function renderSession(body) {
       const { fresh, due } = queueInfo();
       body.innerHTML = `<div class="card center">
         <h2>Xong phần từ vựng hôm nay</h2>
-        <p class="muted">${due.length ? `Còn ${due.length} từ cần ôn.` : 'Không còn từ nào cần ôn.'} Ngày mai các từ cũ sẽ quay lại đúng lúc bạn sắp quên.</p>
+        <p class="muted">${due.length ? `Còn ${due.length} từ cần ôn.` : 'Mai app sẽ nhắc ôn lại.'}</p>
         <div class="row center">${fresh.length ? '<button class="btn" id="more">Học thêm 5 từ mới</button>' : ''}<a class="btn ghost" href="#today">Về trang Hôm nay</a></div>
         <div class="mt">${deckSel}</div></div>`;
       $('#more', body)?.addEventListener('click', () => { buildQueue(5); draw(); });
@@ -100,14 +100,13 @@ function renderSession(body) {
           <div class="meaning">${esc(c.vi)}</div>
           ${c.ex ? `<div class="example"><div>${esc(c.ex)} ${iconSay(c.ex)} ${sayBtn(c.ex, { label: 'Chậm', rate: 0.65 })}</div>${c.exVi ? `<div class="muted">${esc(c.exVi)}</div>` : ''}</div>` : ''}
           <div class="row">${micBtn('Nói từ này', 'data-mic-word')}${c.ex ? micBtn('Nói câu ví dụ', 'data-mic-ex') : ''}</div>
-          <div id="micOut"></div>` : '<p class="muted">Bạn có nhớ nghĩa không? Nghĩ trong đầu rồi bấm “Hiện nghĩa”.</p>'}
+          <div id="micOut"></div>` : '<p class="muted">Nhớ nghĩa không?</p>'}
       </div>
       <div class="row center actions">
-        ${kind === 'new' ? '<button class="btn" id="learned">Đã học — tiếp (Enter)</button>'
-          : show ? '<button class="btn danger" id="forgot">Quên (1)</button><button class="btn good" id="knew">Nhớ (2)</button>'
-            : '<button class="btn" id="reveal">Hiện nghĩa (Space)</button>'}
-      </div>
-      ${kind === 'new' ? '<p class="muted small center">Mẹo: nghe 2 lần, nói theo câu ví dụ 1 lần rồi mới bấm tiếp.</p>' : ''}`;
+        ${kind === 'new' ? '<button class="btn" id="learned">Đã học — tiếp <span class="kbd">(Enter)</span></button>'
+          : show ? '<button class="btn danger" id="forgot">Quên <span class="kbd">(1)</span></button><button class="btn good" id="knew">Nhớ <span class="kbd">(2)</span></button>'
+            : '<button class="btn" id="reveal">Hiện nghĩa <span class="kbd">(Space)</span></button>'}
+      </div>`;
     speak(c.en);
     $('#reveal', body)?.addEventListener('click', () => { revealed = true; draw(); });
     $('#forgot', body)?.addEventListener('click', () => grade(false));
@@ -147,7 +146,6 @@ function renderList(body) {
   body.innerHTML = `
     <div class="card">
       <h3>Thêm từ của tôi</h3>
-      <p class="muted small">Nghe được từ/câu mới trong meeting? Thêm vào đây, app sẽ nhắc bạn ôn.</p>
       <form id="addForm" class="grid3">
         <input name="en" placeholder="Tiếng Anh, vd: heads-up" required>
         <input name="vi" placeholder="Nghĩa tiếng Việt" required>

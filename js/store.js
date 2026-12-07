@@ -69,6 +69,7 @@ export function bump(key, n = 1) {
   const d = state.days[t] || (state.days[t] = {});
   d[key] = (d[key] || 0) + n;
   save();
+  window.dispatchEvent(new Event('progress'));
 }
 
 // Lưu điểm (0–1) mỗi lần nói / nghe – chép để xem trung bình theo ngày.

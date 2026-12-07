@@ -19,7 +19,6 @@ export function render(root, args) {
   if (p) return renderDetail(root, p);
   const w = weekNo();
   root.innerHTML = `<h1>Mẫu câu</h1>
-    <p class="muted">Học ngữ pháp bằng câu dùng thật trong công việc. Mỗi mẫu: đọc giải thích → nghe ví dụ → tự dịch câu tiếng Việt sang tiếng Anh.</p>
     <div class="grid2">${PATTERNS.map((x) => {
       const d = doneCount(x), n = x.practice.length;
       return `<a class="card link-card ${x.week === w ? 'current' : ''}" href="#patterns/${x.id}">

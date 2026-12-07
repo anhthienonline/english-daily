@@ -10,15 +10,19 @@ Bấm đúp `start.command` → Chrome mở `http://localhost:5178`. Đóng cử
 
 Lần đầu bấm micro, Chrome sẽ hỏi quyền Microphone → chọn **Allow**.
 
-## Mỗi ngày (30 phút) — trang "Hôm nay"
+## Cách dùng
 
-1. Ôn từ đến hạn (app tự nhắc đúng lúc bạn sắp quên)
-2. Học 8 từ mới
-3. Mẫu câu của tuần: đọc giải thích → nghe ví dụ → tự dịch Việt → Anh
-4. Nhại theo 5 câu (bấm Nói, app tô xanh từ đúng, đỏ từ sai)
-5. Luyện nói: phản xạ 8 câu hoặc nói 1 phút
-6. Nghe – chép 5 câu
-7. Từ tuần 5: nói chuyện với AI 5 lượt
+Menu: **Hôm nay · Học · Nói · Nghe · Tiến bộ · Thêm**.
+
+Mỗi ngày chỉ cần mở **Hôm nay** → bấm **Bắt đầu**. App dẫn qua 5 bài liền nhau (~30 phút):
+
+1. Từ vựng (ôn từ đến hạn + 8 từ mới)
+2. Mẫu câu của tuần
+3. Nhại theo 5 câu
+4. Phản xạ 8 câu
+5. Nghe – chép 5 câu
+
+Thanh trên cùng cho biết đang ở bài mấy; bấm **Bài tiếp** / **Bỏ qua** để đi tiếp. Lộ trình, Câu cứu nguy, Viết giúp, Cài đặt nằm trong **Thêm**.
 
 ## Luyện nói (cho người ít nói, phát âm chưa chuẩn)
 
@@ -36,7 +40,7 @@ Thời gian phản xạ và số từ/phút được vẽ biểu đồ ở trang
 | Giao tiếp công việc | 5–8 | Từ vựng task / design / dev; báo tiến độ, nhận góp ý; nói với AI |
 | Meeting thật | 9–12 | Nghe tốc độ thật, giọng UK + US; mỗi meeting nói ít nhất 1–2 câu |
 
-Chi tiết từng tuần nằm trong tab "Lộ trình 12 tuần" của app.
+Chi tiết từng tuần nằm trong mục Thêm → Lộ trình.
 
 ## Luyện với AI (Gemini miễn phí)
 

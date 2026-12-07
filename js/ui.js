@@ -107,7 +107,7 @@ export async function runMic(btn, outEl, targets, { lang } = {}) {
 export function diffHTML(r, heardLabel = 'Bạn viết') {
   const pct = Math.round(r.score * 100);
   const cls = pct >= 90 ? 'good' : pct >= 70 ? 'ok' : 'low';
-  const msg = pct >= 90 ? 'Tuyệt vời!' : pct >= 70 ? 'Khá tốt — luyện thêm các từ màu đỏ.' : 'Thử lại: nghe chậm, rồi nói từng cụm ngắn.';
+  const msg = pct >= 90 ? 'Tuyệt vời!' : pct >= 70 ? 'Khá tốt' : 'Thử lại — nghe chậm trước';
   return `<div class="result">
     <div class="diff">${r.tokens.map((t) => `<span class="${t.ok ? 'hit' : 'miss'}">${esc(t.w)}</span>`).join(' ')}</div>
     <p class="score ${cls}"><b>${pct}%</b> · ${msg}</p>
