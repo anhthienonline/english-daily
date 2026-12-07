@@ -13,11 +13,15 @@ export const ICON = {
 
 // Nút nghe: dùng data-say để app.js bắt sự kiện chung.
 export function sayBtn(text, { label = 'Nghe', rate, lang, cls = '' } = {}) {
-  return `<button type="button" class="btn ghost sm ${cls}" data-say="${esc(text)}"${rate ? ` data-rate="${rate}"` : ''}${lang ? ` data-lang="${lang}"` : ''}>${ICON.play}<span>${label}</span></button>`;
+  return `<button type="button" class="btn ghost sm ${cls}"${label ? '' : ` aria-label="Nghe ${esc(text)}"`} data-say="${esc(text)}"${rate ? ` data-rate="${rate}"` : ''}${lang ? ` data-lang="${lang}"` : ''}>${ICON.play}<span>${label}</span></button>`;
 }
 export function iconSay(text, { rate, lang } = {}) {
   return `<button type="button" class="icon-btn" aria-label="Nghe" title="Nghe" data-say="${esc(text)}"${rate ? ` data-rate="${rate}"` : ''}${lang ? ` data-lang="${lang}"` : ''}>${ICON.play}</button>`;
 }
+// Điện thoại: không tự focus ô gõ (bàn phím bật lên che nội dung).
+export const touch = matchMedia('(hover: none)').matches;
+export function autoFocus(el) { if (el && !touch) el.focus({ preventScroll: true }); }
+
 export function micBtn(label = 'Nói thử', attr = 'data-mic') {
   return `<button type="button" class="btn mic sm" ${attr}>${ICON.mic}<span>${label}</span></button>`;
 }

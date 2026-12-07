@@ -309,3 +309,23 @@ audio { max-width: 100%; }
 .big-mic .ic, .big-mic svg { width: 22px; height: 22px; }
 #tbody select, .card > select { width: 100%; }
 @media (hover: none) { .kbd { display: none; } }
+
+/* ---------- Điện thoại: nút đủ lớn để chạm, chữ menu dễ đọc ---------- */
+label.inline select { min-width: 0; max-width: 100%; }
+label.inline { max-width: 100%; }
+.dict-opts summary { cursor: pointer; color: var(--muted); font-size: .92rem; padding: 6px 0; }
+.dict-opts[open] summary { margin-bottom: 8px; }
+.dict-opts .row { flex-direction: column; align-items: stretch; gap: 8px; }
+.dict-opts label.inline { justify-content: space-between; }
+@media (hover: none) {
+  .btn.sm { min-height: 40px; padding: 8px 12px; }
+  .icon-btn { width: 40px; height: 40px; }
+  .icon-btn.sm { width: 36px; height: 36px; }
+  .flow-t { padding: 8px 0; }
+  .back { padding: 8px 0; }
+  .tab, .tabs button { min-height: 40px; }
+  input[type=checkbox] { width: 20px; height: 20px; }
+  .chips .btn, .chips button, button.link { min-height: 40px; }
+}
+@media (max-width: 760px) { #nav a { font-size: .76rem; } }
+@media (max-width: 560px) { .tabs:not(.sub) .tab { padding: 8px 10px; } }

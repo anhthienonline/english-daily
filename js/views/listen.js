@@ -1,7 +1,7 @@
 // Nghe – chép chính tả (dictation): nghe câu, gõ lại, app chỉ ra từ sai.
 import { S, save, bump, recordScore } from '../store.js';
 import { SOURCES, pool } from '../pool.js';
-import { esc, iconSay, diffHTML, ICON, $, shuffle } from '../ui.js';
+import { esc, iconSay, diffHTML, ICON, $, shuffle, autoFocus } from '../ui.js';
 import { speak, bestMatch } from '../speech.js';
 
 let src = 'them';
@@ -10,12 +10,12 @@ export function render(root) {
   const st = S().settings;
   let list = shuffle(pool(src)), i = 0, rate = st.dictRate || 0.85, accent = st.dictAccent || 'auto', checked = false;
   root.innerHTML = `<h1>Nghe – chép</h1>
-    <div class="row">
+    <details class="dict-opts"><summary>Tùy chỉnh: nguồn câu, giọng, tốc độ</summary><div class="row">
       <label class="inline">Nguồn: <select id="src">${SOURCES.map(([id, n]) => `<option value="${id}" ${id === src ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
       <label class="inline">Giọng: <select id="acc">
         <option value="auto">Theo hội thoại</option><option value="en-US">Mỹ (US)</option><option value="en-GB">Anh (UK)</option></select></label>
       <label class="inline">Tốc độ: <select id="rate"><option value="0.7">Chậm 0.7</option><option value="0.85">Vừa 0.85</option><option value="1">Thật 1.0</option></select></label>
-    </div>
+    </div></details>
     <div class="card mt" id="dict"></div>`;
   $('#acc', root).value = accent;
   $('#rate', root).value = String(rate);
@@ -35,7 +35,7 @@ export function render(root) {
     $('#play', box).addEventListener('click', () => play(rate));
     $('#slow', box).addEventListener('click', () => play(0.6));
     const ta = $('#typed', box);
-    ta.focus();
+    autoFocus(ta);
     const check = () => {
       const r = bestMatch(item[0], [ta.value]);
       $('#out', box).innerHTML = `${diffHTML(r)}<p>Câu đúng: <b>${esc(item[0])}</b> ${iconSay(item[0], { lang: langOf(item) })}</p><p class="muted">${esc(item[1])}</p>`;

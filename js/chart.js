@@ -5,7 +5,10 @@ import { esc } from './ui.js';
 // opts: { xs: [nhãn trục x], series: [{ name, cls: 's1'|'s2'|'s3', values: [số | null] }], yMax, unit, title }
 // connectGaps: nối qua các điểm trống (dùng cho dữ liệu hằng ngày có ngày nghỉ).
 export function lineChart(el, { xs, series, yMax = 100, unit = '%', height = 230, connectGaps = false }) {
-  const W = 680, H = height, pl = 40, pr = series.length > 1 ? 118 : 24, pt = 14, pb = 30;
+  // Vẽ theo đúng bề rộng khung để chữ trên điện thoại không bị thu nhỏ.
+  const W = Math.round(Math.min(680, Math.max(300, el.clientWidth || 680)));
+  const narrow = W < 520;
+  const H = narrow ? Math.min(height, 200) : height, pl = narrow ? 34 : 40, pr = series.length > 1 ? (narrow ? 86 : 118) : 20, pt = 14, pb = 30;
   const iw = W - pl - pr, ih = H - pt - pb;
   const n = xs.length;
   const x = (i) => (n === 1 ? pl + iw / 2 : pl + (i * iw) / (n - 1));
@@ -15,7 +18,7 @@ export function lineChart(el, { xs, series, yMax = 100, unit = '%', height = 230
 
   const grid = ticks.map((t) => `<line x1="${pl}" x2="${W - pr}" y1="${y(t)}" y2="${y(t)}" class="c-grid"/>
     <text x="${pl - 8}" y="${y(t) + 4}" class="c-axis" text-anchor="end">${t}</text>`).join('');
-  const step = Math.max(1, Math.ceil(n / 6));
+  const step = Math.max(1, Math.ceil(n / (narrow ? 4 : 6)));
   const xl = xs.map((lab, i) => (i % step === 0 || i === n - 1) && !(i !== n - 1 && n - 1 - i < step / 2)
     ? `<text x="${x(i)}" y="${H - 8}" class="c-axis" text-anchor="middle">${esc(lab)}</text>` : '').join('');
 

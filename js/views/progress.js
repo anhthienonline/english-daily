@@ -1,7 +1,7 @@
 // Tiến bộ: bài kiểm tra định kỳ (2 tuần/lần), điểm luyện tập hằng ngày, ghi âm so sánh, nhật ký meeting.
 import { S, save, today, addDays, daysBetween } from '../store.js';
 import { VOCAB } from '../data.js';
-import { esc, iconSay, sayBtn, ICON, captureSpeech, micError, diffHTML, tabs, shuffle, $ } from '../ui.js';
+import { esc, iconSay, sayBtn, ICON, captureSpeech, micError, diffHTML, tabs, shuffle, $, autoFocus } from '../ui.js';
 import { speak, bestMatch } from '../speech.js';
 import { lineChart } from '../chart.js';
 
@@ -210,7 +210,7 @@ function renderTest(body) {
       };
       $('#check', body).addEventListener('click', check);
       ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); check(); } });
-      ta.focus();
+      autoFocus(ta);
       return;
     }
 

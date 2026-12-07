@@ -1,7 +1,7 @@
 // Mẫu câu: học ngữ pháp qua câu dùng thật, rồi tự dịch Việt → Anh (gõ hoặc nói).
 import { S, save, bump, weekNo } from '../store.js';
 import { PATTERNS } from '../data.js';
-import { esc, iconSay, sayBtn, ICON, captureSpeech, diffHTML, $ } from '../ui.js';
+import { esc, iconSay, sayBtn, ICON, captureSpeech, diffHTML, $, autoFocus } from '../ui.js';
 import { bestMatch, speak } from '../speech.js';
 
 const answers = (p, i) => p.practice[i][1].split('|');
@@ -50,7 +50,7 @@ function renderDetail(root, p) {
       <div class="row mt"><button class="btn" id="check">Kiểm tra</button><button class="btn ghost" id="hint">Gợi ý</button><button class="btn ghost" id="show">Xem đáp án</button><button class="btn ghost" id="next">Câu tiếp →</button></div>
       <div id="out"></div>`;
     const input = $('#ans', box), out = $('#out', box);
-    input.focus();
+    autoFocus(input);
     const check = () => {
       const said = input.value.trim();
       if (!said) return;
