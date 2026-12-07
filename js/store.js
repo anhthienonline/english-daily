@@ -25,6 +25,7 @@ const DEFAULTS = {
   tests: [],     // { date, speak, listen, vocab, total }
   meetingLog: [],// { id, date, name, understand, spoke, note }
   talks: [],     // bài nói 1 phút: { date, topic, secs, words, wpm }
+  profile: { name: '', avatar: '' }, // tên + avatar để app chào
 };
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -41,8 +42,13 @@ let state = load();
 
 export function S() { return state; }
 
+let lastSettings = JSON.stringify(state.settings);
 export function save() {
   state._t = Date.now();
+  // Ghi lại lúc đổi cài đặt, để khi đồng bộ máy mới (cài đặt mặc định) không đè cài đặt của máy cũ.
+  const js = JSON.stringify(state.settings);
+  if (js !== lastSettings) state.settingsT = state._t;
+  lastSettings = js;
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* bộ nhớ bị chặn */ }
   window.dispatchEvent(new Event('state-saved'));
 }
@@ -59,6 +65,7 @@ export function replaceState(s) {
       Object.assign(state[k], n[k]);
     } else state[k] = n[k];
   }
+  lastSettings = JSON.stringify(state.settings); // cài đặt nhận từ máy khác không tính là "vừa sửa"
 }
 
 // Thêm / xoá "Từ của tôi". Trả về false nếu từ đã có.

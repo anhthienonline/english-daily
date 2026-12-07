@@ -57,16 +57,26 @@ function mergePatterns(a = {}, b = {}) {
   return out;
 }
 
+// Video đã xem: gộp theo bài, đã xem ở máy nào cũng tính.
+function mergeVideos(a = {}, b = {}) {
+  const out = {};
+  for (const id of new Set([...Object.keys(a), ...Object.keys(b)])) out[id] = { ...(b[id] || {}), ...(a[id] || {}), ...((a[id]?.watched || b[id]?.watched) ? { watched: true } : {}) };
+  return out;
+}
+
 export function mergeState(local, remote) {
   if (!plain(remote)) return local;
-  const newer = (local._t || 0) >= (remote._t || 0) ? local : remote;
+  // Phần nào sửa sau thì lấy bản đó (máy mới chưa sửa gì có thời gian = 0, không đè máy cũ).
+  const newer = (local.settingsT || 0) >= (remote.settingsT || 0) ? local : remote;
+  const newerProf = (local.profile?.t || 0) >= (remote.profile?.t || 0) ? local.profile : remote.profile;
   const removed = {};
   for (const r of [remote.removed || {}, local.removed || {}]) for (const [k, t] of Object.entries(r)) removed[k] = Math.max(removed[k] || 0, t);
   return {
     ...remote,
     ...local,
     _t: Math.max(local._t || 0, remote._t || 0),
-    startDate: newer.startDate || local.startDate,
+    startDate: [local.startDate, remote.startDate].filter(Boolean).sort()[0] || local.startDate,
+    settingsT: Math.max(local.settingsT || 0, remote.settingsT || 0),
     // Cài đặt: theo máy sửa gần nhất; key Gemini luôn giữ của máy này (không đưa lên mạng).
     settings: { ...remote.settings, ...local.settings, ...newer.settings, geminiKey: local.settings?.geminiKey || '', voices: local.settings?.voices || {} }, // giọng đọc khác nhau theo máy
     cards: mergeCards(local.cards, remote.cards),
@@ -78,6 +88,8 @@ export function mergeState(local, remote) {
     tests: listUnion(local.tests, remote.tests),
     meetingLog: listUnion(local.meetingLog, remote.meetingLog),
     talks: listUnion(local.talks, remote.talks),
+    profile: newerProf || local.profile || remote.profile,
+    videos: mergeVideos(local.videos, remote.videos),
   };
 }
 

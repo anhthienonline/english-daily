@@ -19,6 +19,7 @@ import * as player from './player.js';
 import { emo } from './emoji.js';
 import { initQuickAdd } from './quickadd.js';
 import { fillIpa, refreshList } from './ipa.js';
+import { profile, setProfile, avatarHTML, AVATARS } from './profile.js';
 import { syncEnabled, initSync, getUser, getStatus, onSyncChange, signIn, signOutNow, syncNow } from './sync.js';
 
 const ROUTES = {
@@ -119,7 +120,16 @@ function route() {
   document.title = `${ROUTES[r][0]} · English Daily`;
 }
 
-$('#nav').innerHTML = `<div class="brand">English Daily</div>` + NAV.map(([id, label, ic]) => `<a href="#${id}" data-id="${id}">${icon(ic)}<span>${label}</span></a>`).join('');
+$('#nav').innerHTML = `<div class="brand">English Daily</div>` + NAV.map(([id, label, ic]) => `<a href="#${id}" data-id="${id}">${icon(ic)}<span>${label}</span></a>`).join('') + '<a class="me" id="navMe" href="#settings"></a>';
+// Tên + avatar ở cuối menu (máy tính).
+function drawMe() {
+  const p = profile();
+  $('#navMe').innerHTML = `${avatarHTML(32, p)}<span>${esc(p.name || 'Hồ sơ của bạn')}</span>`;
+}
+drawMe();
+addEventListener('profile', drawMe);
+onSyncChange(drawMe);
+addEventListener('synced-data', drawMe);
 window.addEventListener('hashchange', route);
 initQuickAdd();
 initSync();
@@ -247,9 +257,11 @@ function renderToday(root) {
   const sk = streak();
   const test = progress.testDue();
   const h = new Date().getHours();
-  const hello = h < 12 ? ['🌅', 'Good morning!'] : h < 18 ? ['🌤️', 'Good afternoon!'] : ['🌙', 'Good evening!'];
+  const me = profile();
+  const hello = h < 12 ? ['🌅', 'Good morning'] : h < 18 ? ['🌤️', 'Good afternoon'] : ['🌙', 'Good evening'];
   root.innerHTML = `
-    <p class="hello"><span aria-hidden="true">${emo(hello[0])}</span> ${hello[1]}</p>
+    <div class="hello-row"><p class="hello"><span aria-hidden="true">${emo(hello[0])}</span> ${hello[1]}${me.name ? `, <b>${esc(me.name)}</b>` : ''}!</p>
+      <a class="me-link" href="#settings" title="Hồ sơ" aria-label="Hồ sơ">${avatarHTML(36, me)}</a></div>
     <div class="row between"><h1 class="m0">Today</h1>${sk ? `<span class="pill">${sk} day${sk > 1 ? 's' : ''} streak</span>` : ''}</div>
     <div class="dots" aria-label="${doneN}/${L.length} bài">${L.map((t) => `<i class="${t.done ? 'on' : ''}"></i>`).join('')}</div>
     ${sttSupported ? '' : '<p class="warn">Mở bằng Google Chrome để luyện nói.</p>'}
@@ -295,6 +307,28 @@ function renderPlan(root) {
 // ---------------- Cài đặt ----------------
 const G_LOGO = '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
 
+// Hồ sơ: tên + avatar (không cần đăng nhập).
+function drawProfile(box) {
+  const draw = () => {
+    if (!box.isConnected) return off();
+    const p = profile();
+    const opts = [...(p.photo ? [['photo', 'Ảnh Google']] : []), ['letter', 'Chữ cái đầu'], ...AVATARS.map((e) => [e, e])];
+    const cur = p.avatar || (p.photo ? 'photo' : 'letter');
+    box.innerHTML = `<h3>Hồ sơ</h3>
+      <div class="prof-top">${avatarHTML(56, p)}<div><b>${esc(p.name || 'Chưa có tên')}</b><div class="muted small">App sẽ chào bạn bằng tên này.</div></div></div>
+      <label>Tên của bạn <input id="pname" maxlength="30" autocomplete="off" placeholder="VD: Thiện" value="${esc(S().profile?.name || '')}"></label>
+      <div><div class="lbl">Avatar</div>
+        <div class="av-pick" role="radiogroup" aria-label="Chọn avatar">${opts.map(([v, label]) => `<button type="button" role="radio" aria-checked="${v === cur}" class="${v === cur ? 'on' : ''}" data-av="${esc(v)}" title="${esc(label)}">${avatarHTML(40, { ...p, avatar: v })}</button>`).join('')}</div></div>`;
+    $('#pname', box).addEventListener('change', (e) => setProfile({ name: e.target.value.trim() }));
+    box.querySelectorAll('[data-av]').forEach((b) => b.addEventListener('click', () => setProfile({ avatar: b.dataset.av })));
+  };
+  const off1 = onSyncChange(draw);
+  const h = () => draw();
+  addEventListener('profile', h);
+  const off = () => { off1(); removeEventListener('profile', h); };
+  draw();
+}
+
 // Ô Tài khoản & đồng bộ ở Settings. Không đăng nhập vẫn học bình thường.
 function drawAccount(box) {
   if (!syncEnabled) {
@@ -320,7 +354,12 @@ function drawAccount(box) {
     $('#signOut', box)?.addEventListener('click', () => signOutNow());
     $('#signIn', box)?.addEventListener('click', async (e) => {
       e.currentTarget.disabled = true;
-      try { await signIn(); } catch (err) { $('#aerr', box).innerHTML = `<span class="warn">Không đăng nhập được: ${esc(err.code || err.message)}</span>`; }
+      try { await signIn(); } catch (err) {
+        const msg = err.code === 'auth/unauthorized-domain'
+          ? `Trang <b>${esc(location.hostname)}</b> chưa được phép đăng nhập. Thêm tên này vào Firebase → Authentication → Settings → Authorized domains, hoặc dùng bản trên web.`
+          : err.code === 'auth/network-request-failed' ? 'Mất mạng. Kiểm tra internet rồi thử lại.' : `Không đăng nhập được: ${esc(err.code || err.message)}`;
+        $('#aerr', box).innerHTML = `<span class="warn">${msg}</span>`;
+      }
       finally { const b = $('#signIn', box); if (b) b.disabled = false; }
     });
   };
@@ -335,6 +374,7 @@ function renderSettings(root) {
     return `<select data-voice="${lang}"><option value="">Tự chọn</option>${vs.map((v) => `<option ${st.voices?.[lang] === v.name ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select>`;
   };
   root.innerHTML = `<h1>Settings</h1>
+    <div class="card form" id="prof"></div>
     <div class="card form" id="acct"></div>
     <div class="card form">
       <h3>Giọng đọc</h3>
@@ -367,6 +407,7 @@ function renderSettings(root) {
       <button class="btn danger" id="reset">Xóa toàn bộ tiến độ</button></div>
       <p class="small" id="bres"></p>
     </div>`;
+  drawProfile($('#prof', root));
   drawAccount($('#acct', root));
   $('#accent', root).value = st.accent;
   const set = (k, v) => { st[k] = v; save(); };
