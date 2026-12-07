@@ -40,11 +40,12 @@ function buildQueue(extraNew = 0) {
 }
 
 export function render(root, args) {
-  const tab = ['list', 'text'].includes(args[0]) ? args[0] : '';
+  const tab = ['mine', 'list', 'text'].includes(args[0]) ? args[0] : '';
   root.innerHTML = `<h1>Vocabulary</h1>
-    ${tabs([['', 'Learn'], ['list', 'List'], ['text', 'Từ tin nhắn']], tab, 'vocab')}
+    ${tabs([['', 'Learn'], ['mine', `Từ của tôi (${S().myWords.length})`], ['list', 'List'], ['text', 'Từ tin nhắn']], tab, 'vocab')}
     <div id="vbody"></div>`;
   const body = $('#vbody', root);
+  if (tab === 'mine') return renderList(body, true);
   if (tab === 'list') return renderList(body);
   if (tab === 'text') return renderText(body);
   buildQueue();
@@ -128,8 +129,8 @@ function renderSession(body) {
   return () => document.removeEventListener('keydown', onKey);
 }
 
-function renderList(body) {
-  let deck = '';
+function renderList(body, mine = false) {
+  let deck = mine ? 'mine' : '';
   let q = '';
   const cards = S().cards;
   const t = today();
@@ -140,46 +141,49 @@ function renderList(body) {
     return `<span class="lvl" title="Mức nhớ ${s.box}/7" aria-label="Mức nhớ ${s.box}/7">${Array.from({ length: 7 }, (_, k) => `<i class="${k < s.box ? 'on' : ''}"></i>`).join('')}</span>`;
   }
   function draw() {
-    const list = allCards().filter((c) => (!deck || c.deck === deck) && (!q || (c.en + ' ' + c.vi).toLowerCase().includes(q)));
+    let list = allCards().filter((c) => (!deck || c.deck === deck) && (!q || (c.en + ' ' + c.vi).toLowerCase().includes(q)));
+    if (mine) list = list.reverse(); // từ mới thêm lên đầu
     $('#list', body).innerHTML = list.length ? list.map((c) => `
       <li>${iconSay(c.en)}
         <div class="w-main"><b><span class="wemo" aria-hidden="true">${emo(emojiFor(c))}</span>${esc(c.en)}</b> ${c.ipa ? `<span class="ipa sm">${esc(c.ipa)}</span>` : ''}${c.ex ? `<div class="muted small">${esc(c.ex)}</div>` : ''}</div>
         <div class="w-vi">${esc(c.vi)}</div>
         <div class="w-st">${status(c)}${c.deck === 'mine' ? `<button class="link danger" data-del="${esc(c.en)}">Delete</button>` : ''}</div></li>`).join('')
-      : '<li class="muted">Không có từ nào.</li>';
+      : `<li class="muted">${mine ? 'Chưa có từ nào. Thêm ở ô trên, hoặc bôi đen một từ ở bất kỳ trang nào.' : 'Không có từ nào.'}</li>`;
   }
   body.innerHTML = `
-    <div class="card">
-      <h3>Thêm từ của tôi</h3>
-      <form id="addForm" class="grid3">
-        <input name="en" placeholder="Tiếng Anh, vd: heads-up" required>
-        <input name="vi" placeholder="Nghĩa tiếng Việt" required>
-        <input name="ex" placeholder="Câu ví dụ (không bắt buộc)">
+    ${mine ? `<div class="card">
+      <p class="m0 qa-tip">${emo('💡')} <span>Gặp từ lạ ở <b>bất kỳ trang nào</b>: bôi đen từ đó (điện thoại: <b>giữ lâu</b> vào từ) rồi bấm <b>+ Từ của tôi</b>.</span></p>
+      <form id="addForm" class="grid3 mt">
+        <input name="en" placeholder="Tiếng Anh, vd: heads-up" required autocomplete="off">
+        <input name="vi" placeholder="Nghĩa tiếng Việt" required autocomplete="off">
+        <input name="ex" placeholder="Câu ví dụ (không bắt buộc)" autocomplete="off">
         <button class="btn">Thêm</button>
       </form>
-    </div>
+      <p class="muted small m0 mt">Từ của bạn được học trước ở tab <a href="#vocab">Learn</a>, rồi app tự nhắc ôn.</p>
+    </div>` : ''}
     <div class="row mt">
-      <select id="deckF"><option value="">Tất cả chủ đề</option>${DECKS.map((d) => `<option value="${d.id}">${esc(d.name)}</option>`).join('')}</select>
+      ${mine ? '' : `<select id="deckF"><option value="">Tất cả chủ đề</option>${DECKS.map((d) => `<option value="${d.id}">${esc(d.name)}</option>`).join('')}</select>`}
       <input id="search" type="search" placeholder="Tìm từ…">
     </div>
     <ul class="words" id="list"></ul>`;
-  $('#deckF', body).addEventListener('change', (e) => { deck = e.target.value; draw(); });
+  $('#deckF', body)?.addEventListener('change', (e) => { deck = e.target.value; draw(); });
   $('#search', body).addEventListener('input', (e) => { q = e.target.value.trim().toLowerCase(); draw(); });
-  $('#addForm', body).addEventListener('submit', (e) => {
+  $('#addForm', body)?.addEventListener('submit', (e) => {
     e.preventDefault();
     const f = new FormData(e.target);
     const en = f.get('en').trim(), vi = f.get('vi').trim(), ex = f.get('ex').trim();
     if (!en || !vi) return;
     if (!S().myWords.some((w) => w.en.toLowerCase() === en.toLowerCase())) S().myWords.push({ en, vi, ex });
-    save(); e.target.reset(); deck = 'mine'; $('#deckF', body).value = 'mine'; draw();
+    save(); e.target.reset(); draw(); syncCount();
   });
+  const syncCount = () => { const t = document.querySelector('.tabs a[href="#vocab/mine"]'); if (t) t.textContent = `Từ của tôi (${S().myWords.length})`; };
   $('#list', body).addEventListener('click', (e) => {
     const b = e.target.closest('[data-del]');
     if (!b) return;
     const en = b.dataset.del;
     S().myWords = S().myWords.filter((w) => w.en !== en);
     delete S().cards[`mine|${en}`];
-    save(); draw();
+    save(); draw(); syncCount();
   });
   draw();
 }

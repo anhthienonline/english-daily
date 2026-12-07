@@ -29,6 +29,8 @@ Thanh trên cùng cho biết đang ở bài mấy; bấm **Next** / **Skip** đ�
 - 428 từ: **300 từ nói thông dụng** (6 bộ: người & công việc, thời gian, động từ, tính từ & cảm xúc, đồ vật & nơi chốn, từ nối & câu ngắn) xen kẽ với từ công việc (meeting, task, design, dev). Mỗi từ có hình, phiên âm, câu ví dụ.
 - **Từ tin nhắn**: dán tin nhắn / email tiếng Anh, AI (Gemini) tìm từ khó kèm nghĩa và câu ví dụ, chọn để thêm vào thẻ ôn.
 - "Từ của tôi" (tự thêm, lấy từ tin nhắn, lưu từ video) được học trước các từ khác.
+- **Thêm nhanh từ lạ ở bất kỳ trang nào**: bôi đen từ đó (điện thoại: giữ lâu vào từ) → bấm **+ Từ của tôi**. Câu chứa từ được lấy làm ví dụ; có Gemini key thì app tự điền nghĩa và đưa về dạng gốc (blockers → blocker).
+- Xem / thêm / xoá từ của bạn: Learn → **Từ của tôi** (hoặc tab "Từ của tôi" trong Vocabulary, `#vocab/mine`).
 
 ## Bí quyết học (Learn → Bí quyết học)
 
