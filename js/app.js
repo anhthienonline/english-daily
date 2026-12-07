@@ -93,7 +93,8 @@ function route() {
   document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('on', a.dataset.id === group));
   // Nút quay lại về nhóm, chỉ ở trang con cấp 1 (trang chi tiết có nút quay lại riêng).
   const deep = ['patterns', 'meetings', 'video'].includes(r) && args.length;
-  const inFlow = getFlow()?.date === today();
+  const f = getFlow();
+  const inFlow = f?.date === today() && lessons().find((x) => x.id === f.id)?.href.slice(1).split('/')[0] === r;
   const showBack = group !== r && !deep && !inFlow && !NAV.some((n) => n[0] === r);
   $('#back').innerHTML = showBack ? `<a href="#${group}" class="back">← ${esc(NAV.find((n) => n[0] === group)[1])}</a>` : '';
   const view = $('#view');
@@ -155,6 +156,8 @@ function drawFlowBar() {
   const k = L.findIndex((x) => x.id === f.id);
   if (k < 0) { bar.innerHTML = ''; return; }
   const t = L[k];
+  // Chỉ hiện khi đang ở đúng trang của bài (đi chỗ khác thì ẩn, quay lại thì hiện).
+  if (cur !== t.href.slice(1).split('/')[0]) { bar.innerHTML = ''; return; }
   const next = L.slice(k + 1).find((x) => !x.done) || L.find((x) => !x.done && x.id !== t.id);
   bar.innerHTML = `<div class="flow ${t.done ? 'done' : ''}">
     <a href="${t.href}" class="flow-t"><span class="muted">Lesson ${k + 1}/${L.length}</span> <b>${esc(t.label)}</b> <span class="flow-p">${t.done ? 'Done' : esc(t.prog)}</span></a>

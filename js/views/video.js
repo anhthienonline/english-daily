@@ -8,7 +8,7 @@ const load = async () => (VIDEOS ||= (await import('../videos.js')).VIDEOS);
 const LEVELS = [[1, 'Rất dễ'], [2, 'Dễ'], [3, 'Ở công ty']];
 const store = () => (S().videos ||= {});
 const rec = (id) => (store()[id] ||= {});
-const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>';
+const PLAY = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>';
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 export function render(root, args) {
