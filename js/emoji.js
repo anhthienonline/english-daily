@@ -18,7 +18,7 @@ export const EMOJI = {
   confirm: '✅', agree: '🤝', fix: '🔧', review: '👀', prepare: '🧰', discuss: '🗣️', wait: '⏳', look: '👁️',
   make: '🛠️', forget: '😶‍🌫️', attach: '📎',
   // task & deadline
-  deadline: '📅', task: '📝', 'in progress': '🚧', done: '✅', blocker: '🧱', priority: '🔝', urgent: '🚨', ETA: '🕒',
+  deadline: '📅', task: '📝', 'in progress': '🚧', done: '✅', blocker: '🧱', priority: '1️⃣', urgent: '🚨', ETA: '🕒',
   'end of day': '🌇', estimate: '🧮', feedback: '💬', approve: '👍', revision: '✏️', version: '🔢', 'on track': '🛤️',
   delay: '🐌', schedule: '🗓️', client: '🤵', brief: '📄', requirement: '📌', 'by Friday': '📆', 'time zone': '🌍',
   // design
@@ -37,5 +37,5 @@ export const emojiFor = (w) => EMOJI[w.en] || EMOJI[w.en?.toLowerCase()] || DECK
 // Hình cho từng hội thoại meeting.
 export const SCENE = {
   standup: '☀️', feedback: '🎨', clarify: '🤔', bug: '🐞', smalltalk: '☕', intro: '👋', kickoff: '🚀', deadline: '⏰',
-  priority: '🔝', estimate: '🧮', demo: '🖥️', disagree: '🙅', qa: '📱', codereview: '👀', handoff: '📦', tech: '📶', wrapup: '✅',
+  priority: '1️⃣', estimate: '🧮', demo: '🖥️', disagree: '🙅', qa: '📱', codereview: '👀', handoff: '📦', tech: '📶', wrapup: '✅',
 };

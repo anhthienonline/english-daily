@@ -58,7 +58,9 @@ code { background: var(--accent-soft); padding: 0 .3em; border-radius: 4px; }
 
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 14px; }
 .card.center, .center { text-align: center; }
-.grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 640px) { .grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
+@media (min-width: 1200px) { .grid2 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } }
 .grid2 > .card { margin: 0; }
 .grid3 { display: grid; grid-template-columns: 1fr 1fr 1.4fr auto; gap: 8px; }
 @media (max-width: 760px) { .grid3 { grid-template-columns: 1fr; } }
@@ -211,7 +213,7 @@ table.list td { padding: 10px; border-top: 1px solid var(--line); vertical-align
 .delta.up { color: var(--good); }
 .delta.down { color: var(--bad); }
 .grid2.tight { gap: 10px; }
-.grid2.wide { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); margin-bottom: 14px; }
+.grid2.wide { margin-bottom: 14px; }
 td.nowrap { white-space: nowrap; }
 .options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 520px; margin: 18px auto 0; }
 .options .btn { justify-content: center; }
