@@ -90,6 +90,7 @@ export function mergeState(local, remote) {
     talks: listUnion(local.talks, remote.talks),
     profile: newerProf || local.profile || remote.profile,
     videos: mergeVideos(local.videos, remote.videos),
+    sounds: mergePatterns(local.sounds, remote.sounds),
   };
 }
 

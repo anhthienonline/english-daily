@@ -4,10 +4,12 @@ import { PAIRS, TIPS } from '../data.js';
 import { SOURCES, pool } from '../pool.js';
 import { esc, sayBtn, micBtn, runMic, captureSpeech, micError, $, ICON } from '../ui.js';
 import { speak, compare } from '../speech.js';
+import * as sounds from './sounds.js';
 
 let src = 'sos';
 
 export function render(root, args) {
+  if (args[0] === 'sounds') return sounds.render(root, args.slice(1));
   const tab = ['pairs', 'tips'].includes(args[0]) ? args[0] : '';
   root.innerHTML = `<h1>${{ pairs: 'Cặp âm dễ nhầm', tips: 'Mẹo phát âm' }[tab] || 'Nhại theo'}</h1>
     <div id="sbody"></div>`;

@@ -76,13 +76,14 @@ function renderPlayer(root, v, V) {
     <h1>${esc(v.title)}</h1>
     <div class="vgrid"><div class="vleft"><div class="vwrap"><video id="v" src="${esc(v.mp4)}" controls playsinline preload="metadata"></video></div>
     <div class="vbar">
-      <label class="inline small">Tốc độ <select id="rate"><option value="1">1×</option><option value="0.85">0.85×</option><option value="0.75">0.75×</option><option value="0.6">0.6×</option></select></label>
+      <label class="inline small">Tốc độ <select id="rate"><option value="1.5">1.5×</option><option value="1.25">1.25×</option><option value="1">1×</option><option value="0.85">0.85×</option><option value="0.75">0.75×</option><option value="0.6">0.6×</option></select></label>
       <label class="inline small"><input type="checkbox" id="loop"> Lặp câu</label>
       <label class="inline small"><input type="checkbox" id="auto"> Tự phát bài tiếp</label>
       <label class="inline small"><input type="checkbox" id="vi" ${viOn() ? 'checked' : ''}> Tiếng Việt</label>
+      <label class="inline small" title="Chữ bị làm mờ, nghe xong câu nào mới hiện câu đó"><input type="checkbox" id="guess" ${S().settings.videoGuess ? 'checked' : ''}> Nghe trước</label>
     </div>
     <p class="vtip small muted" id="tip">Bấm vào câu để nghe lại. Câu đang dừng: bấm vào từ để lưu vào Vocabulary.</p></div>
-    <div class="card tx-card" tabindex="0" role="region" aria-label="Lời thoại"><ol class="tx${viOn() ? ' show-vi' : ''}" id="tx">${L.map(([s, , t], i) => `
+    <div class="card tx-card" tabindex="0" role="region" aria-label="Lời thoại"><ol class="tx${viOn() ? ' show-vi' : ''}${S().settings.videoGuess ? ' guess' : ''}" id="tx">${L.map(([s, , t], i) => `
       <li data-i="${i}"><button class="tx-time" data-go="${i}" aria-label="Phát câu ${i + 1}">${fmt(s)}</button>
         <div class="tx-body"><div class="tx-s">${t.split(/(\s+)/).map((w) => (w.trim() ? `<span class="w">${esc(w)}</span>` : w)).join('')}</div>${LV[i] ? `<div class="tx-vi">${esc(LV[i])}</div>` : ''}</div>
         <div class="tx-a"><button class="icon-btn" data-go="${i}" aria-label="Nghe câu này">${ICON.play}</button><button class="icon-btn mic" data-mic="${i}" aria-label="Nói theo câu này">${ICON.mic}</button><button class="icon-btn tr" data-tr="${i}" aria-label="Dịch câu này">VI</button></div><div class="tx-out"></div></li>`).join('')}</ol></div></div>
@@ -120,12 +121,16 @@ function renderPlayer(root, v, V) {
   vid.addEventListener('error', () => { $('#tip', root).innerHTML = `<span class="warn">Không tải được video. <a href="${esc(v.page)}" target="_blank" rel="noopener">Mở trên trang VOA</a></span>`; });
 
   $('#vi', root).addEventListener('change', (e) => { S().settings.videoVi = e.target.checked; save(); tx.classList.toggle('show-vi', e.target.checked); });
+  // Nghe trước: chữ mờ cho tới khi nghe xong câu đó (hoặc bấm vào câu).
+  $('#guess', root).addEventListener('change', (e) => { S().settings.videoGuess = e.target.checked; save(); tx.classList.toggle('guess', e.target.checked); });
+  tx.addEventListener('click', (e) => { const li = e.target.closest('.tx-body')?.closest('li'); if (li && tx.classList.contains('guess') && !li.classList.contains('seen')) { li.classList.add('seen'); e.stopPropagation(); } }, true);
   $('#loop', root).addEventListener('change', (e) => { loop = e.target.checked; if (loop && cur >= 0) stopAt = L[cur][1]; });
 
   const idxAt = (t) => { let lo = 0, hi = L.length - 1, k = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (L[m][0] <= t + 0.05) { k = m; lo = m + 1; } else hi = m - 1; } return k; };
   function highlight(i) {
     if (i === cur) return;
     items[cur]?.classList.remove('on');
+    items[cur]?.classList.add('seen'); // nghe xong câu này → hiện chữ (chế độ Nghe trước)
     cur = i;
     const li = items[i];
     if (!li) return;
@@ -260,7 +265,7 @@ function renderListen(root) {
       <div class="lp-opts">
         <label class="inline small">Bài <select id="lv"><option value="0">Tất cả</option>${LEVELS.map(([n, t]) => `<option value="${n}">${t}</option>`).join('')}</select></label>
         <label class="inline small">Mỗi bài <select id="rep"><option value="1">nghe 1 lần</option><option value="2">nghe 2 lần</option><option value="3">nghe 3 lần</option></select></label>
-        <label class="inline small">Tốc độ <select id="rate"><option value="1">1×</option><option value="0.85">0.85×</option><option value="0.75">0.75×</option></select></label>
+        <label class="inline small">Tốc độ <select id="rate"><option value="1.5">1.5×</option><option value="1.25">1.25×</option><option value="1">1×</option><option value="0.85">0.85×</option><option value="0.75">0.75×</option></select></label>
         <label class="inline small"><input type="checkbox" id="lvi" ${viOn() ? 'checked' : ''}> Tiếng Việt</label>
       </div>
       <div id="lpBody"></div>

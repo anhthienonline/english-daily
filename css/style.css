@@ -638,3 +638,29 @@ body.qa-open { overflow: hidden; }
 .skip { position: absolute; left: 8px; top: -60px; z-index: 100; padding: 8px 14px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
 .skip:focus { top: 8px; }
 .foot a { display: inline-block; padding: 6px 4px; margin: -6px -4px; }
+
+/* Âm khó */
+.sound-h { display: flex; align-items: center; gap: 10px; }
+.sound-h .emo { width: 1.3em; height: 1.3em; }
+.how { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.ear-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 14px 0 4px; }
+.ear-opts .opt { text-align: center; font-size: 1.15rem; font-weight: 600; }
+.ear-opts.syl { grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); }
+.sort-w { font-size: 1.5rem; margin: 10px 0 0; }
+.big-w { font-size: 1.4rem; letter-spacing: .02em; margin: 8px 0 0; }
+.stress-on { color: var(--accent); }
+.sw { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 8px 16px; }
+.sw li { display: flex; align-items: center; gap: 8px; min-height: 44px; flex-wrap: wrap; }
+.sw li b { min-width: 92px; font-size: 1.05rem; }
+.sw-out { flex-basis: 100%; }
+.sw-out:empty { display: none; }
+.ss { margin: 0; padding-left: 20px; display: grid; gap: 14px; }
+.ss-t { display: flex; flex-direction: column; margin-bottom: 6px; }
+/* Nghe tốc độ thật */
+.fd-hidden { letter-spacing: .3em; margin: 14px 0; }
+.fd-en { font-size: 1.1rem; margin: 6px 0; }
+.fast-t td { vertical-align: top; }
+.accent-t { color: var(--accent); font-weight: 600; }
+/* Video: Nghe trước – chữ mờ cho tới khi nghe xong câu */
+.tx.guess li:not(.seen) .tx-s, .tx.guess li:not(.seen) .tx-vi { filter: blur(6px); user-select: none; cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) { .tx-s, .tx-vi { transition: filter .2s; } }

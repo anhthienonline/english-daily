@@ -3,10 +3,12 @@ import { S, save, bump, recordScore } from '../store.js';
 import { SOURCES, pool } from '../pool.js';
 import { esc, iconSay, diffHTML, ICON, $, shuffle, autoFocus } from '../ui.js';
 import { speak, bestMatch } from '../speech.js';
+import * as fast from './fast.js';
 
 let src = 'them';
 
-export function render(root) {
+export function render(root, args = []) {
+  if (args[0] === 'fast') return fast.render(root, args.slice(1));
   const st = S().settings;
   let list = shuffle(pool(src)), i = 0, rate = st.dictRate || 0.85, accent = st.dictAccent || 'auto', checked = false;
   root.innerHTML = `<h1>Nghe – chép</h1>

@@ -92,6 +92,17 @@ Có 2 phần:
 - Thêm/sửa từ vựng, mẫu câu, hội thoại: sửa `js/data.js`.
 - Giọng đọc hay hơn trên Mac: System Settings → Accessibility → Spoken Content → Manage Voices → tải giọng English "Enhanced/Premium", rồi chọn trong Cài đặt của app.
 
+## Âm khó (Speak → Âm khó)
+
+9 bài cho các âm người Việt hay nói sai: âm cuối -s/-es, -ed, t/k/p/d, th, sh/ch/s, v/f/w, l/n cuối, cụm phụ âm, trọng âm. Mỗi bài: cách đặt lưỡi/môi → nghe và chọn (luyện tai, 8 lượt) → nói từng từ (app kiểm tra có nghe ra đúng từ) → nói cả câu (từ thiếu âm cuối bị tô đỏ). Bài -ed có thêm phần chọn cách đọc /t/ /d/ /ɪd/; bài trọng âm chọn âm tiết được nhấn. Nội dung ở `js/sounds.js`.
+
+## Nghe tốc độ thật (Listen → Nghe tốc độ thật)
+
+- **Luyện nghe nhanh**: câu hội thoại đọc ở 1× / 1.2× / 1.4×, chữ ẩn; nghe tối đa 3 lần, chọn nghĩa, rồi mới xem chữ. Đúng 3 câu liền thì gợi ý tăng tốc.
+- **Cách nói nhanh**: nói rút gọn (gonna, wanna, lemme…) và nối âm (check it out → che-ki-tout).
+- **Bẫy hay gặp**: can / can't, fifteen / fifty.
+- Video có thêm tốc độ 1.25× / 1.5× và **Nghe trước**: chữ lời thoại mờ, nghe xong câu nào mới hiện câu đó (hoặc bấm vào câu).
+
 ## Đăng nhập & đồng bộ (không bắt buộc)
 
 Không đăng nhập vẫn học bình thường, tiến độ lưu trong trình duyệt. Đăng nhập Google (Settings → Tài khoản & đồng bộ) để dùng chung Từ của tôi, lịch ôn, tiến độ và cài đặt giữa máy tính và điện thoại.
