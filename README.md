@@ -105,7 +105,7 @@ Có 2 phần:
 
 ## Nghe hằng ngày (Listen → Nghe hằng ngày)
 
-12 hội thoại dài (5–6 phút mỗi bài, 65 phút tất cả) về cuộc sống hằng ngày: buổi sáng, quán cà phê, đi chợ, cuối tuần, đi khám, đi lại trong thành phố, ăn tối, sửa nhà, tập thể dục, gọi điện về nhà, du lịch, hàng xóm. Có cả giọng Mỹ và giọng Anh.
+15 hội thoại dài (5–6 phút mỗi bài, 81 phút tất cả) về cuộc sống hằng ngày: buổi sáng, quán cà phê, đi chợ, cuối tuần, đi khám, đi lại trong thành phố, ăn tối, sửa nhà, tập thể dục, gọi điện về nhà, du lịch, hàng xóm, ngân hàng, cắt tóc, mua quần áo. Có cả giọng Mỹ và giọng Anh.
 
 - Bấm **Nghe tất cả** rồi để máy chạy: app tự chuyển bài, hết danh sách thì quay lại bài đầu. Khoá màn hình hay sang trang khác vẫn nghe, có trình phát nhỏ ở cuối màn hình và nút điều khiển trên màn hình khoá.
 - Chọn được: mỗi bài nghe 1–3 lần, tốc độ 0.75×–1.25×, hẹn giờ tắt 15/30/60 phút, hiện/ẩn tiếng Việt.
