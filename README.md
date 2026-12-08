@@ -103,6 +103,15 @@ Có 2 phần:
 - **Bẫy hay gặp**: can / can't, fifteen / fifty.
 - Video có thêm tốc độ 1.25× / 1.5× và **Nghe trước**: chữ lời thoại mờ, nghe xong câu nào mới hiện câu đó (hoặc bấm vào câu).
 
+## Nghe hằng ngày (Listen → Nghe hằng ngày)
+
+12 hội thoại dài (5–6 phút mỗi bài, 65 phút tất cả) về cuộc sống hằng ngày: buổi sáng, quán cà phê, đi chợ, cuối tuần, đi khám, đi lại trong thành phố, ăn tối, sửa nhà, tập thể dục, gọi điện về nhà, du lịch, hàng xóm. Có cả giọng Mỹ và giọng Anh.
+
+- Bấm **Nghe tất cả** rồi để máy chạy: app tự chuyển bài, hết danh sách thì quay lại bài đầu. Khoá màn hình hay sang trang khác vẫn nghe, có trình phát nhỏ ở cuối màn hình và nút điều khiển trên màn hình khoá.
+- Chọn được: mỗi bài nghe 1–3 lần, tốc độ 0.75×–1.25×, hẹn giờ tắt 15/30/60 phút, hiện/ẩn tiếng Việt.
+- Lời thoại cả bài chạy theo tiếng; bấm câu nào thì nghe từ câu đó. Câu đang nói có phiên âm.
+- Kịch bản: `tools/daily/*.json`. Audio tạo trên máy bằng Kokoro-82M (Apache-2.0): `pip install kokoro soundfile && python3 tools/build-daily.py` (cần Python 3.10–3.12 và ffmpeg). Script chỉ dựng lại bài mới hoặc bài đã sửa, ghi ra `audio/daily/*.mp3` và `js/daily.js`.
+
 ## Phiên âm câu
 
 Mọi câu tiếng Anh (mẫu câu, nhại theo, Âm khó, họp, SOS, nghe tốc độ thật, Bí quyết…) có một dòng phiên âm IPA (giọng Mỹ) ngay bên dưới. Tắt ở Settings → "Hiện phiên âm dưới câu tiếng Anh".

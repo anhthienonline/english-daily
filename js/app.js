@@ -78,7 +78,7 @@ const NAV = [['today', 'Today', 'home'], ['learn', 'Learn', 'book'], ['say', 'Sp
 const HUBS = {
   learn: [['guide', 'Bí quyết học', 'Cách giỏi tiếng Anh, luyện phản xạ', 'bulb'], ['vocab', 'Vocabulary', '428 từ thông dụng & công việc', 'cards'], ['vocab/mine', 'Từ của tôi', 'Từ bạn tự thêm để ôn', 'star'], ['vocab/text', 'Từ tin nhắn', 'AI tìm từ khó trong tin nhắn', 'pen'], ['patterns', 'Mẫu câu', 'Ngữ pháp qua câu thật', 'lines'], ['speak/tips', 'Mẹo phát âm', 'Lỗi hay gặp', 'bulb']],
   say: [['short', 'Trả lời ngắn', 'Có khung câu, chỉ cần điền', 'chat'], ['speak', 'Nhại theo', 'Nghe rồi nói lại', 'repeat'], ['speak/sounds', 'Âm khó', '-s, -ed, th, trọng âm…', 'repeat'], ['talk', 'Phản xạ', 'Trả lời trong 7 giây', 'bolt'], ['talk/minute', 'Nói 1 phút', 'Nói liền một chủ đề', 'timer'], ['meetings', 'Đóng vai meeting', 'Hội thoại mẫu', 'users'], ['ai', 'Nói với AI', 'AI đóng vai đồng nghiệp', 'chat']],
-  hear: [['video', 'Videos', 'Phim ngắn có lời thoại', 'film'], ['listen', 'Nghe – chép', 'Nghe rồi gõ lại', 'keys'], ['listen/fast', 'Nghe tốc độ thật', 'gonna, wanna, can / can’t', 'keys'], ['meetings', 'Nghe hội thoại', 'Giọng Mỹ và Anh', 'users'], ['speak/pairs', 'Cặp âm dễ nhầm', 'ship / sheep', 'pairs']],
+  hear: [['listen/daily', 'Nghe hằng ngày', 'Hội thoại dài, treo máy nghe', 'users'], ['video', 'Videos', 'Phim ngắn có lời thoại', 'film'], ['listen', 'Nghe – chép', 'Nghe rồi gõ lại', 'keys'], ['listen/fast', 'Nghe tốc độ thật', 'gonna, wanna, can / can’t', 'keys'], ['meetings', 'Nghe hội thoại', 'Giọng Mỹ và Anh', 'users'], ['speak/pairs', 'Cặp âm dễ nhầm', 'ship / sheep', 'pairs']],
   more: [['sos', 'Câu cứu nguy', 'Mở sẵn khi họp', 'buoy'], ['ai/write', 'Viết giúp', 'Soạn tin nhắn, giải thích câu', 'pen'], ['plan', 'Lộ trình', '12 tuần', 'map'], ['settings', 'Settings', 'Giọng đọc, AI, sao lưu', 'gear']],
 };
 
@@ -177,7 +177,7 @@ document.addEventListener('click', (e) => {
 const HUB_PIC = {
   guide: ['🧭', 170], vocab: ['📚', 200], 'vocab/mine': ['⭐', 45], 'vocab/text': ['📨', 30], patterns: ['🧩', 140], 'speak/tips': ['💡', 45],
   short: ['🗨️', 160], speak: ['🦜', 150], talk: ['⚡', 45], 'talk/minute': ['⏱️', 10], meetings: ['👥', 260], ai: ['🤖', 190],
-  listen: ['✍️', 30], 'speak/pairs': ['🚢 🐑', 210], 'speak/sounds': ['👅', 350], 'listen/fast': ['🏎️', 10],
+  listen: ['✍️', 30], 'speak/pairs': ['🚢 🐑', 210], 'speak/sounds': ['👅', 350], 'listen/fast': ['🏎️', 10], 'listen/daily': ['🎧', 280],
   sos: ['🛟', 0], 'ai/write': ['📝', 50], plan: ['🗺️', 120], settings: ['⚙️', 220],
 };
 
@@ -253,13 +253,13 @@ document.body.appendChild(mini);
 let miniId = null;
 function drawMini() {
   const v = player.current();
-  const onPage = location.hash === '#video/listen';
+  const onPage = location.hash === player.pageOf(v);
   if (!player.st.active || !v || onPage) { mini.hidden = true; miniId = null; return; }
   mini.hidden = false;
   if (miniId !== v.id) {
     miniId = v.id;
     mini.innerHTML = `<button class="mini-pp" id="miniPP" aria-label="Phát / dừng"></button>
-      <img class="mini-art" src="${player.thumb(v)}" alt="" width="48" height="36"><a class="mini-t" href="#video/listen"><b>${esc(v.title)}</b><span id="miniLn"></span></a>
+      <img class="mini-art" src="${player.thumb(v)}" alt="" width="48" height="36"><a class="mini-t" href="${player.pageOf(v)}"><b>${esc(v.title)}</b><span id="miniLn"></span></a>
       <button class="icon-btn" id="miniNext" aria-label="Bài tiếp"><svg class="ic" viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z" fill="currentColor"/></svg></button>
       <button class="icon-btn" id="miniX" aria-label="Tắt">✕</button>`;
     $('#miniPP', mini).addEventListener('click', player.toggle);
@@ -445,6 +445,7 @@ function renderSettings(root, args = []) {
         <li><b>Video:</b> <a href="https://learningenglish.voanews.com" target="_blank" rel="noopener">VOA Learning English</a> – “Let's Learn English” (public domain, chính phủ Mỹ). Lời thoại tạo bằng Whisper, bản dịch tiếng Việt do AI làm.</li>
         <li><b>Hình minh hoạ:</b> <a href="https://openmoji.org" target="_blank" rel="noopener">OpenMoji</a> – the open-source emoji and icon project. Giấy phép <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</li>
         <li><b>Phiên âm:</b> từ: <a href="https://dictionaryapi.dev" target="_blank" rel="noopener">Free Dictionary API</a>; câu: <a href="http://www.speech.cs.cmu.edu/cgi-bin/cmudict" target="_blank" rel="noopener">CMU Pronouncing Dictionary</a> (giấy phép BSD), đổi sang IPA bằng <a href="https://github.com/mphilli/English-to-IPA" target="_blank" rel="noopener">eng_to_ipa</a> (MIT). Câu ghép từ phiên âm từng từ nên chỉ để tham khảo.</li>
+        <li><b>Nghe hằng ngày:</b> hội thoại viết riêng cho app, giọng đọc tạo bằng <a href="https://huggingface.co/hexgrad/Kokoro-82M" target="_blank" rel="noopener">Kokoro-82M</a> (Apache-2.0).</li>
         <li><b>Font:</b> <a href="https://fonts.google.com/specimen/Be+Vietnam+Pro" target="_blank" rel="noopener">Be Vietnam Pro</a> (SIL Open Font License).</li>
         <li><b>AI:</b> Google Gemini (dùng key của bạn). <b>Đăng nhập & đồng bộ:</b> Firebase.</li>
       </ul>

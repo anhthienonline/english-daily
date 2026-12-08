@@ -281,7 +281,7 @@ function renderListen(root) {
   let lastId = null, lastLine = -2;
 
   function draw() {
-    const v = player.current();
+    const v = player.st.kind === 'video' && player.current();
     if (!player.st.active || !v) {
       lastId = null;
       body.innerHTML = `<button class="start lp-go" id="go">${HEAD}<span><b>Bắt đầu nghe</b><small>${S().settings.listen?.pos ? 'Nghe tiếp chỗ lần trước' : 'Từ bài chưa xem đầu tiên'}</small></span></button>`;

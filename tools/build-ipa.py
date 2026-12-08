@@ -7,7 +7,7 @@ import json, re, pathlib
 import eng_to_ipa as E
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-FILES = ['js/data.js', 'js/words.js', 'js/sounds.js', 'js/videos.js']
+FILES = ['js/data.js', 'js/words.js', 'js/sounds.js', 'js/videos.js', 'js/daily.js']
 VOW = 'aeiouæɑɔəɪʊʌɜ'
 # Dạng đọc nhẹ của từ chức năng trong câu.
 WEAK = {'a': 'ə', 'an': 'ən', 'the': 'ðə', 'to': 'tə', 'of': 'əv', 'and': 'ənd', 'for': 'fər', 'at': 'ət',

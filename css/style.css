@@ -671,3 +671,18 @@ body.qa-open { overflow: hidden; }
 span.ipa-s { display: inline; margin: 0 .4em; }
 .sentence + .ipa-s { font-size: .92rem; margin-bottom: 6px; }
 body.no-ipa .ipa-s { display: none !important; }
+
+/* Nghe hằng ngày */
+.dl-card { width: 100%; text-align: left; font: inherit; cursor: pointer; }
+.dl-thumb { width: 72px; aspect-ratio: 1; display: grid; place-items: center; background: var(--accent-soft); }
+.dl-thumb img { width: 56px; height: 56px; object-fit: contain; }
+.dl-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lp-art.dl-art { width: 128px; aspect-ratio: 1; object-fit: contain; padding: 14px; background: var(--accent-soft); box-shadow: none; }
+.dl-tx { max-width: 640px; max-height: 60vh; overflow-y: auto; padding: 0; }
+.dl-tx-h { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 12px 14px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.dl-lines li { display: block; padding: 0; }
+.dl-l { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 10px 14px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.dl-who { font-size: .78rem; font-weight: 600; color: var(--accent); }
+.dl-n .dl-en { font-style: italic; color: var(--muted); }
+.dl-vi { font-size: .9rem; color: var(--muted); }
+.dl-novi .dl-vi { display: none; }

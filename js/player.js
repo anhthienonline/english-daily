@@ -1,23 +1,29 @@
-// Trình phát "Chỉ nghe": phát tiếng của video VOA nối tiếp nhau, chạy nền (khoá màn hình vẫn nghe),
-// không dừng khi chuyển trang trong app. Một <audio> dùng chung cho cả app.
+// Trình phát nền: phát tiếng của video VOA ("Chỉ nghe") hoặc hội thoại dài ("Nghe hằng ngày") nối tiếp nhau,
+// chạy nền (khoá màn hình vẫn nghe), không dừng khi chuyển trang trong app. Một <audio> dùng chung cho cả app.
 import { S, save, bump } from './store.js';
+import { emojiSrc } from './emoji.js';
 
-let VIDEOS = null;
+let VIDEOS = null, DAILY = null;
 export const loadVideos = async () => (VIDEOS ||= (await import('./videos.js')).VIDEOS);
+export const loadDaily = async () => (DAILY ||= (await import('./daily.js')).DAILY);
 
 const a = new Audio();
 a.preload = 'auto';
 export const audio = a;
 
 // list: danh sách bài đang nghe; i: bài hiện tại; rep: số lần nghe mỗi bài; done: đã nghe bài này mấy lần
-export const thumb = (v) => `img/v/${v.id}.jpg`;
-export const st = { list: [], i: 0, rep: 1, done: 0, level: 0, active: false };
+export const thumb = (v) => (v.emoji ? emojiSrc(v.emoji) : `img/v/${v.id}.jpg`);
+// kind: 'video' | 'daily'; sleepAt: hẹn giờ tắt (ms), 0 = không hẹn
+export const st = { list: [], i: 0, rep: 1, done: 0, level: 0, active: false, kind: 'video', sleepAt: 0 };
 const subs = new Set();
 export const onChange = (f) => { subs.add(f); return () => subs.delete(f); };
 const emit = () => subs.forEach((f) => f());
 
-const cfg = () => (S().settings.listen ||= { level: 0, rep: 1, pos: null });
-const rate = () => S().settings.videoRate || 1;
+const cfg = () => (st.kind === 'daily' ? (S().settings.daily ||= { rep: 1, pos: null }) : (S().settings.listen ||= { level: 0, rep: 1, pos: null }));
+const rateKey = () => (st.kind === 'daily' ? 'dailyRate' : 'videoRate');
+const rate = () => S().settings[rateKey()] || 1;
+// Trang của trình phát (để mini player biết bấm vào thì mở đâu).
+export const pageOf = (v = current()) => (v?.src ? '#listen/daily' : '#video/listen');
 export const current = () => st.list[st.i];
 
 export function lineAt(v = current(), t = a.currentTime) {
@@ -32,7 +38,9 @@ function media() {
   if (!('mediaSession' in navigator)) return;
   const v = current();
   try {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: v.title, artist: "Let's Learn English · VOA", album: 'English Daily · Chỉ nghe', artwork: [{ src: new URL(thumb(v), location.href).href, sizes: '240x180', type: 'image/jpeg' }] });
+    const daily = st.kind === 'daily';
+    navigator.mediaSession.metadata = new MediaMetadata({ title: v.title, artist: daily ? `${v.vi} · English Daily` : "Let's Learn English · VOA", album: daily ? 'English Daily · Nghe hằng ngày' : 'English Daily · Chỉ nghe',
+      artwork: [daily ? { src: new URL(thumb(v), location.href).href, sizes: '512x512', type: 'image/svg+xml' } : { src: new URL(thumb(v), location.href).href, sizes: '240x180', type: 'image/jpeg' }] });
     navigator.mediaSession.setActionHandler('play', () => play());
     navigator.mediaSession.setActionHandler('pause', () => pause());
     navigator.mediaSession.setActionHandler('nexttrack', () => next());
@@ -44,7 +52,7 @@ function load(i, t = 0) {
   st.i = (i + st.list.length) % st.list.length;
   st.done = 0;
   const v = current();
-  a.src = v.mp4;
+  a.src = v.src || v.mp4;
   a.defaultPlaybackRate = a.playbackRate = rate();
   if (t > 0) a.addEventListener('loadedmetadata', () => { a.currentTime = t; }, { once: true });
   cfg().pos = { id: v.id, t };
@@ -54,7 +62,9 @@ function load(i, t = 0) {
 }
 
 // Bắt đầu nghe: theo cấp độ (0 = tất cả); tiếp tục chỗ cũ nếu có, không thì bài chưa xem đầu tiên.
-export async function start({ level = cfg().level, rep = cfg().rep } = {}) {
+export async function start({ level, rep } = {}) {
+  st.kind = 'video';
+  level ??= cfg().level; rep ??= cfg().rep;
   const V = await loadVideos();
   Object.assign(cfg(), { level, rep });
   st.level = level; st.rep = rep;
@@ -63,6 +73,25 @@ export async function start({ level = cfg().level, rep = cfg().rep } = {}) {
   let i = pos ? st.list.findIndex((v) => v.id === pos.id) : -1;
   let t = i >= 0 ? pos.t : 0;
   if (i < 0) { i = Math.max(0, st.list.findIndex((v) => !S().videos?.[v.id]?.watched)); t = 0; }
+  st.active = true;
+  load(i, t);
+  return play();
+}
+
+// Nghe hằng ngày: phát cả danh sách, bắt đầu từ bài i (không có thì nghe tiếp chỗ cũ / bài chưa nghe đầu tiên).
+export async function startDaily({ i, rep } = {}) {
+  const D = await loadDaily();
+  st.kind = 'daily';
+  rep ??= cfg().rep || 1;
+  cfg().rep = rep; st.rep = rep;
+  st.list = D.slice();
+  let t = 0;
+  if (i == null) {
+    const pos = cfg().pos;
+    i = pos ? st.list.findIndex((v) => v.id === pos.id) : -1;
+    if (i >= 0) t = pos.t;
+    else i = Math.max(0, st.list.findIndex((v) => !S().daily?.[v.id]?.done));
+  }
   st.active = true;
   load(i, t);
   return play();
@@ -79,7 +108,9 @@ export function prev() {
 }
 export function stop() { a.pause(); st.active = false; emit(); }
 export function setRep(n) { st.rep = n; cfg().rep = n; save(); emit(); }
-export function setRate(r) { a.defaultPlaybackRate = a.playbackRate = r; S().settings.videoRate = r; save(); }
+export function setRate(r) { a.defaultPlaybackRate = a.playbackRate = r; S().settings[rateKey()] = r; save(); }
+// Hẹn giờ tắt sau min phút (0 = tắt hẹn giờ). Kiểm tra trong timeupdate để vẫn chạy khi khoá màn hình.
+export function setSleep(min) { st.sleepAt = min ? Date.now() + min * 60000 : 0; emit(); }
 export function seek(t) { a.currentTime = t; }
 
 let lastSave = 0;
@@ -88,8 +119,14 @@ a.addEventListener('timeupdate', () => {
   if (!v) return;
   const now = Date.now();
   if (now - lastSave > 5000) { cfg().pos = { id: v.id, t: a.currentTime }; save(); lastSave = now; }
-  const r = (S().videos ||= {})[v.id] ||= {};
-  if (!r.watched && a.duration && a.currentTime > a.duration * 0.8) { r.watched = true; save(); bump('video'); }
+  if (st.sleepAt && now >= st.sleepAt) { st.sleepAt = 0; a.pause(); }
+  if (st.kind === 'daily') {
+    const r = (S().daily ||= {})[v.id] ||= {};
+    if (!r.done && a.duration && a.currentTime > a.duration * 0.8) { r.done = true; save(); bump('daily'); }
+  } else {
+    const r = (S().videos ||= {})[v.id] ||= {};
+    if (!r.watched && a.duration && a.currentTime > a.duration * 0.8) { r.watched = true; save(); bump('video'); }
+  }
   emit();
 });
 a.addEventListener('ended', () => {

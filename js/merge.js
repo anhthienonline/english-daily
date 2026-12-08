@@ -91,6 +91,7 @@ export function mergeState(local, remote) {
     profile: newerProf || local.profile || remote.profile,
     videos: mergeVideos(local.videos, remote.videos),
     sounds: mergePatterns(local.sounds, remote.sounds),
+    daily: mergePatterns(local.daily, remote.daily),
   };
 }
 
