@@ -2,6 +2,7 @@
 import { S, save } from '../store.js';
 import { esc, $ } from '../ui.js';
 import * as player from '../player.js';
+import { ipaLine } from '../ipa-sent.js';
 
 const PLAY = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>';
 const PAUSE = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>';
@@ -101,7 +102,7 @@ function draw(root, D) {
       // Lời thoại cả bài: bấm câu nào nghe từ câu đó.
       tx.hidden = false;
       tx.innerHTML = `<div class="dl-tx-h"><b>Lời thoại</b><span class="muted small">Bấm vào câu để nghe từ đó</span></div><ol class="tx dl-lines">${v.lines.map(([s, , en, vi, who], k) => `
-        <li data-k="${k}" class="${who === 'N' ? 'dl-n' : ''}"><button class="dl-l" data-t="${s}"><span class="dl-who">${who === 'N' ? 'Người dẫn' : esc(v.speakers[who] || who)}</span><span class="dl-en">${esc(en)}</span><span class="dl-vi">${esc(vi)}</span></button></li>`).join('')}</ol>`;
+        <li data-k="${k}" class="${who === 'N' ? 'dl-n' : ''}"><button class="dl-l" data-t="${s}"><span class="dl-who">${who === 'N' ? 'Người dẫn' : esc(v.speakers[who] || who)}</span><span class="dl-en">${esc(en)}</span>${ipaLine(en, 'span')}<span class="dl-vi">${esc(vi)}</span></button></li>`).join('')}</ol>`;
       tx.querySelectorAll('[data-t]').forEach((b) => b.addEventListener('click', () => { player.seek(+b.dataset.t); player.play(); }));
       document.querySelectorAll('[data-done]').forEach((el) => { el.hidden = !doneOf(el.dataset.done); });
     }

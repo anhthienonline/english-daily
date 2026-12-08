@@ -686,3 +686,4 @@ body.no-ipa .ipa-s { display: none !important; }
 .dl-n .dl-en { font-style: italic; color: var(--muted); }
 .dl-vi { font-size: .9rem; color: var(--muted); }
 .dl-novi .dl-vi { display: none; }
+.dl-l .ipa-s { display: block; margin: 0; }
