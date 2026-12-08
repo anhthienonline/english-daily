@@ -76,7 +76,7 @@ function renderSession(body) {
   }
   function learnNew() {
     const { c } = queue[pos];
-    S().cards[idOf(c)] = { box: 1, due: addDays(today(), 1) };
+    S().cards[idOf(c)] = { box: 1, due: addDays(today(), 1), l: today() }; // l: ngày học (cho Lịch sử)
     save(); bump('learned');
     pos++; revealed = false; draw();
   }

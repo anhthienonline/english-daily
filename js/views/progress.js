@@ -1,6 +1,6 @@
 // Tiến bộ: bài kiểm tra định kỳ (2 tuần/lần), điểm luyện tập hằng ngày, ghi âm so sánh, nhật ký meeting.
 import { ipaLine, cardIPA } from '../ipa-sent.js';
-import { S, save, today, addDays, daysBetween } from '../store.js';
+import { S, save, today, addDays, daysBetween, streak } from '../store.js';
 import { VOCAB } from '../data.js';
 import { esc, iconSay, sayBtn, ICON, captureSpeech, micError, diffHTML, tabs, shuffle, $, autoFocus } from '../ui.js';
 import { speak, bestMatch } from '../speech.js';
@@ -43,15 +43,75 @@ export function testDue() {
 }
 
 export function render(root, args) {
-  const tab = ['test', 'record', 'meeting'].includes(args[0]) ? args[0] : '';
+  const tab = ['history', 'test', 'record', 'meeting'].includes(args[0]) ? args[0] : '';
   root.innerHTML = `<h1>Progress</h1>
-    ${tabs([['', 'Overview'], ['test', 'Test'], ['record', 'Recordings'], ['meeting', 'Meeting']], tab, 'progress')}
+    ${tabs([['', 'Overview'], ['history', 'Lịch sử'], ['test', 'Test'], ['record', 'Recordings'], ['meeting', 'Meeting']], tab, 'progress')}
     <div id="pbody"></div>`;
   const body = $('#pbody', root);
+  if (tab === 'history') return renderHistory(body);
   if (tab === 'test') return renderTest(body);
   if (tab === 'record') return renderRecord(body);
   if (tab === 'meeting') return renderMeeting(body);
   return renderOverview(body);
+}
+
+// ---------------- Lịch sử học: mỗi ngày đã làm gì ----------------
+const DONE = [
+  ['learned', 'từ mới'], ['reviewed', 'lượt ôn từ'], ['pattern', 'mẫu câu'], ['shadow', 'câu nhại theo'],
+  ['dictation', 'câu nghe – chép'], ['fast', 'câu nghe nhanh'], ['reflex', 'câu phản xạ'], ['talk', 'lần nói 1 phút'],
+  ['ai', 'lần luyện với AI'], ['video', 'video'], ['daily', 'bài nghe hằng ngày'],
+];
+const WEEKDAY = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+const dayName = (iso) => {
+  const t = today();
+  const label = iso === t ? 'Hôm nay' : iso === addDays(t, -1) ? 'Hôm qua' : WEEKDAY[new Date(`${iso}T00:00`).getDay()];
+  return `${label} · ${short(iso)}`;
+};
+
+function renderHistory(body) {
+  const st = S(), t = today();
+  const viOf = new Map(VOCAB.map((c) => [c.en.toLowerCase(), c.vi]));
+  for (const w of st.myWords) viOf.set(w.en.toLowerCase(), w.vi);
+  // Từ đã học theo ngày (thẻ có ngày học) và từ tự thêm theo ngày thêm.
+  const learnedOn = {}, addedOn = {};
+  for (const [id, c] of Object.entries(st.cards)) if (c.l) (learnedOn[c.l] ||= []).push(id.slice(id.indexOf('|') + 1));
+  for (const w of st.myWords) if (w.t) (addedOn[today(new Date(w.t))] ||= []).push(w.en);
+  const all = [...new Set([...Object.keys(st.days), ...Object.keys(st.scores), ...Object.keys(learnedOn), ...Object.keys(addedOn)])]
+    .filter((d) => d <= t).sort().reverse();
+  const counts = (d) => DONE.filter(([k]) => st.days[d]?.[k] > 0).map(([k, n]) => `<span class="hchip"><b>${st.days[d][k]}</b> ${n}</span>`);
+  const avg = (d, k) => { const a = st.scores[d]?.[k]; return a && a[1] ? a[0] / a[1] : null; };
+  const words = (list) => `<ul class="hwords">${list.map((en) => `<li>${iconSay(en)}<b>${esc(en)}</b><span class="muted">${esc(viOf.get(en.toLowerCase()) || '')}</span></li>`).join('')}</ul>`;
+  const total = all.filter((d) => counts(d).length).length;
+
+  let shown = 14;
+  body.innerHTML = `<div class="stats three hstats">
+      <div class="stat"><span>Số ngày đã học</span><b>${total}</b></div>
+      <div class="stat"><span>Chuỗi ngày liên tiếp</span><b>${streak()}</b></div>
+      <div class="stat"><span>Từ đã học</span><b>${Object.keys(st.cards).length}</b></div>
+    </div>
+    <div id="hlist"></div>`;
+  const box = $('#hlist', body);
+
+  function draw() {
+    if (!all.length) { box.innerHTML = '<p class="muted">Chưa có ngày học nào. Học xong một bài là ngày đó hiện ở đây.</p>'; return; }
+    box.innerHTML = all.slice(0, shown).map((d) => {
+      const c = counts(d);
+      const sp = avg(d, 'speak'), li = avg(d, 'listen'), rf = avg(d, 'reflex');
+      const sc = [sp != null && `Nói <b>${pct(sp)}%</b>`, li != null && `Nghe <b>${pct(li)}%</b>`, rf != null && `Phản xạ <b>${rf.toFixed(1)} giây</b>`].filter(Boolean);
+      const L = learnedOn[d] || [], A = addedOn[d] || [];
+      const more = L.length || A.length;
+      const head = `<span class="hday-t"><b>${dayName(d)}</b>${sc.length ? `<span class="small muted">${sc.join(' · ')}</span>` : ''}</span>
+        <span class="hchips">${c.length ? c.join('') : '<span class="muted small">Không có bài nào</span>'}</span>`;
+      return more
+        ? `<details class="card hday"><summary>${head}<span class="small accent-t hmore">Xem từ đã học</span></summary>
+            ${L.length ? `<h2 class="h3">Từ mới (${L.length})</h2>${words(L)}` : ''}
+            ${A.length ? `<h2 class="h3">Từ tự thêm (${A.length})</h2>${words(A)}` : ''}</details>`
+        : `<div class="card hday">${head}</div>`;
+    }).join('') + (all.length > shown ? `<button class="btn ghost block" id="hmore">Xem thêm ${Math.min(14, all.length - shown)} ngày trước</button>` : '')
+      + '<p class="muted small">Danh sách từ theo ngày có từ khi có mục Lịch sử; những ngày trước đó chỉ có số lượng.</p>';
+    $('#hmore', box)?.addEventListener('click', () => { shown += 14; draw(); });
+  }
+  draw();
 }
 
 // ---------------- Tổng quan ----------------

@@ -2,7 +2,7 @@
 import { S, save, bump, recordScore, today } from '../store.js';
 import { REFLEX, FILLERS, TOPICS } from '../data.js';
 import { esc, iconSay, sayBtn, ICON, captureWithAudio, compareBar, micError, shuffle, $ } from '../ui.js';
-import { speak, stopSpeak, transcribe, startRecorder, wordCount, sttSupported } from '../speech.js';
+import { speak, stopSpeak, stopListening, transcribe, startRecorder, wordCount, sttSupported } from '../speech.js';
 import { generate } from '../gemini.js';
 import { saveRecording } from './progress.js';
 
@@ -24,7 +24,7 @@ export function render(root, args) {
 function renderReflex(body) {
   const st = S().settings;
   let group = st.reflexGroup || '', showText = !!st.reflexShowText;
-  let round = [], idx = 0, results = [], alive = true, countdown = null;
+  let round = [], idx = 0, results = [], alive = true, countdown = null, gen = 0; // gen: lượt hỏi hiện tại, đổi câu thì lượt cũ bị bỏ
 
   const pool = () => REFLEX.filter((g) => !group || g.group === group).flatMap((g) => g.items);
 
@@ -40,10 +40,20 @@ function renderReflex(body) {
     $('#start', body).addEventListener('click', () => { round = shuffle(pool()).slice(0, ROUND); idx = 0; results = []; ask(); });
   }
 
+  // Quay lại câu trước: bỏ lượt nghe đang chạy, xoá kết quả câu đó để trả lời lại.
+  function back() {
+    if (idx === 0) return;
+    gen++; clearInterval(countdown); stopSpeak(); stopListening();
+    idx--;
+    results = results.filter((r) => r.q !== round[idx][0]);
+    ask();
+  }
+
   async function ask() {
+    const my = ++gen;
     const [q, vi, lang, samples] = round[idx];
     body.innerHTML = `<div class="card flash">
-      <div class="row between small muted"><span>Câu ${idx + 1} / ${round.length}</span><span>${lang === 'en-GB' ? 'Giọng Anh' : 'Giọng Mỹ'}</span></div>
+      <div class="row between small muted"><span>${idx ? '<button class="link" id="qBack">← Câu trước</button> · ' : ''}Câu ${idx + 1} / ${round.length}</span><span>${lang === 'en-GB' ? 'Giọng Anh' : 'Giọng Mỹ'}</span></div>
       <div class="bar"><i style="width:${(idx / round.length) * 100}%"></i></div>
       <div id="qtext" class="sentence">${showText ? esc(q) : '<span class="muted">(Nghe câu hỏi…)</span>'}</div>
       <div class="row center"><button class="btn ghost sm" id="again">${ICON.play}<span>Nghe lại</span></button><button class="btn ghost sm" id="reveal">Xem câu hỏi</button></div>
@@ -53,12 +63,14 @@ function renderReflex(body) {
     </div>`;
     $('#reveal', body).addEventListener('click', () => { $('#qtext', body).innerHTML = `${esc(q)}<div class="muted small">${esc(vi)}</div>`; });
     $('#again', body).addEventListener('click', () => speak(q, { lang }));
+    $('#qBack', body)?.addEventListener('click', back);
     await speak(q, { lang, rate: 0.95 });
-    if (!alive || !body.isConnected) return;
+    if (!alive || !body.isConnected || my !== gen) return;
     listenAnswer(q, vi, lang, samples);
   }
 
   async function listenAnswer(q, vi, lang, samples) {
+    const my = gen;
     const cd = $('#cd', body), ans = $('#ans', body);
     const t0 = performance.now();
     let startedAt = null, left = LIMIT;
@@ -75,6 +87,7 @@ function renderReflex(body) {
       record: true, maxMs: 15000,
       onSpeechStart: (t) => { if (!startedAt) { startedAt = t; cd.className = 'countdown talking'; cd.innerHTML = '<b>●</b><span>Đang nghe bạn nói…</span>'; } },
     });
+    if (my !== gen) return; // đã quay lại câu khác
     clearInterval(countdown);
     if (!alive || !body.isConnected) return;
     if (!got) { cd.className = 'countdown'; cd.innerHTML = ''; showAfter(null, null, q, vi, lang, samples, null); return; }
@@ -101,10 +114,11 @@ function renderReflex(body) {
         <h2 class="h3 mt">Câu trả lời mẫu</h2>
         <ul class="lines">${samples.map((s) => `<li><div class="row nowrap">${iconSay(s)}${sayBtn(s, { label: 'Slow', rate: 0.65 })}<div>${esc(s)}</div></div></li>`).join('')}</ul>
       </div>
-      <div class="row center mt"><button class="btn ghost" id="retry">Trả lời lại</button><button class="btn" id="next">${idx + 1 < round.length ? 'Next →' : 'Xem kết quả'}</button></div>`;
+      <div class="row center mt">${idx ? '<button class="btn ghost" id="qBack2">← Câu trước</button>' : ''}<button class="btn ghost" id="retry">Trả lời lại</button><button class="btn" id="next">${idx + 1 < round.length ? 'Next →' : 'Xem kết quả'}</button></div>`;
     if (blob) compareBar($('#cmp', ans), blob, samples[0]);
     if (said && hasKey() && st.reflexAI !== false) aiCheck(q, said, $('#ai', ans));
     $('#retry', ans).addEventListener('click', () => { results = results.filter((r) => r.q !== q); listenAnswer(q, vi, lang, samples); });
+    $('#qBack2', ans)?.addEventListener('click', back);
     $('#next', ans).addEventListener('click', () => { idx++; if (idx < round.length) ask(); else summary(); });
   }
 
@@ -138,7 +152,7 @@ Return JSON only: {"ok": true if the answer fits the question, "better": "a shor
   }
 
   intro();
-  return () => { alive = false; clearInterval(countdown); stopSpeak(); };
+  return () => { alive = false; gen++; clearInterval(countdown); stopSpeak(); stopListening(); };
 }
 
 // ---------------- Nói 1 phút ----------------

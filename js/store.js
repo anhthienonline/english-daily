@@ -16,7 +16,7 @@ const DEFAULTS = {
     recordOff: false,
     reflexAI: true,
   },
-  cards: {},     // id -> { box, due }
+  cards: {},     // id -> { box, due, l: ngày học lần đầu }
   myWords: [],   // { en, vi, ex, ipa?, t: lúc thêm }
   removed: {},   // từ của tôi đã xoá: en (chữ thường) -> lúc xoá; để đồng bộ không làm từ sống lại
   days: {},      // 'YYYY-MM-DD' -> { reviewed, learned, pattern, shadow, dictation, ai }

@@ -37,14 +37,19 @@ VOICES = {
 
 # Cách đọc cho từ ngoài từ điển của Kokoro (ký hiệu misaki: A=eɪ, O=oʊ, Q=əʊ, W=aʊ, ɚ=ər).
 SAY = {
-    'us': {'Emily': 'ˈɛməli', 'Mia': 'mˈiə', 'Taylor': 'tˈAlɚ', 'donuts': 'dˈOnʌts', 'homemade': 'hˈOmmˌAd', 'hometown': 'hˈOmtˌWn'},
-    'uk': {'Emily': 'ˈɛməli', 'Mia': 'mˈiə', 'Taylor': 'tˈAlə', 'donuts': 'dˈQnʌts', 'homemade': 'hˈQmmˌAd', 'hometown': 'hˈQmtˌWn'},
+    'us': {'Emily': 'ˈɛməli', 'Mia': 'mˈiə', 'Taylor': 'tˈAlɚ', 'donuts': 'dˈOnʌts', 'homemade': 'hˈOmmˌAd', 'hometown': 'hˈOmtˌWn', 'heavier': 'hˈɛviɚ'},
+    'uk': {'Emily': 'ˈɛməli', 'Mia': 'mˈiə', 'Taylor': 'tˈAlə', 'donuts': 'dˈQnʌts', 'homemade': 'hˈQmmˌAd', 'hometown': 'hˈQmtˌWn', 'heavier': 'hˈɛviə'},
 }
 
 def say(text, accent):
     for w, ph in SAY[accent].items():
-        text = re.sub(rf'\b{w}\b', f'[{w}](/{ph}/)', text)
+        text = re.sub(rf'\b{w}\b', lambda m: f'[{m[0]}](/{ph}/)', text, flags=re.I)
     return text
+
+def used_say(ep):
+    # chỉ tính cách đọc của từ có trong bài, để thêm từ mới không làm dựng lại bài khác
+    txt = ' '.join(l[1] for l in ep['lines']).lower()
+    return {w: ph for w, ph in SAY[ep['accent']].items() if re.search(rf'\b{w.lower()}\b', txt)}
 
 pipes = {}
 def pipe(lang):
@@ -118,7 +123,7 @@ def main():
     eps = []
     for p in sorted(SRC.glob('*.json')):
         ep = json.loads(p.read_text(encoding='utf-8'))
-        h = hashlib.sha1(json.dumps([ep, SPEED, GAP, GAP_N, VOICES, NARRATOR, SAY], ensure_ascii=False).encode()).hexdigest()[:10]
+        h = hashlib.sha1(json.dumps([ep, SPEED, GAP, GAP_N, VOICES, NARRATOR, used_say(ep)], ensure_ascii=False).encode()).hexdigest()[:10]
         prev = old.get(ep['id'])
         if not force and prev and prev.get('h') == h and (OUT / f"{ep['id']}.mp3").exists():
             eps.append(prev)

@@ -103,9 +103,13 @@ Có 2 phần:
 - **Bẫy hay gặp**: can / can't, fifteen / fifty.
 - Video có thêm tốc độ 1.25× / 1.5× và **Nghe trước**: chữ lời thoại mờ, nghe xong câu nào mới hiện câu đó (hoặc bấm vào câu).
 
+## Lịch sử học (Progress → Lịch sử)
+
+Mỗi ngày một dòng (mới nhất ở trên): đã học bao nhiêu từ mới, ôn bao nhiêu thẻ, nhại bao nhiêu câu, nghe bao nhiêu bài… cùng điểm nói, nghe, phản xạ trung bình của ngày đó. Bấm vào ngày để xem danh sách từ đã học và từ tự thêm hôm đó (danh sách từ có từ ngày 8/12/2026; ngày trước đó chỉ có số lượng).
+
 ## Nghe hằng ngày (Listen → Nghe hằng ngày)
 
-15 hội thoại dài (5–6 phút mỗi bài, 81 phút tất cả) về cuộc sống hằng ngày: buổi sáng, quán cà phê, đi chợ, cuối tuần, đi khám, đi lại trong thành phố, ăn tối, sửa nhà, tập thể dục, gọi điện về nhà, du lịch, hàng xóm, ngân hàng, cắt tóc, mua quần áo. Có cả giọng Mỹ và giọng Anh.
+18 hội thoại dài (5–6 phút mỗi bài, khoảng 1 giờ 40 phút tất cả) về cuộc sống hằng ngày: buổi sáng, quán cà phê, đi chợ, cuối tuần, đi khám, đi lại trong thành phố, ăn tối, sửa nhà, tập thể dục, gọi điện về nhà, du lịch, hàng xóm, ngân hàng, cắt tóc, mua quần áo, sinh nhật, bưu điện, thuê xe. Có cả giọng Mỹ và giọng Anh.
 
 - Bấm **Nghe tất cả** rồi để máy chạy: app tự chuyển bài, hết danh sách thì quay lại bài đầu. Khoá màn hình hay sang trang khác vẫn nghe, có trình phát nhỏ ở cuối màn hình và nút điều khiển trên màn hình khoá.
 - Chọn được: mỗi bài nghe 1–3 lần, tốc độ 0.75×–1.25×, hẹn giờ tắt 15/30/60 phút, hiện/ẩn tiếng Việt.

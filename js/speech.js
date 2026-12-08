@@ -47,11 +47,16 @@ export const sttSupported = !!SR;
 
 // Trả về danh sách các cách app nghe được (tốt nhất trước).
 // onSpeechStart: gọi khi bắt đầu nghe thấy tiếng nói (để đo thời gian phản xạ). maxMs: tự dừng sau chừng đó ms.
+let curRec = null;
+// Dừng lượt nghe đang chạy (vd. khi người dùng bấm quay lại câu trước); lượt đó trả về những gì đã nghe.
+export function stopListening() { try { curRec?.stop(); } catch { /* đã dừng */ } }
+
 export function listen(lang = 'en-US', { onSpeechStart, maxMs } = {}) {
   return new Promise((resolve, reject) => {
     if (!SR) return reject(new Error('unsupported'));
     stopSpeak();
     const r = new SR();
+    curRec = r;
     r.lang = lang;
     r.interimResults = false;
     r.maxAlternatives = 5;
@@ -60,8 +65,8 @@ export function listen(lang = 'en-US', { onSpeechStart, maxMs } = {}) {
     const timer = maxMs ? setTimeout(() => { try { r.stop(); } catch { /* đã dừng */ } }, maxMs) : null;
     r.onspeechstart = () => onSpeechStart?.(performance.now());
     r.onresult = (e) => { out = [...e.results[0]].map((a) => a.transcript.trim()); };
-    r.onerror = (e) => { clearTimeout(timer); reject(new Error(e.error || 'error')); };
-    r.onend = () => { clearTimeout(timer); resolve(out || []); };
+    r.onerror = (e) => { clearTimeout(timer); if (curRec === r) curRec = null; reject(new Error(e.error || 'error')); };
+    r.onend = () => { clearTimeout(timer); if (curRec === r) curRec = null; resolve(out || []); };
     r.start();
   });
 }
