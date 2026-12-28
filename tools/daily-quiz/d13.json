@@ -1,0 +1,6 @@
+[
+  {"q": "What does Emma want to open at the bank?", "vi": "Emma muốn mở gì ở ngân hàng?", "opts": ["Một tài khoản tiết kiệm", "Một tài khoản thanh toán", "Một thẻ tín dụng"], "a": 1},
+  {"q": "When will Emma's debit card arrive?", "vi": "Khi nào thẻ ghi nợ của Emma sẽ đến?", "opts": ["Khoảng năm ngày làm việc, qua bưu điện", "Ngay hôm nay tại quầy", "Sau một tháng"], "a": 0},
+  {"q": "Why does the cash machine keep Emma's card?", "vi": "Tại sao máy rút tiền giữ thẻ của Emma?", "opts": ["Thẻ của cô đã hết hạn", "Tài khoản của cô không có tiền", "Cô nhập sai mã PIN ba lần"], "a": 2},
+  {"q": "How much does Emma send to her mum?", "vi": "Emma gửi cho mẹ bao nhiêu tiền?", "opts": ["Ba trăm bảng", "Năm bảng", "Hai trăm bảng"], "a": 0}
+]

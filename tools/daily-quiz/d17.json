@@ -1,0 +1,6 @@
+[
+  {"q": "Where does Sophie's mum live?", "vi": "Mẹ của Sophie sống ở đâu?", "opts": ["Ở Sydney", "Ở Manchester", "Ở Perth, Úc"], "a": 2},
+  {"q": "Which service does Sophie choose for the parcel?", "vi": "Sophie chọn dịch vụ nào để gửi bưu kiện?", "opts": ["Chuyển phát nhanh, bốn mươi hai bảng", "Gửi thường, hai mươi bốn bảng", "Gửi thường có bảo hiểm"], "a": 0},
+  {"q": "What does Sophie take out of the box?", "vi": "Sophie lấy gì ra khỏi hộp?", "opts": ["Bánh quy", "Hũ mứt tự làm", "Gói trà"], "a": 1},
+  {"q": "What is in the parcel from Sophie's mum?", "vi": "Trong bưu kiện mẹ Sophie gửi có gì?", "opts": ["Một chiếc khăn và trà", "Một cuốn sách và bánh quy", "Thư, ảnh và một hũ mứt"], "a": 2}
+]

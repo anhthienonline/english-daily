@@ -64,6 +64,13 @@ function mergeVideos(a = {}, b = {}) {
   return out;
 }
 
+// Nhật ký ôn: gộp danh sách thẻ của từng ngày.
+function mergeLog(a = {}, b = {}) {
+  const out = {};
+  for (const d of new Set([...Object.keys(a), ...Object.keys(b)])) out[d] = [...new Set([...(b[d] || []), ...(a[d] || [])])];
+  return out;
+}
+
 export function mergeState(local, remote) {
   if (!plain(remote)) return local;
   // Phần nào sửa sau thì lấy bản đó (máy mới chưa sửa gì có thời gian = 0, không đè máy cũ).
@@ -92,6 +99,7 @@ export function mergeState(local, remote) {
     videos: mergeVideos(local.videos, remote.videos),
     sounds: mergePatterns(local.sounds, remote.sounds),
     daily: mergePatterns(local.daily, remote.daily),
+    reviewLog: mergeLog(local.reviewLog, remote.reviewLog),
   };
 }
 

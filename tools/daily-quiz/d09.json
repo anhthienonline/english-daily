@@ -1,0 +1,6 @@
+[
+  {"q": "What is Jake eating for lunch on Monday?", "vi": "Thứ Hai Jake ăn trưa món gì?", "opts": ["Salad", "Pizza", "Bánh mì trứng"], "a": 1},
+  {"q": "How much does the gym cost per month?", "vi": "Phòng gym giá bao nhiêu mỗi tháng?", "opts": ["39 đô", "30 đô", "49 đô"], "a": 0},
+  {"q": "How many steps a day is the challenge?", "vi": "Thử thách yêu cầu đi bao nhiêu bước mỗi ngày?", "opts": ["5.000 bước", "10.000 bước", "8.000 bước"], "a": 2},
+  {"q": "What do they plan to do after the challenge?", "vi": "Sau thử thách, họ định làm gì tiếp?", "opts": ["Nghỉ tập một tháng", "Làm thêm 30 ngày nữa", "Mở tiệc pizza"], "a": 1}
+]

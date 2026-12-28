@@ -1,0 +1,6 @@
+[
+  {"q": "Why is the bag too heavy?", "vi": "Vì sao vali bị quá nặng?", "opts": ["Jack mang bốn đôi giày", "Có quá nhiều sách", "Có áo khoác dày"], "a": 0},
+  {"q": "Why is the flight delayed?", "vi": "Vì sao chuyến bay bị hoãn?", "opts": ["Máy bay bị hỏng", "Trời có tuyết ở Chicago", "Phi công đến muộn"], "a": 1},
+  {"q": "What is wrong with their first hotel room?", "vi": "Phòng khách sạn đầu tiên có vấn đề gì?", "opts": ["Quá lạnh và nhỏ", "Không có giường đôi", "Cửa sổ nhìn ra tường và rất ồn"], "a": 2},
+  {"q": "What does the receptionist recommend for tomorrow?", "vi": "Lễ tân gợi ý làm gì vào ngày mai?", "opts": ["Đi thuyền tham quan trên sông", "Đi mua giày", "Đi xem bóng đá"], "a": 0}
+]

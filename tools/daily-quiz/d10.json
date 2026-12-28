@@ -1,0 +1,6 @@
+[
+  {"q": "What happened when Lucy made soup?", "vi": "Chuyện gì xảy ra khi Lucy nấu súp?", "opts": ["Cô cho quá nhiều muối", "Súp bị cháy", "Súp rất ngon"], "a": 0},
+  {"q": "What did Biscuit eat?", "vi": "Biscuit đã ăn cái gì?", "opts": ["Một cây hoa", "Một chiếc dép của bố", "Bánh mì nướng"], "a": 1},
+  {"q": "What is the big family news?", "vi": "Tin lớn của gia đình là gì?", "opts": ["Ông có điện thoại mới", "Mẹ trồng hoa tulip", "Chị họ Emma sắp có em bé"], "a": 2},
+  {"q": "How will Lucy travel home?", "vi": "Lucy sẽ về nhà bằng gì?", "opts": ["Đi máy bay", "Đi xe buýt", "Đi tàu hỏa"], "a": 2}
+]

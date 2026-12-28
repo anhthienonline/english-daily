@@ -71,7 +71,12 @@ function renderSession(body) {
     const id = idOf(c);
     const st = cards[id] || { box: 1 };
     if (ok) { st.box = Math.min(st.box + 1, INTERVALS.length - 1); st.due = addDays(today(), INTERVALS[st.box]); } else { st.box = 1; st.due = today(); queue.push({ c, kind: 'review' }); }
-    cards[id] = st; save(); bump('reviewed');
+    cards[id] = st;
+    // Nhật ký ôn theo ngày (cho Progress → Lịch sử); giữ 60 ngày gần nhất.
+    const log = (S().reviewLog ||= {}), t = today();
+    if (!(log[t] ||= []).includes(id)) log[t].push(id);
+    for (const d of Object.keys(log)) if (d < addDays(t, -60)) delete log[d];
+    save(); bump('reviewed');
     pos++; revealed = false; draw();
   }
   function learnNew() {

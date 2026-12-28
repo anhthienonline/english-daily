@@ -1,0 +1,6 @@
+[
+  {"q": "What present does Jake suggest for Emma's sister?", "vi": "Jake gợi ý quà gì cho chị/em gái của Emma?", "opts": ["Một chậu cây", "Một cái cốc và một gói cà phê ngon", "Một cuốn sách nấu ăn"], "a": 1},
+  {"q": "What does Jake's neighbor do on weekends?", "vi": "Hàng xóm của Jake làm gì vào cuối tuần?", "opts": ["Chơi trống lúc nửa đêm", "Tổ chức tiệc lớn", "Xem phim rất to"], "a": 0},
+  {"q": "Why do they cancel the hike?", "vi": "Vì sao họ huỷ chuyến leo núi?", "opts": ["Jake muốn ngủ nướng", "Lily bị ốm", "Mai sẽ mưa cả ngày"], "a": 2},
+  {"q": "What is the new plan for Sunday?", "vi": "Kế hoạch mới cho Chủ nhật là gì?", "opts": ["Ăn pizza rồi xem phim lúc bảy giờ", "Ăn trưa rồi xem phim lúc hai giờ", "Leo núi vào buổi chiều"], "a": 1}
+]

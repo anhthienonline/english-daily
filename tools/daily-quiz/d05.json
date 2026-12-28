@@ -1,0 +1,6 @@
+[
+  {"q": "What time is Sophie's appointment?", "vi": "Lịch hẹn của Sophie lúc mấy giờ?", "opts": ["Mười giờ bốn mươi", "Chín giờ rưỡi", "Mười một giờ"], "a": 0},
+  {"q": "What does the doctor say is wrong?", "vi": "Bác sĩ nói Sophie bị bệnh gì?", "opts": ["Bệnh ở phổi", "Viêm họng do nhiễm trùng", "Chỉ bị mệt do làm việc nhiều"], "a": 1},
+  {"q": "How often should Sophie take the antibiotics?", "vi": "Sophie phải uống kháng sinh bao nhiêu lần?", "opts": ["Hai viên, bốn lần mỗi ngày", "Một viên mỗi tối", "Một viên, ba lần mỗi ngày, khi ăn"], "a": 2},
+  {"q": "What extra thing does Sophie buy at the pharmacy?", "vi": "Sophie mua thêm gì ở nhà thuốc?", "opts": ["Một cái nhiệt kế", "Kẹo ngậm họng mật ong chanh", "Trà và mật ong"], "a": 1}
+]

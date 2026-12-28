@@ -1,0 +1,6 @@
+[
+  {"q": "Why do Jenny and Mark rent a car?", "vi": "Tại sao Jenny và Mark thuê xe?", "opts": ["Để lái xe ra biển", "Vì xe của họ bị hỏng", "Để đi đón bạn ở sân bay"], "a": 0},
+  {"q": "Why do they choose a medium car?", "vi": "Tại sao họ chọn xe cỡ vừa?", "opts": ["Xe nhỏ đã hết", "Họ có nhiều đồ, cả cây đàn guitar", "Xe cỡ vừa rẻ hơn"], "a": 1},
+  {"q": "What is the problem when the orange light comes on?", "vi": "Đèn cam bật lên vì vấn đề gì?", "opts": ["Xe sắp hết xăng", "Động cơ quá nóng", "Lốp sau hơi thiếu hơi"], "a": 2},
+  {"q": "What does 'full to full' mean?", "vi": "'Đầy trả đầy' nghĩa là gì?", "opts": ["Phải trả xe với bình xăng đầy", "Xe phải chở đầy hành lý", "Phải trả đủ tiền trước"], "a": 0}
+]

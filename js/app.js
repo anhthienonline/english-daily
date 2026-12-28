@@ -15,6 +15,7 @@ import * as talk from './views/talk.js';
 import * as video from './views/video.js';
 import * as guide from './views/guide.js';
 import * as short from './views/short.js';
+import * as prep from './views/prep.js';
 import * as player from './player.js';
 import { emo } from './emoji.js';
 import { initQuickAdd } from './quickadd.js';
@@ -42,6 +43,7 @@ const ROUTES = {
   sos: ['Câu cứu nguy', sos.render],
   guide: ['Bí quyết học', guide.render],
   short: ['Trả lời ngắn', short.render],
+  prep: ['Chuẩn bị họp', prep.render],
   settings: ['Settings', renderSettings],
 };
 
@@ -77,7 +79,7 @@ const NAV = [['today', 'Today', 'home'], ['learn', 'Learn', 'book'], ['say', 'Sp
 // Các trang con trong mỗi nhóm: [đường dẫn, tên, mô tả ngắn, icon]
 const HUBS = {
   learn: [['guide', 'Bí quyết học', 'Cách giỏi tiếng Anh, luyện phản xạ', 'bulb'], ['vocab', 'Vocabulary', '428 từ thông dụng & công việc', 'cards'], ['vocab/mine', 'Từ của tôi', 'Từ bạn tự thêm để ôn', 'star'], ['vocab/text', 'Từ tin nhắn', 'AI tìm từ khó trong tin nhắn', 'pen'], ['patterns', 'Mẫu câu', 'Ngữ pháp qua câu thật', 'lines'], ['speak/tips', 'Mẹo phát âm', 'Lỗi hay gặp', 'bulb']],
-  say: [['short', 'Trả lời ngắn', 'Có khung câu, chỉ cần điền', 'chat'], ['speak', 'Nhại theo', 'Nghe rồi nói lại', 'repeat'], ['speak/sounds', 'Âm khó', '-s, -ed, th, trọng âm…', 'repeat'], ['talk', 'Phản xạ', 'Trả lời trong 7 giây', 'bolt'], ['talk/minute', 'Nói 1 phút', 'Nói liền một chủ đề', 'timer'], ['meetings', 'Đóng vai meeting', 'Hội thoại mẫu', 'users'], ['ai', 'Nói với AI', 'AI đóng vai đồng nghiệp', 'chat']],
+  say: [['prep', 'Chuẩn bị họp', '5 phút trước giờ họp', 'timer'], ['short', 'Trả lời ngắn', 'Có khung câu, chỉ cần điền', 'chat'], ['speak', 'Nhại theo', 'Nghe rồi nói lại', 'repeat'], ['speak/sounds', 'Âm khó', '-s, -ed, th, trọng âm…', 'repeat'], ['talk', 'Phản xạ', 'Trả lời trong 7 giây', 'bolt'], ['talk/minute', 'Nói 1 phút', 'Nói liền một chủ đề', 'timer'], ['meetings', 'Đóng vai meeting', 'Hội thoại mẫu', 'users'], ['ai', 'Nói với AI', 'AI đóng vai đồng nghiệp', 'chat']],
   hear: [['listen/daily', 'Nghe hằng ngày', 'Hội thoại dài, treo máy nghe', 'users'], ['video', 'Videos', 'Phim ngắn có lời thoại', 'film'], ['listen', 'Nghe – chép', 'Nghe rồi gõ lại', 'keys'], ['listen/fast', 'Nghe tốc độ thật', 'gonna, wanna, can / can’t', 'keys'], ['meetings', 'Nghe hội thoại', 'Giọng Mỹ và Anh', 'users'], ['speak/pairs', 'Cặp âm dễ nhầm', 'ship / sheep', 'pairs']],
   more: [['sos', 'Câu cứu nguy', 'Mở sẵn khi họp', 'buoy'], ['ai/write', 'Viết giúp', 'Soạn tin nhắn, giải thích câu', 'pen'], ['plan', 'Lộ trình', '12 tuần', 'map'], ['settings', 'Settings', 'Giọng đọc, AI, sao lưu', 'gear']],
 };
@@ -159,6 +161,28 @@ window.addEventListener('hashchange', route);
 initQuickAdd();
 // Firebase (~230 KB) tải sau khi trang đã hiện, để mở app nhanh hơn.
 initIPA();
+
+// Cài app + học khi không có mạng: service worker chỉ chạy trên trang thật (thử ở máy thì thêm ?sw vào địa chỉ).
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; window.dispatchEvent(new Event('install-ready')); });
+window.addEventListener('appinstalled', () => { installEvt = null; window.dispatchEvent(new Event('install-ready')); });
+if ('serviceWorker' in navigator && (!['localhost', '127.0.0.1'].includes(location.hostname) || location.search.includes('sw'))) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function drawInstall(box) {
+  if (!box) return;
+  if (standalone()) { box.innerHTML = '<p class="m0">Bạn đang dùng app đã cài. Bài đã mở hoặc đã tải về vẫn dùng được khi không có mạng.</p>'; return; }
+  if (installEvt) {
+    box.innerHTML = '<p class="muted small">Cài lên màn hình chính để mở nhanh như app thật và học khi không có mạng.</p><button class="btn" id="doInstall">Cài app</button>';
+    $('#doInstall', box).addEventListener('click', async () => { installEvt.prompt(); await installEvt.userChoice; installEvt = null; drawInstall(box); });
+    return;
+  }
+  box.innerHTML = isIOS()
+    ? '<p class="m0">Trên iPhone/iPad: mở app bằng <b>Safari</b> → bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên) → <b>Thêm vào MH chính</b>.</p>'
+    : '<p class="m0">Trên Chrome/Edge: bấm biểu tượng <b>Cài đặt</b> (màn hình có mũi tên) ở thanh địa chỉ, hoặc menu ⋮ → <b>Cài đặt ứng dụng</b>.</p>';
+}
 (window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 2500 }) : (f) => setTimeout(f, 1200))(() => initSync());
 // Có dữ liệu mới từ máy khác: vẽ lại nếu đang ở trang xem (không làm gián đoạn bài đang học).
 addEventListener('synced-data', () => {
@@ -177,7 +201,7 @@ document.addEventListener('click', (e) => {
 const HUB_PIC = {
   guide: ['🧭', 170], vocab: ['📚', 200], 'vocab/mine': ['⭐', 45], 'vocab/text': ['📨', 30], patterns: ['🧩', 140], 'speak/tips': ['💡', 45],
   short: ['🗨️', 160], speak: ['🦜', 150], talk: ['⚡', 45], 'talk/minute': ['⏱️', 10], meetings: ['👥', 260], ai: ['🤖', 190],
-  listen: ['✍️', 30], 'speak/pairs': ['🚢 🐑', 210], 'speak/sounds': ['👅', 350], 'listen/fast': ['🏎️', 10], 'listen/daily': ['🎧', 280],
+  listen: ['✍️', 30], 'speak/pairs': ['🚢 🐑', 210], 'speak/sounds': ['👅', 350], 'listen/fast': ['🏎️', 10], 'listen/daily': ['🎧', 280], prep: ['⏰', 25],
   sos: ['🛟', 0], 'ai/write': ['📝', 50], plan: ['🗺️', 120], settings: ['⚙️', 220],
 };
 
@@ -249,6 +273,8 @@ function drawFlowBar() {
 // Thanh mini của chế độ Chỉ nghe: hiện ở mọi trang (trừ trang Chỉ nghe) khi đang nghe.
 const mini = document.createElement('div');
 mini.id = 'mini';
+mini.setAttribute('role', 'region');
+mini.setAttribute('aria-label', 'Trình phát đang nghe');
 document.body.appendChild(mini);
 let miniId = null;
 function drawMini() {
@@ -438,6 +464,7 @@ function renderSettings(root, args = []) {
       <button class="btn danger" id="reset">Xóa toàn bộ tiến độ</button></div>
       <p class="small" id="bres"></p>
     </div>
+    <div class="card" id="install"><h2 class="h3">Cài app, học khi không có mạng</h2><div id="installBody"></div></div>
     <div class="card" id="credits">
       <h2 class="h3">Giới thiệu & nguồn</h2>
       <p class="muted small m0">English Daily: app tự học tiếng Anh cho người đi làm. © 2026 Thien Ho.</p>
@@ -451,6 +478,8 @@ function renderSettings(root, args = []) {
       </ul>
     </div>`;
   drawProfile($('#prof', root));
+  drawInstall($('#installBody', root));
+  window.addEventListener('install-ready', () => drawInstall($('#installBody', root)));
   // Footer → Nguồn: cuộn tới mục Giới thiệu & nguồn (sau khi route cuộn lên đầu).
   if (args[0] === 'credits') setTimeout(() => $('#credits', root)?.scrollIntoView({ block: 'start' }), 0);
   drawAccount($('#acct', root));

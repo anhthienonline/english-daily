@@ -15,6 +15,14 @@ function fromDict(entries) {
   return tidy(us?.text || entries.find((e) => e.phonetic)?.phonetic || ph[0]?.text);
 }
 
+// Chỉ tra từ điển miễn phí (không dùng Gemini): '' nếu không có, null nếu mất mạng.
+export async function dictIpa(word) {
+  try {
+    const r = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word.toLowerCase())}`);
+    return r.ok ? fromDict(await r.json()) : r.status === 404 ? '' : null;
+  } catch { return null; }
+}
+
 // Trả về phiên âm; '' nếu không tìm thấy; null nếu mất mạng (để lần sau tra lại).
 export async function lookupIpa(en) {
   const k = en.trim().toLowerCase();

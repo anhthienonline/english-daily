@@ -1,0 +1,6 @@
+[
+  {"q": "What is the problem in Lisa's kitchen?", "vi": "Bếp nhà Lisa có vấn đề gì?", "opts": ["Bồn rửa bị rò nước", "Tủ lạnh bị hỏng", "Đèn không sáng"], "a": 0},
+  {"q": "What did Lisa order online?", "vi": "Lisa đã đặt mua gì trên mạng?", "opts": ["Một cái ghế", "Một cái bàn", "Một cái đèn mới"], "a": 2},
+  {"q": "How much does Lisa pay for the repair?", "vi": "Lisa trả bao nhiêu tiền sửa chữa?", "opts": ["Ba mươi đô", "Không phải trả gì", "Một nửa tiền thuê nhà"], "a": 1},
+  {"q": "What does Lisa give Ben at the end?", "vi": "Cuối cùng Lisa tặng Ben cái gì?", "opts": ["Một chai nước", "Một chiếc bánh sinh nhật", "Bánh quy cô tự làm"], "a": 2}
+]

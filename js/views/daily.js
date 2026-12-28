@@ -1,5 +1,5 @@
 // Nghe hằng ngày: hội thoại dài về cuộc sống, phát nối tiếp cả danh sách, chạy nền (khoá màn hình vẫn nghe).
-import { S, save } from '../store.js';
+import { S, save, bump, recordScore } from '../store.js';
 import { esc, $ } from '../ui.js';
 import * as player from '../player.js';
 import { ipaLine } from '../ipa-sent.js';
@@ -22,8 +22,13 @@ export function render(root) {
   return () => { alive = false; off?.(); };
 }
 
+let QUIZ = null;
+const loadQuiz = async () => (QUIZ ||= await import('../daily-quiz.js').then((m) => m.QUIZ).catch(() => ({})));
+const quizOf = (id) => S().daily?.[id]?.quiz;
+
 function draw(root, D) {
   const c = S().settings.daily || { rep: 1 };
+  loadQuiz();
   const mins = Math.round(D.reduce((n, v) => n + v.dur, 0) / 60);
   root.innerHTML = `<a href="#hear" class="back">← Listen</a>
     <h1>Nghe hằng ngày</h1>
@@ -34,18 +39,21 @@ function draw(root, D) {
         <label class="inline small">Tốc độ <select id="rate"><option value="1.25">1.25×</option><option value="1">1×</option><option value="0.85">0.85×</option><option value="0.75">0.75×</option></select></label>
         <label class="inline small">Hẹn giờ tắt <select id="sleep"><option value="0">Không</option><option value="15">15 phút</option><option value="30">30 phút</option><option value="60">60 phút</option></select></label>
         <label class="inline small"><input type="checkbox" id="vi" ${viOn() ? 'checked' : ''}> Tiếng Việt</label>
+        <label class="inline small"><input type="checkbox" id="shadow" ${S().settings.dailyShadow ? 'checked' : ''}> Nhại theo: dừng sau mỗi câu để bạn nói lại</label>
       </div>
       <div id="dpBody"></div>
     </div>
     <div class="card tx-card dl-tx" id="dTx" tabindex="0" role="region" aria-label="Lời thoại bài đang nghe" hidden></div>
+    <div class="card dl-quiz" id="dQuiz" hidden></div>
     <h2>Tất cả bài</h2>
     <div class="vlist">${D.map((v, i) => `
       <button class="vcard dl-card" data-i="${i}">
         <span class="vthumb dl-thumb"><img src="${player.thumb(v)}" alt="" width="72" height="72"></span>
         <span class="dl-info"><b>${esc(v.title)}</b><span class="muted small">${esc(v.vi)}</span>
-          <span class="small muted">${fmt(v.dur)} · ${accentName(v.accent)}<span class="dl-done" data-done="${v.id}" ${doneOf(v.id) ? '' : 'hidden'}> · <span class="good-text">✓ Đã nghe</span></span></span></span>
+          <span class="small muted">${fmt(v.dur)} · ${accentName(v.accent)}<span class="dl-done" data-done="${v.id}" ${doneOf(v.id) ? '' : 'hidden'}> · <span class="good-text">✓ Đã nghe</span></span><span class="dl-q" data-q="${v.id}">${quizOf(v.id) != null ? ` · Hiểu ${quizOf(v.id)}/4` : ''}</span></span></span>
       </button>`).join('')}
     </div>
+    <div class="card dl-off" id="dOff" hidden></div>
     <p class="muted small mt">Giọng đọc tạo bằng Kokoro (mã nguồn mở, Apache-2.0). Hội thoại viết riêng cho app.</p>`;
 
   $('#rep', root).value = String(c.rep || 1);
@@ -57,6 +65,7 @@ function draw(root, D) {
     if (mine()) player.setRate(+e.target.value);
   });
   $('#sleep', root).addEventListener('change', (e) => player.setSleep(+e.target.value));
+  $('#shadow', root).addEventListener('change', (e) => player.setShadow(e.target.checked));
   $('#vi', root).addEventListener('change', (e) => { S().settings.dailyVi = e.target.checked; save(); root.classList.toggle('dl-novi', !e.target.checked); lastLine = -2; update(); });
   root.classList.toggle('dl-novi', !viOn());
   root.querySelectorAll('[data-i]').forEach((b) => b.addEventListener('click', () => {
@@ -71,7 +80,7 @@ function draw(root, D) {
   function update() {
     const v = mine();
     if (!v) {
-      lastId = null; tx.hidden = true;
+      lastId = null; tx.hidden = true; $('#dQuiz', root).hidden = true;
       const pos = S().settings.daily?.pos;
       const at = pos && D.find((x) => x.id === pos.id);
       body.innerHTML = `<button class="start lp-go" id="go">${HEAD}<span><b>Nghe tất cả</b><small>${at ? `Nghe tiếp: ${esc(at.title)}` : 'Từ bài chưa nghe đầu tiên'}</small></span></button>`;
@@ -91,7 +100,7 @@ function draw(root, D) {
           <button class="lp-play" id="pp" aria-label="Phát / dừng"></button>
           <button class="icon-btn lg" id="next" aria-label="Bài tiếp">${NEXT}</button>
         </div>
-        <div class="lp-line"><div class="muted small" id="who">Đang nói</div><p id="ln" class="lp-text">…</p><p id="lnIpa" class="ipa-s"></p><p id="lnvi" class="lp-vi"></p></div>
+        <div class="lp-line"><div class="muted small" id="who">Đang nói</div><p id="ln" class="lp-text">…</p><p id="lnIpa" class="ipa-s"></p><p id="lnvi" class="lp-vi"></p><p id="turn" class="dl-turn" hidden></p></div>
         <div class="row center"><button class="btn ghost sm" id="stop">Tắt</button></div>`;
       $('#pp', body).addEventListener('click', player.toggle);
       $('#prev', body).addEventListener('click', player.prev);
@@ -101,6 +110,7 @@ function draw(root, D) {
       sk.addEventListener('input', () => player.seek(+sk.value));
       // Lời thoại cả bài: bấm câu nào nghe từ câu đó.
       tx.hidden = false;
+      drawQuiz(v);
       tx.innerHTML = `<div class="dl-tx-h"><b>Lời thoại</b><span class="muted small">Bấm vào câu để nghe từ đó</span></div><ol class="tx dl-lines">${v.lines.map(([s, , en, vi, who], k) => `
         <li data-k="${k}" class="${who === 'N' ? 'dl-n' : ''}"><button class="dl-l" data-t="${s}"><span class="dl-who">${who === 'N' ? 'Người dẫn' : esc(v.speakers[who] || who)}</span><span class="dl-en">${esc(en)}</span>${ipaLine(en, 'span')}<span class="dl-vi">${esc(vi)}</span></button></li>`).join('')}</ol>`;
       tx.querySelectorAll('[data-t]').forEach((b) => b.addEventListener('click', () => { player.seek(+b.dataset.t); player.play(); }));
@@ -114,6 +124,9 @@ function draw(root, D) {
     const left = player.st.sleepAt ? Math.max(0, Math.ceil((player.st.sleepAt - Date.now()) / 60000)) : 0;
     $('#sleepLeft', body).textContent = player.st.sleepAt ? `Tắt sau ${left} phút` : '';
     if (!player.st.sleepAt && $('#sleep', root).value !== '0') $('#sleep', root).value = '0';
+    const turn = $('#turn', body);
+    turn.hidden = !player.st.waiting;
+    if (player.st.waiting) turn.textContent = `Đến lượt bạn: nói lại câu vừa nghe (${Math.max(0, Math.ceil((player.st.waitUntil - Date.now()) / 1000))} giây)`;
     const k = player.lineAt(v);
     if (k !== lastLine) {
       lastLine = k;
@@ -132,6 +145,55 @@ function draw(root, D) {
       if (L && L[4] !== 'N') document.querySelectorAll('[data-done]').forEach((el) => { el.hidden = !doneOf(el.dataset.done); });
     }
   }
+  // Câu hỏi nghe hiểu của bài đang nghe: chọn đáp án tiếng Việt, đúng sai hiện ngay.
+  async function drawQuiz(v) {
+    const qs = (await loadQuiz())[v.id], box = $('#dQuiz', root);
+    if (!qs?.length || !box.isConnected) { box.hidden = true; return; }
+    box.hidden = false;
+    const picked = [];
+    box.innerHTML = `<h2 class="h3 m0">Câu hỏi bài này</h2><p class="muted small">Nghe xong bài rồi trả lời. Chưa chắc thì bấm vào lời thoại để nghe lại đoạn đó.</p>
+      <ol class="dq">${qs.map((q, i) => `<li><div><b>${esc(q.q)}</b></div>${ipaLine(q.q)}<div class="muted small">${esc(q.vi)}</div>
+        <div class="dq-opts">${q.opts.map((o, j) => `<button class="btn ghost sm" data-q="${i}" data-o="${j}">${esc(o)}</button>`).join('')}</div></li>`).join('')}</ol>
+      <div id="dqRes" aria-live="polite"></div>`;
+    box.querySelectorAll('[data-o]').forEach((b) => b.addEventListener('click', () => {
+      const i = +b.dataset.q, j = +b.dataset.o;
+      if (picked[i] != null) return;
+      picked[i] = j;
+      box.querySelectorAll(`[data-q="${i}"]`).forEach((x) => { x.disabled = true; if (+x.dataset.o === qs[i].a) x.classList.add('right'); });
+      if (j !== qs[i].a) b.classList.add('wrong');
+      if (picked.filter((x) => x != null).length < qs.length) return;
+      const n = picked.filter((x, k) => x === qs[k].a).length;
+      ((S().daily ||= {})[v.id] ||= {}).quiz = n; save();
+      recordScore('listen', n / qs.length); bump('dailyQuiz');
+      const tag = document.querySelector(`[data-q="${v.id}"].dl-q`); if (tag) tag.textContent = ` · Hiểu ${n}/${qs.length}`;
+      $('#dqRes', box).innerHTML = `<p class="mt"><b>Đúng ${n}/${qs.length}.</b> ${n === qs.length ? 'Nghe hiểu hết rồi!' : 'Nghe lại đoạn có câu trả lời rồi làm lại nhé.'}</p><button class="btn ghost sm" id="dqAgain">Làm lại</button>`;
+      $('#dqAgain', box).addEventListener('click', () => drawQuiz(v));
+    }));
+  }
+
+  // Tải trước audio để nghe khi không có mạng (cần service worker: trang thật hoặc app đã cài).
+  async function drawOffline() {
+    const box = $('#dOff', root);
+    if (!('caches' in window) || !navigator.serviceWorker?.controller) return;
+    const urls = D.map((v) => new URL(v.src, location.href).href);
+    const c = await caches.open('media-v1');
+    const have = (await Promise.all(urls.map((u) => c.match(u)))).filter(Boolean).length;
+    if (!box.isConnected) return;
+    box.hidden = false;
+    const mb = Math.round(D.length * 2);
+    box.innerHTML = have === urls.length
+      ? `<p class="m0">✓ Đã tải cả ${urls.length} bài về máy: nghe được khi không có mạng.</p>`
+      : `<div class="row between"><span>Nghe khi không có mạng: đã tải <b>${have}/${urls.length}</b> bài. Bài nào đã nghe thì tự lưu.</span>
+          <button class="btn sm" id="dlAll">Tải hết (~${mb} MB)</button></div><p class="small muted m0" id="dlStat"></p>`;
+    $('#dlAll', box)?.addEventListener('click', (e) => {
+      e.currentTarget.disabled = true;
+      const ch = new MessageChannel();
+      ch.port1.onmessage = ({ data }) => { $('#dlStat', box).textContent = `Đang tải ${data.done}/${data.total}…`; if (data.finished) drawOffline(); };
+      navigator.serviceWorker.controller.postMessage({ type: 'cache-audio', urls }, [ch.port2]);
+    });
+  }
+  drawOffline();
+
   update();
   return player.onChange(update);
 }

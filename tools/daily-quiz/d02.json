@@ -1,0 +1,6 @@
+[
+  {"q": "What does Lily order today?", "vi": "Hôm nay Lily gọi món gì?", "opts": ["Một ly cà phê đen nhỏ", "Một ly latte lớn với sữa yến mạch", "Một ly latte đá với sữa hạnh nhân"], "a": 1},
+  {"q": "How long has Lily lived in the neighborhood?", "vi": "Lily đã sống ở khu này bao lâu?", "opts": ["Ba tháng", "Nhiều năm", "Hai tuần"], "a": 0},
+  {"q": "What was wrong with Lily's first latte?", "vi": "Ly latte đầu tiên của Lily có vấn đề gì?", "opts": ["Nó bị nguội", "Nó là cỡ nhỏ", "Nó có sữa thường, không phải sữa yến mạch"], "a": 2},
+  {"q": "Why is Anna at the coffee shop?", "vi": "Vì sao Anna có mặt ở quán cà phê?", "opts": ["Cô ấy hẹn gặp Lily", "Cô ấy gặp khách hàng gần đó lúc chín giờ", "Cô ấy làm việc ở quán"], "a": 1}
+]

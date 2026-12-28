@@ -1,0 +1,6 @@
+[
+  {"q": "Why don't they make chicken curry?", "vi": "Vì sao họ không nấu cà ri gà?", "opts": ["Lucy không ăn thịt", "Gà quá đắt", "Tom không biết nấu"], "a": 0},
+  {"q": "Where is the coconut milk?", "vi": "Sữa dừa ở đâu?", "opts": ["Trong tủ lạnh, cạnh rau thơm", "Ở quầy rau củ", "Ở dãy số bảy, cùng với gạo"], "a": 2},
+  {"q": "What do they forget to buy?", "vi": "Họ quên mua gì?", "opts": ["Dâu tây và kem", "Dưa leo và bánh mì", "Tỏi và cà rốt"], "a": 1},
+  {"q": "What is Lucy bringing tonight?", "vi": "Tối nay Lucy mang gì đến?", "opts": ["Một chai nước có ga", "Một hộp kem sô-cô-la", "Một cái bánh"], "a": 2}
+]

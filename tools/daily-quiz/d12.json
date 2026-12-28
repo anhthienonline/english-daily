@@ -1,0 +1,6 @@
+[
+  {"q": "What does Max take from Anna?", "vi": "Max lấy cái gì của Anna?", "opts": ["Một chiếc dép", "Một chiếc găng tay làm vườn", "Một chiếc bánh"], "a": 1},
+  {"q": "What is Tom's job?", "vi": "Tom làm nghề gì?", "opts": ["Nhà thiết kế", "Người đưa thư", "Giáo viên dạy toán"], "a": 2},
+  {"q": "When do the bins go out?", "vi": "Thùng rác được đem ra ngoài vào lúc nào?", "opts": ["Tối thứ Ba", "Sáng thứ Tư", "Tối thứ Bảy"], "a": 0},
+  {"q": "What will Anna bring to the barbecue?", "vi": "Anna sẽ mang gì đến tiệc nướng?", "opts": ["Bánh chanh", "Bánh mì", "Chả giò"], "a": 2}
+]

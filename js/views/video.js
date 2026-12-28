@@ -4,6 +4,7 @@ import { fillIpa } from '../ipa.js';
 import { esc, $, ICON, runMic } from '../ui.js';
 import { generate } from '../gemini.js';
 import * as player from '../player.js';
+import { ipaLine } from '../ipa-sent.js';
 
 let VIDEOS = null;
 const load = async () => (VIDEOS ||= (await import('../videos.js')).VIDEOS);
@@ -85,7 +86,7 @@ function renderPlayer(root, v, V) {
     <p class="vtip small muted" id="tip">Bấm vào câu để nghe lại. Câu đang dừng: bấm vào từ để lưu vào Vocabulary.</p></div>
     <div class="card tx-card" tabindex="0" role="region" aria-label="Lời thoại"><ol class="tx${viOn() ? ' show-vi' : ''}${S().settings.videoGuess ? ' guess' : ''}" id="tx">${L.map(([s, , t], i) => `
       <li data-i="${i}"><button class="tx-time" data-go="${i}" aria-label="Phát câu ${i + 1}">${fmt(s)}</button>
-        <div class="tx-body"><div class="tx-s">${t.split(/(\s+)/).map((w) => (w.trim() ? `<span class="w">${esc(w)}</span>` : w)).join('')}</div>${LV[i] ? `<div class="tx-vi">${esc(LV[i])}</div>` : ''}</div>
+        <div class="tx-body"><div class="tx-s">${t.split(/(\s+)/).map((w) => (w.trim() ? `<span class="w">${esc(w)}</span>` : w)).join('')}</div>${ipaLine(t)}${LV[i] ? `<div class="tx-vi">${esc(LV[i])}</div>` : ''}</div>
         <div class="tx-a"><button class="icon-btn" data-go="${i}" aria-label="Nghe câu này">${ICON.play}</button><button class="icon-btn mic" data-mic="${i}" aria-label="Nói theo câu này">${ICON.mic}</button><button class="icon-btn tr" data-tr="${i}" aria-label="Dịch câu này">VI</button></div><div class="tx-out"></div></li>`).join('')}</ol></div></div>
     <h2>Câu hỏi</h2><div class="card" id="quiz"></div>
     <p class="small muted">Video không chạy? <a href="${esc(v.page)}" target="_blank" rel="noopener">Mở trên trang VOA</a></p>`;

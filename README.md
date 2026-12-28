@@ -116,7 +116,18 @@ Có 2 phần:
 
 ## Lịch sử học (Progress → Lịch sử)
 
-Mỗi ngày một dòng (mới nhất ở trên): đã học bao nhiêu từ mới, ôn bao nhiêu thẻ, nhại bao nhiêu câu, nghe bao nhiêu bài… cùng điểm nói, nghe, phản xạ trung bình của ngày đó. Bấm vào ngày để xem danh sách từ đã học và từ tự thêm hôm đó (danh sách từ có từ ngày 8/12/2026; ngày trước đó chỉ có số lượng).
+Mỗi ngày một dòng (mới nhất ở trên): đã học bao nhiêu từ mới, ôn bao nhiêu thẻ, nhại bao nhiêu câu, nghe bao nhiêu bài… cùng điểm nói, nghe, phản xạ trung bình của ngày đó. Bấm vào ngày để xem danh sách từ đã học, từ tự thêm và từ đã ôn hôm đó (danh sách từ có từ ngày 8/12/2026; ngày trước đó chỉ có số lượng).
+
+## Chuẩn bị họp (Speak → Chuẩn bị họp)
+
+5 loại họp (standup, trình bày bài làm, nhận góp ý, báo vấn đề/xin thêm thời gian, chào hỏi và kết thúc), mỗi loại 6 câu chính. Nghe mẫu, bấm "Nói câu này", app chấm; đủ 70% là câu đó đạt. Chữ tô màu là chỗ thay bằng việc thật của bạn. Có đồng hồ 5 phút. Nội dung ở `js/prep.js`.
+
+## Cài app, học khi không có mạng
+
+- Settings → "Cài app, học khi không có mạng": nút Cài app (Chrome/Edge/Android) hoặc hướng dẫn Thêm vào MH chính (iPhone).
+- `sw.js` (service worker, chỉ chạy trên trang thật; thử ở máy thì thêm `?sw` vào địa chỉ): lưu sẵn toàn bộ app (trừ audio); JS/CSS lấy mạng trước, quá 3 giây hoặc mất mạng thì dùng bản đã lưu.
+- Audio Nghe hằng ngày: bài đã nghe tự lưu; nút "Tải hết" trong trang Nghe hằng ngày tải cả 18 bài (~36 MB). Service worker tự trả từng đoạn file (206) nên tua được và Safari phát được, dù Cloudflare Pages không hỗ trợ Range.
+- `tools/build-site.sh` ghi phiên bản và danh sách file vào `dist/sw.js` mỗi lần build.
 
 ## Nghe hằng ngày (Listen → Nghe hằng ngày)
 
@@ -125,6 +136,8 @@ Mỗi ngày một dòng (mới nhất ở trên): đã học bao nhiêu từ m�
 - Bấm **Nghe tất cả** rồi để máy chạy: app tự chuyển bài, hết danh sách thì quay lại bài đầu. Khoá màn hình hay sang trang khác vẫn nghe, có trình phát nhỏ ở cuối màn hình và nút điều khiển trên màn hình khoá.
 - Chọn được: mỗi bài nghe 1–3 lần, tốc độ 0.75×–1.25×, hẹn giờ tắt 15/30/60 phút, hiện/ẩn tiếng Việt.
 - Lời thoại cả bài chạy theo tiếng; bấm câu nào thì nghe từ câu đó. Câu đang nói có phiên âm.
+- **Nhại theo**: bật thì sau mỗi câu app dừng (dài hơn câu một chút) cho bạn nói lại, rồi phát tiếp.
+- **Câu hỏi bài này**: 4 câu hỏi nghe hiểu mỗi bài, chọn đáp án tiếng Việt; điểm hiện ở danh sách bài và tính vào điểm Nghe. Câu hỏi ở `tools/daily-quiz/*.json`, gom bằng `python3 tools/build-quiz.py`.
 - Kịch bản: `tools/daily/*.json`. Audio tạo trên máy bằng Kokoro-82M (Apache-2.0): `pip install kokoro soundfile && python3 tools/build-daily.py` (cần Python 3.10–3.12 và ffmpeg). Script chỉ dựng lại bài mới hoặc bài đã sửa, ghi ra `audio/daily/*.mp3` và `js/daily.js`.
 
 ## Phiên âm câu

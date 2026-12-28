@@ -1,0 +1,6 @@
+[
+  {"q": "Why does Lucy need new clothes?", "vi": "Tại sao Lucy cần quần áo mới?", "opts": ["Cô có bữa tối công việc với khách hàng", "Cô sắp đi đám cưới", "Cô bắt đầu công việc mới"], "a": 0},
+  {"q": "What does Ben say about the grey jacket?", "vi": "Ben nói gì về chiếc áo khoác màu xám?", "opts": ["Trông rất thanh lịch", "Trông giống đồng phục học sinh", "Tay áo hơi dài"], "a": 1},
+  {"q": "How much does Lucy pay for the jacket and trousers?", "vi": "Lucy trả bao nhiêu cho áo khoác và quần?", "opts": ["Sáu mươi lăm bảng", "Hai mươi lăm bảng", "Bốn mươi lăm bảng"], "a": 2},
+  {"q": "Why does Lucy go back to the shop?", "vi": "Tại sao Lucy quay lại cửa hàng?", "opts": ["Quần có một lỗ nhỏ gần túi", "Áo khoác quá rộng", "Cô muốn mua áo khoác đen"], "a": 0}
+]

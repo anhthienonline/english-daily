@@ -59,7 +59,7 @@ export function render(root, args) {
 const DONE = [
   ['learned', 'từ mới'], ['reviewed', 'lượt ôn từ'], ['pattern', 'mẫu câu'], ['shadow', 'câu nhại theo'],
   ['dictation', 'câu nghe – chép'], ['fast', 'câu nghe nhanh'], ['reflex', 'câu phản xạ'], ['talk', 'lần nói 1 phút'],
-  ['ai', 'lần luyện với AI'], ['video', 'video'], ['daily', 'bài nghe hằng ngày'],
+  ['ai', 'lần luyện với AI'], ['video', 'video'], ['daily', 'bài nghe hằng ngày'], ['dailyQuiz', 'lần trả lời câu hỏi nghe'], ['prep', 'câu chuẩn bị họp'],
 ];
 const WEEKDAY = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 const dayName = (iso) => {
@@ -76,6 +76,8 @@ function renderHistory(body) {
   const learnedOn = {}, addedOn = {};
   for (const [id, c] of Object.entries(st.cards)) if (c.l) (learnedOn[c.l] ||= []).push(id.slice(id.indexOf('|') + 1));
   for (const w of st.myWords) if (w.t) (addedOn[today(new Date(w.t))] ||= []).push(w.en);
+  const reviewedOn = {};
+  for (const [d, ids] of Object.entries(st.reviewLog || {})) reviewedOn[d] = ids.map((id) => id.slice(id.indexOf('|') + 1));
   const all = [...new Set([...Object.keys(st.days), ...Object.keys(st.scores), ...Object.keys(learnedOn), ...Object.keys(addedOn)])]
     .filter((d) => d <= t).sort().reverse();
   const counts = (d) => DONE.filter(([k]) => st.days[d]?.[k] > 0).map(([k, n]) => `<span class="hchip"><b>${st.days[d][k]}</b> ${n}</span>`);
@@ -98,14 +100,15 @@ function renderHistory(body) {
       const c = counts(d);
       const sp = avg(d, 'speak'), li = avg(d, 'listen'), rf = avg(d, 'reflex');
       const sc = [sp != null && `Nói <b>${pct(sp)}%</b>`, li != null && `Nghe <b>${pct(li)}%</b>`, rf != null && `Phản xạ <b>${rf.toFixed(1)} giây</b>`].filter(Boolean);
-      const L = learnedOn[d] || [], A = addedOn[d] || [];
-      const more = L.length || A.length;
+      const L = learnedOn[d] || [], A = addedOn[d] || [], R = reviewedOn[d] || [];
+      const more = L.length || A.length || R.length;
       const head = `<span class="hday-t"><b>${dayName(d)}</b>${sc.length ? `<span class="small muted">${sc.join(' · ')}</span>` : ''}</span>
         <span class="hchips">${c.length ? c.join('') : '<span class="muted small">Không có bài nào</span>'}</span>`;
       return more
-        ? `<details class="card hday"><summary>${head}<span class="small accent-t hmore">Xem từ đã học</span></summary>
+        ? `<details class="card hday"><summary>${head}<span class="small accent-t hmore">Xem từ đã học, đã ôn</span></summary>
             ${L.length ? `<h2 class="h3">Từ mới (${L.length})</h2>${words(L)}` : ''}
-            ${A.length ? `<h2 class="h3">Từ tự thêm (${A.length})</h2>${words(A)}` : ''}</details>`
+            ${A.length ? `<h2 class="h3">Từ tự thêm (${A.length})</h2>${words(A)}` : ''}
+            ${R.length ? `<h2 class="h3">Từ đã ôn (${R.length})</h2>${words(R)}` : ''}</details>`
         : `<div class="card hday">${head}</div>`;
     }).join('') + (all.length > shown ? `<button class="btn ghost block" id="hmore">Xem thêm ${Math.min(14, all.length - shown)} ngày trước</button>` : '')
       + '<p class="muted small">Danh sách từ theo ngày có từ khi có mục Lịch sử; những ngày trước đó chỉ có số lượng.</p>';

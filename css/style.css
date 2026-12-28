@@ -705,3 +705,31 @@ details[open] .hmore::after { content: " ▴"; }
 .hstats .stat { padding: 10px 12px; }
 .hstats .stat b { font-size: 1.3rem; }
 .hstats .stat span { font-size: .78rem; }
+
+/* Video: phiên âm chỉ hiện ở câu đang phát hoặc câu đang chọn, cho đỡ rối */
+.tx-body .ipa-s { display: none; margin: 2px 0 0; }
+.tx li.on .tx-body .ipa-s, .tx li:focus-within .tx-body .ipa-s { display: block; }
+.tx.guess li:not(.seen) .ipa-s { filter: blur(6px); }
+
+.dl-turn { margin: 8px 0 0; padding: 6px 10px; border-radius: 8px; background: var(--accent-soft); font-weight: 600; }
+.dl-quiz { max-width: 640px; }
+.dq { margin: 12px 0 0; padding-left: 1.2em; display: grid; gap: 14px; }
+.dq-opts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.dq-opts .btn.right { border-color: var(--good, #2e7d32); background: color-mix(in srgb, var(--good, #2e7d32) 14%, transparent); }
+.dq-opts .btn.wrong { border-color: var(--bad, #c62828); background: color-mix(in srgb, var(--bad, #c62828) 14%, transparent); }
+
+/* Chuẩn bị họp */
+.pp-types { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 8px; margin: 12px 0; }
+@media (min-width: 761px) { .pp-types { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.pp-type { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.pp-type .emo { width: 32px; height: 32px; flex: none; }
+.pp-type span { display: flex; flex-direction: column; }
+.pp-type small { color: var(--muted); }
+.pp-type[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.pp-bar { position: sticky; top: 0; z-index: 2; }
+.pp-clock { font-variant-numeric: tabular-nums; font-weight: 700; margin-right: 8px; }
+.pp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.pp-item { margin: 0; }
+.pp-en { font-size: 1.1rem; flex: 1; }
+.pp-ok { color: var(--good); font-weight: 700; font-size: 1.2rem; }
+mark.pp-slot { background: var(--accent-soft); color: inherit; border-radius: 4px; padding: 0 3px; }

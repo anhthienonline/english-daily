@@ -1,0 +1,6 @@
+[
+  {"q": "How does Emma take her coffee?", "vi": "Emma uống cà phê như thế nào?", "opts": ["Có sữa và đường", "Chỉ một chút sữa, không đường", "Cà phê đen, không sữa"], "a": 1},
+  {"q": "Who does Emma have a video call with at ten?", "vi": "Lúc mười giờ Emma gọi video với ai?", "opts": ["Nhóm đồng nghiệp ở London", "Sếp của cô ấy ở văn phòng", "Gia đình cô ấy"], "a": 0},
+  {"q": "Where does Emma find her keys?", "vi": "Emma tìm thấy chìa khoá ở đâu?", "opts": ["Trong túi xách", "Cạnh cửa trước", "Trong túi áo khoác"], "a": 2},
+  {"q": "What will Emma buy on the way home?", "vi": "Emma sẽ mua gì trên đường về nhà?", "opts": ["Mì Ý cho bữa tối", "Kem sô-cô-la", "Một ổ bánh mì"], "a": 1}
+]

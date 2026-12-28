@@ -1,0 +1,6 @@
+[
+  {"q": "How long does Mia's walk to work take?", "vi": "Mia đi bộ đến chỗ làm mất bao lâu?", "opts": ["Mười phút", "Bốn mươi phút", "Hai mươi lăm phút"], "a": 1},
+  {"q": "What does Daniel say about rush hour?", "vi": "Daniel khuyên gì về giờ cao điểm?", "opts": ["Đi tàu điện ngầm, không đi xe buýt", "Đi taxi cho nhanh", "Đi bộ cho rẻ"], "a": 0},
+  {"q": "What does Tony tell Mia to try?", "vi": "Tony khuyên Mia thử món gì?", "opts": ["Pizza hải sản", "Mì Ý sốt cà chua", "Mì Ý nấm"], "a": 2},
+  {"q": "How much does Mia tip Tony?", "vi": "Mia boa cho Tony bao nhiêu?", "opts": ["Mười lăm phần trăm", "Không boa", "Hai mươi phần trăm"], "a": 2}
+]

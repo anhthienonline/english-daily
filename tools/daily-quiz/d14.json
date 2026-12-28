@@ -1,0 +1,6 @@
+[
+  {"q": "Why does Mike need a haircut?", "vi": "Tại sao Mike cần cắt tóc?", "opts": ["Anh sắp đi đám cưới", "Anh có cuộc gọi video quan trọng với khách hàng", "Anh sắp đi phỏng vấn xin việc"], "a": 1},
+  {"q": "When is Mike's appointment at the salon?", "vi": "Mike hẹn ở tiệm tóc lúc nào?", "opts": ["Sáng thứ Bảy lúc mười giờ rưỡi", "Chiều thứ Sáu lúc năm giờ", "Sáng Chủ nhật lúc mười một giờ"], "a": 0},
+  {"q": "What happens when Maria cuts the sides?", "vi": "Chuyện gì xảy ra khi Maria cắt hai bên?", "opts": ["Cô làm Mike bị đứt tai", "Máy cắt tóc bị hỏng", "Cô cắt một bên quá ngắn"], "a": 2},
+  {"q": "What does the client say at the end?", "vi": "Cuối cùng khách hàng nói gì?", "opts": ["Tóc anh quá ngắn", "Kiểu tóc đẹp đấy", "Hẹn gọi lại tuần sau"], "a": 1}
+]

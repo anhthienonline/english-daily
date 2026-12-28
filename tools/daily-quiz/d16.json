@@ -1,0 +1,6 @@
+[
+  {"q": "How old is Ben turning?", "vi": "Ben sắp tròn bao nhiêu tuổi?", "opts": ["Hai mươi lăm tuổi", "Ba mươi tuổi", "Bốn mươi tuổi"], "a": 1},
+  {"q": "What gift do they buy for Ben?", "vi": "Họ mua quà gì cho Ben?", "opts": ["Một quả bóng đá", "Một chiếc bánh sô-cô-la", "Một máy pha cà phê"], "a": 2},
+  {"q": "What word does Tom almost say to Ben?", "vi": "Tom suýt nói lộ từ gì với Ben?", "opts": ["Bữa tiệc", "Món mì Ý", "Bánh sinh nhật"], "a": 0},
+  {"q": "What food is at the party?", "vi": "Ở bữa tiệc có món gì?", "opts": ["Mì Ý và salad", "Pizza và bánh sô-cô-la", "Gà rán và bánh kem dâu"], "a": 1}
+]

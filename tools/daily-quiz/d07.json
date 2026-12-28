@@ -1,0 +1,6 @@
+[
+  {"q": "What time is the table booked for?", "vi": "Bàn được đặt lúc mấy giờ?", "opts": ["Bảy giờ rưỡi", "Tám giờ", "Bảy giờ"], "a": 1},
+  {"q": "What does Emma order for dinner?", "vi": "Emma gọi món gì cho bữa tối?", "opts": ["Bánh nướng nấm với salad", "Cà ri rau", "Gà với khoai tây chiên"], "a": 0},
+  {"q": "What is the problem with Tom's chicken?", "vi": "Món gà của Tom có vấn đề gì?", "opts": ["Có hạt", "Quá mặn", "Hơi nguội"], "a": 2},
+  {"q": "How much does each person pay?", "vi": "Mỗi người trả bao nhiêu tiền?", "opts": ["52 bảng", "26 bảng", "25 bảng"], "a": 1}
+]

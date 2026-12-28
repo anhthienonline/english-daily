@@ -51,13 +51,13 @@ function media() {
 // Máy chủ tĩnh (Cloudflare Pages) không trả từng đoạn file (Range) nên audio phát thẳng từ mạng không tua được.
 // Bài Nghe hằng ngày: phát ngay từ mạng, đồng thời tải trọn file (~2 MB) vào bộ nhớ rồi đổi sang bản đó,
 // từ lúc đó tua thoải mái. Chỗ cần tua khi chưa tải xong được giữ lại (pendingSeek) và áp dụng sau.
-let blobUrl = null, loadTok = 0, pendingSeek = null;
+let blobUrl = null, loadTok = 0, pendingSeek = null, userPaused = false;
 const canSeek = (t) => a.seekable.length > 0 && a.seekable.end(a.seekable.length - 1) >= t;
 
 function toBlob(v, tok) {
   fetch(v.src).then((r) => (r.ok ? r.blob() : null)).then((b) => {
     if (!b || tok !== loadTok) return;
-    const at = pendingSeek ?? a.currentTime, playing = !a.paused;
+    const at = pendingSeek ?? a.currentTime, playing = !a.paused || (st.active && !userPaused && !st.waiting); // Safari có thể chưa phát được bản phát thẳng
     blobUrl = URL.createObjectURL(b);
     a.src = blobUrl;
     a.defaultPlaybackRate = a.playbackRate = rate();
@@ -71,6 +71,7 @@ function toBlob(v, tok) {
 }
 
 function load(i, t = 0) {
+  endWait(); shadowK = -1;
   st.i = (i + st.list.length) % st.list.length;
   st.done = 0;
   const v = current();
@@ -123,8 +124,27 @@ export async function startDaily({ i, rep } = {}) {
   return play();
 }
 
-export function play() { st.active = true; const p = a.play(); emit(); return p?.catch(() => emit()); }
-export function pause() { a.pause(); emit(); }
+// Nhại theo (Nghe hằng ngày): hết mỗi câu thì dừng cho người học nói lại, rồi tự phát tiếp.
+// st.waiting = true trong lúc chờ. Màn hình tắt thì trình duyệt có thể làm chậm việc tự phát tiếp.
+let shadowK = -1, shadowTimer = null;
+export const shadowOn = () => st.kind === 'daily' && !!S().settings.dailyShadow;
+function endWait() { clearTimeout(shadowTimer); shadowTimer = null; st.waiting = false; }
+export function setShadow(on) { S().settings.dailyShadow = !!on; save(); endWait(); shadowK = -1; emit(); }
+function checkShadow() {
+  if (!shadowOn() || a.paused || st.waiting) return;
+  const v = current(), k = lineAt(v), L = v?.lines[k];
+  if (!L || L[4] === 'N' || k === shadowK || a.currentTime < L[1] - 0.05) return;
+  shadowK = k;
+  a.pause();
+  st.waiting = true;
+  const wait = Math.min(9, Math.max(2.5, (L[1] - L[0]) * 1.6 + 1)); // giây: dài hơn câu một chút
+  st.waitUntil = Date.now() + wait * 1000;
+  shadowTimer = setTimeout(() => { endWait(); if (st.active) a.play().catch(() => emit()); emit(); }, wait * 1000);
+  emit();
+}
+
+export function play() { endWait(); userPaused = false; st.active = true; const p = a.play(); emit(); return p?.catch(() => emit()); }
+export function pause() { endWait(); userPaused = true; a.pause(); emit(); }
 export const toggle = () => (a.paused ? play() : pause());
 export function next() { if (!st.list.length) return; load(st.i + 1); play(); }
 export function prev() {
@@ -132,18 +152,20 @@ export function prev() {
   if (a.currentTime > 5) { a.currentTime = 0; return; }
   load(st.i - 1); play();
 }
-export function stop() { a.pause(); st.active = false; emit(); }
+export function stop() { endWait(); a.pause(); st.active = false; emit(); }
 export function setRep(n) { st.rep = n; cfg().rep = n; save(); emit(); }
 export function setRate(r) { a.defaultPlaybackRate = a.playbackRate = r; S().settings[rateKey()] = r; save(); }
 // Hẹn giờ tắt sau min phút (0 = tắt hẹn giờ). Kiểm tra trong timeupdate để vẫn chạy khi khoá màn hình.
 export function setSleep(min) { st.sleepAt = min ? Date.now() + min * 60000 : 0; emit(); }
 export function seek(t) {
+  endWait(); shadowK = -1;
   if (blobUrl || canSeek(t)) { a.currentTime = t; pendingSeek = null; } else pendingSeek = t; // chưa tải xong: tua khi xong
   emit();
 }
 
 let lastSave = 0;
 a.addEventListener('timeupdate', () => {
+  checkShadow();
   const v = current();
   if (!v) return;
   const now = Date.now();
