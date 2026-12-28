@@ -2,6 +2,16 @@
 
 Web app cá nhân để luyện tiếng Anh 20–30 phút mỗi ngày, hướng tới meeting với team US/UK.
 
+## Deploy (Cloudflare Pages)
+
+App chạy ở https://englishdaily.pages.dev, tự deploy mỗi lần push lên `main`.
+
+- Cloudflare → Workers & Pages → Pages → Connect to Git → repo `english-daily`, nhánh `main`.
+- Framework: None · Build command: `bash tools/build-site.sh` · Output directory: `dist`.
+- `tools/build-site.sh` chỉ chép phần chạy của app (index.html, css, js, img, audio, `_headers`, robots.txt, sitemap.xml); không đưa `tools/` và README lên.
+- `_headers`: audio lưu cache 7 ngày, hình 30 ngày, JS/CSS luôn kiểm tra bản mới.
+- Đăng nhập Google: domain `englishdaily.pages.dev` phải có trong Firebase → Authentication → Settings → Authorized domains.
+
 ## Mở app
 
 Bấm đúp `start.command` → Chrome mở `http://localhost:5178`. Đóng cửa sổ Terminal để tắt.

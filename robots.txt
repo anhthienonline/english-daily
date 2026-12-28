@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://englishdaily.pages.dev/sitemap.xml
