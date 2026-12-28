@@ -42,7 +42,7 @@ export function render(root) {
       <p class="lead">App hỏi một câu hay gặp khi họp. Bạn <b>chọn khung câu</b>, điền phần <span class="blank">…</span> rồi <b>nói to</b>. Một hai câu là đủ.</p>
       <ul class="muted small"><li>Không cần nhanh, không cần dài.</li><li>Không biết điền gì thì đọc nguyên câu ví dụ cũng được.</li></ul>
       <select id="grp" aria-label="Chủ đề"><option value="">Tất cả chủ đề</option>${ANSWERS.map((g) => `<option ${g.group === group ? 'selected' : ''}>${esc(g.group)}</option>`).join('')}</select>
-      <button class="btn big block mt" id="start">${ICON.mic}<span>Start · ${ROUND} câu</span></button></div>`;
+      <button class="btn big block mt" id="start">${ICON.mic}<span>Bắt đầu · ${ROUND} câu</span></button></div>`;
     $('#grp', body).addEventListener('change', (e) => { group = e.target.value; st.shortGroup = group; save(); });
     $('#start', body).addEventListener('click', () => { round = shuffle(pool()).slice(0, ROUND); idx = 0; done = 0; answered.clear(); ask(); });
   }
@@ -87,8 +87,8 @@ export function render(root) {
       <p class="score ${ok ? 'good' : 'ok'}"><b>${ok ? 'Tốt lắm!' : 'Được rồi'}</b> · ${ok ? 'Bạn đã dùng đúng khung câu.' : 'Thử bám sát khung câu hơn nhé.'}</p>
       <p>Bạn nói: “${esc(said)}”</p>
       <div id="cmp"></div><div id="ai"></div>
-      <div class="row nowrap mt">${iconSay(ex)}${sayBtn(ex, { label: 'Slow', rate: 0.65 })}<div class="small">Câu ví dụ: ${esc(ex)}${ipaLine(ex)}</div></div>
-      <div class="row center mt"><button class="btn ghost" id="again">Nói lại</button><button class="btn" id="nx">${idx + 1 < round.length ? 'Next →' : 'Xong'}</button></div></div>`;
+      <div class="row nowrap mt">${iconSay(ex)}${sayBtn(ex, { label: 'Chậm', rate: 0.65 })}<div class="small">Câu ví dụ: ${esc(ex)}${ipaLine(ex)}</div></div>
+      <div class="row center mt"><button class="btn ghost" id="again">Nói lại</button><button class="btn" id="nx">${idx + 1 < round.length ? 'Tiếp →' : 'Xong'}</button></div></div>`;
     out.scrollIntoView({ behavior: 'smooth', block: 'start' });
     if (got.blob) compareBar($('#cmp', out), got.blob, ex);
     if (hasKey() && st.reflexAI !== false) aiCheck(q, said, $('#ai', out));

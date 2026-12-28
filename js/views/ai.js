@@ -27,7 +27,7 @@ function renderKeySetup(body, done) {
       <li>Dán vào ô dưới và bấm Lưu.</li>
     </ol>
     <p class="muted small">Key chỉ lưu trong trình duyệt trên máy bạn và chỉ gửi tới Google. Gói miễn phí có giới hạn số lượt mỗi phút/ngày — đủ cho 20–30 phút luyện mỗi ngày. Lưu ý: ở gói miễn phí, Google có thể dùng nội dung bạn gửi để cải thiện sản phẩm, nên đừng dán thông tin mật của khách hàng.</p>
-    <div class="row nowrap"><input id="key" type="password" placeholder="AIza…" autocomplete="off"><button class="btn" id="save">Save</button></div>
+    <div class="row nowrap"><input id="key" type="password" placeholder="AIza…" autocomplete="off"><button class="btn" id="save">Lưu</button></div>
   </div>`;
   $('#save', body).addEventListener('click', () => {
     const k = $('#key', body).value.trim();
@@ -67,11 +67,11 @@ function renderRoleplay(body) {
   let error = '';
   body.innerHTML = `<div class="row between"><h2 class="m0">${esc(chat.sc.title)}</h2>
       <div class="row"><label class="inline small"><input type="checkbox" id="auto" ${S().settings.autoSpeakAI ? 'checked' : ''}> Tự đọc câu AI</label>
-      <button class="btn ghost sm" id="restart">Try again</button><button class="btn ghost sm" id="change">Đổi tình huống</button></div></div>
+      <button class="btn ghost sm" id="restart">Làm lại</button><button class="btn ghost sm" id="change">Đổi tình huống</button></div></div>
     <div class="chat card" id="log"></div>
     <div id="sug"></div>
     <form class="row nowrap composer" id="form">
-      <button type="button" class="btn mic" id="mic" aria-label="Speak">${ICON.mic}<span>Speak</span></button>
+      <button type="button" class="btn mic" id="mic" aria-label="Nói">${ICON.mic}<span>Nói</span></button>
       <input id="msg" autocomplete="off" placeholder="Gõ câu trả lời bằng tiếng Anh…">
       <button class="btn" id="send">Gửi</button>
     </form>
@@ -208,8 +208,8 @@ const pairList = (arr, a = 'en', b = 'vi') => (arr || []).map((x) => `<li><div c
 function writeResult(mode, d) {
   if (mode === 'write') {
     return `<div class="card mt"><h2 class="h3">Bản gửi được ngay</h2><p class="pre">${esc(d.english)}</p>
-      <div class="row">${iconSay(d.english)}<button class="btn ghost sm" data-copy="${esc(d.english)}">Copy</button></div>
-      ${d.simple ? `<h2 class="h3">Bản đơn giản hơn</h2><p class="pre">${esc(d.simple)}</p><div class="row">${iconSay(d.simple)}<button class="btn ghost sm" data-copy="${esc(d.simple)}">Copy</button></div>` : ''}
+      <div class="row">${iconSay(d.english)}<button class="btn ghost sm" data-copy="${esc(d.english)}">Sao chép</button></div>
+      ${d.simple ? `<h2 class="h3">Bản đơn giản hơn</h2><p class="pre">${esc(d.simple)}</p><div class="row">${iconSay(d.simple)}<button class="btn ghost sm" data-copy="${esc(d.simple)}">Sao chép</button></div>` : ''}
       ${d.phrases?.length ? `<h2 class="h3">Cụm từ nên nhớ</h2><ul class="lines">${pairList(d.phrases)}</ul>` : ''}
       ${d.note_vi ? `<p class="fb">${esc(d.note_vi)}</p>` : ''}</div>`;
   }

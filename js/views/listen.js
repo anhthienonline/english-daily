@@ -1,6 +1,6 @@
 // Nghe – chép chính tả (dictation): nghe câu, gõ lại, app chỉ ra từ sai.
 import { ipaLine } from '../ipa-sent.js';
-import { S, save, bump, recordScore } from '../store.js';
+import { S, save, bump, recordScore, dayStats } from '../store.js';
 import { SOURCES, pool } from '../pool.js';
 import { esc, iconSay, diffHTML, ICON, $, shuffle, autoFocus } from '../ui.js';
 import { speak, bestMatch } from '../speech.js';
@@ -8,6 +8,7 @@ import * as fast from './fast.js';
 import * as daily from './daily.js';
 
 let src = 'them';
+const GOAL = 5; // mục tiêu mỗi ngày (giống trang Today)
 
 export function render(root, args = []) {
   if (args[0] === 'fast') return fast.render(root, args.slice(1));
@@ -31,10 +32,10 @@ export function render(root, args = []) {
     checked = false;
     const item = list[i];
     const n = item[0].split(/\s+/).length;
-    box.innerHTML = `<div class="row between small muted"><span>Câu ${i + 1} / ${list.length}</span><span>${n} từ</span></div>
+    box.innerHTML = `<div class="row between small muted"><span id="dToday">Hôm nay ${Math.min(GOAL, dayStats().dictation || 0)}/${GOAL} câu</span><span>${n} từ</span></div>
       <div class="row center"><button class="btn big" id="play">${ICON.play}<span>Phát</span></button><button class="btn ghost" id="slow">Chậm hơn</button></div>
       <textarea id="typed" rows="2" placeholder="Gõ những gì bạn nghe được… (Enter để kiểm tra)"></textarea>
-      <div class="row"><button class="btn" id="check">Check</button><button class="btn ghost" id="next">Next →</button></div>
+      <div class="row"><button class="btn" id="check">Kiểm tra</button><button class="btn ghost" id="next">Tiếp →</button></div>
       <div id="out"></div>`;
     const play = (r) => speak(item[0], { rate: r, lang: langOf(item) });
     $('#play', box).addEventListener('click', () => play(rate));
@@ -42,10 +43,19 @@ export function render(root, args = []) {
     const ta = $('#typed', box);
     autoFocus(ta);
     const check = () => {
-      if (!ta.value.trim()) { $('#out', box).innerHTML = '<p class="warn">Gõ những gì bạn nghe được trước (nghe chưa ra thì bấm Chậm hơn), hoặc bấm Next để bỏ qua.</p>'; return; }
+      if (!ta.value.trim()) { $('#out', box).innerHTML = '<p class="warn">Gõ những gì bạn nghe được trước (nghe chưa ra thì bấm Chậm hơn), hoặc bấm Tiếp để bỏ qua.</p>'; return; }
       const r = bestMatch(item[0], [ta.value]);
       $('#out', box).innerHTML = `${diffHTML(r)}<p>Câu đúng: <b>${esc(item[0])}</b> ${iconSay(item[0], { lang: langOf(item) })}</p>${ipaLine(item[0])}<p class="muted">${esc(item[1])}</p>`;
-      if (!checked) { checked = true; bump('dictation'); recordScore('listen', r.score); }
+      if (!checked) {
+        checked = true; bump('dictation'); recordScore('listen', r.score);
+        const n = dayStats().dictation || 0;
+        $('#dToday', box).textContent = `Hôm nay ${Math.min(GOAL, n)}/${GOAL} câu`;
+        if (n === GOAL) {
+          $('#out', box).insertAdjacentHTML('beforeend', `<div class="card dict-done mt"><p class="m0"><b>${ICON.check} Xong ${GOAL} câu hôm nay!</b></p>
+            <div class="row center mt"><a class="btn" href="#today">Về Today</a><button class="btn ghost" id="more">Làm thêm</button></div></div>`);
+          $('#more', box).addEventListener('click', next);
+        }
+      }
     };
     $('#check', box).addEventListener('click', check);
     ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); checked ? next() : check(); } });

@@ -35,7 +35,9 @@ function buildQueue(extraNew = 0) {
   const deck = S().settings.newDeck;
   // Từ của tôi (tự thêm / lấy từ tin nhắn, video) được học trước vì gặp trong công việc thật.
   const pool = deck ? fresh.filter((c) => c.deck === deck) : [...fresh.filter((c) => c.deck === 'mine'), ...fresh.filter((c) => c.deck !== 'mine')];
-  const news = pool.slice(0, newLeft + extraNew);
+  // Từ tự thêm không bị giới hạn số từ mới mỗi ngày (tối đa 10 một lần), đúng như đã hứa "được học trước".
+  const mine = deck ? [] : pool.filter((c) => c.deck === 'mine').slice(0, 10);
+  const news = [...mine, ...pool.filter((c) => !mine.includes(c)).slice(0, newLeft + extraNew)];
   queue = [...shuffle(due).map((c) => ({ c, kind: 'review' })), ...news.map((c) => ({ c, kind: 'new' }))];
   pos = 0;
   revealed = false;
@@ -43,8 +45,11 @@ function buildQueue(extraNew = 0) {
 
 export function render(root, args) {
   const tab = ['mine', 'list', 'text'].includes(args[0]) ? args[0] : '';
-  root.innerHTML = `<h1>Vocabulary</h1>
-    ${tabs([['', 'Learn'], ['mine', `Từ của tôi (${S().myWords.length})`], ['list', 'List'], ['text', 'Từ tin nhắn']], tab, 'vocab')}
+  // Đang học theo buổi (trang Today dẫn): ẩn các tab phụ cho gọn, đỡ đi lạc.
+  let inFlow = false;
+  try { const f = JSON.parse(sessionStorage.getItem('ed-flow')); inFlow = !tab && f?.id === 'vocab' && f.date === today(); } catch { /* bỏ qua */ }
+  root.innerHTML = `<h1${inFlow ? ' class="in-flow"' : ''}>Từ vựng</h1>
+    ${inFlow ? '' : tabs([['', 'Học từ mới'], ['mine', `Của tôi (${S().myWords.length})`], ['list', 'Danh sách'], ['text', 'Tin nhắn']], tab, 'vocab')}
     <div id="vbody"></div>`;
   const body = $('#vbody', root);
   if (tab === 'mine') return renderList(body, true);
@@ -112,7 +117,7 @@ function renderSession(body) {
         ${cardIPA(c)}
         ${show ? `
           <div class="meaning">${esc(c.vi)}</div>
-          ${c.ex ? `<div class="example"><div>${esc(c.ex)} ${iconSay(c.ex)} ${sayBtn(c.ex, { label: 'Slow', rate: 0.65 })}</div>${ipaLine(c.ex)}${c.exVi ? `<div class="muted">${esc(c.exVi)}</div>` : ''}</div>` : ''}
+          ${c.ex ? `<div class="example"><div>${esc(c.ex)} ${iconSay(c.ex)} ${sayBtn(c.ex, { label: 'Chậm', rate: 0.65 })}</div>${ipaLine(c.ex)}${c.exVi ? `<div class="muted">${esc(c.exVi)}</div>` : ''}</div>` : ''}
           <div class="row">${micBtn('Nói từ này', 'data-mic-word')}${c.ex ? micBtn('Nói câu ví dụ', 'data-mic-ex') : ''}</div>
           <div id="micOut"></div>` : '<p class="muted">Nhớ nghĩa không?</p>'}
       </div>
@@ -145,7 +150,7 @@ function renderList(body, mine = false) {
   function status(c) {
     const s = cards[idOf(c)];
     if (!s) return '';
-    if (s.due <= t) return '<span class="badge review">Review</span>';
+    if (s.due <= t) return '<span class="badge review">Cần ôn</span>';
     return `<span class="lvl" role="img" title="Mức nhớ ${Number(s.box) || 0}/7" aria-label="Mức nhớ ${s.box}/7">${Array.from({ length: 7 }, (_, k) => `<i class="${k < s.box ? 'on' : ''}"></i>`).join('')}</span>`;
   }
   function draw() {
@@ -167,7 +172,7 @@ function renderList(body, mine = false) {
         <input name="ex" placeholder="Câu ví dụ (không bắt buộc)" autocomplete="off">
         <button class="btn icon-only" title="Thêm" aria-label="Thêm">${ICON.plus}</button>
       </form>
-      <p class="muted small m0 mt">Từ của bạn được học trước ở tab <a href="#vocab">Learn</a>, rồi app tự nhắc ôn.</p>
+      <p class="muted small m0 mt">Từ của bạn được học trước ở tab <a href="#vocab">Học từ mới</a>, rồi app tự nhắc ôn.</p>
     </div>` : ''}
     <div class="row mt">
       ${mine ? '' : `<select id="deckF" aria-label="Chủ đề"><option value="">Tất cả chủ đề</option>${DECKS.map((d) => `<option value="${d.id}">${esc(d.name)}</option>`).join('')}</select>`}

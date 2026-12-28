@@ -95,7 +95,8 @@ export function renderMiss(body) {
         <div class="row fx-head"><b class="fx-w">${esc(w)}</b>${ipaLine(w, 'span')}${iconSay(w)}${sayBtn(w, { label: 'Chậm', rate: 0.5 })}<span class="muted small" id="mwl${i}">sai ${v.n} lần${v.ok ? ` · đúng ${v.ok}/2` : ''}</span></div>
         <details><summary class="small">Cách sửa</summary>${hintHTML(w)}</details>
         <div class="row"><button type="button" class="btn mic sm" data-mw="${i}">${ICON.mic}<span>Nói</span></button><span class="fx-out small" id="mw${i}" aria-live="polite"></span></div></li>`).join('')}</ul>`
-      : '<div class="card"><p class="m0">Chưa có từ nào cần ôn. Khi luyện nói (Nhại theo, Vocabulary, Chuẩn bị họp…), từ bị đỏ sẽ được ghi vào đây.</p></div>'}
+      : `<div class="card"><p class="m0">${done ? 'Đã ôn hết các từ. ' : 'Chưa có từ nào cần ôn. '}Khi luyện nói (Nhại theo, Vocabulary, Chuẩn bị họp…), từ bị đỏ sẽ được ghi vào đây.</p>
+        <div class="row mt"><a class="btn" href="#speak">Luyện Nhại theo →</a><a class="btn ghost" href="#prep">Chuẩn bị họp →</a></div></div>`}
     ${done ? `<p class="small muted mt">${ICON.check} Đã sửa xong ${done} từ.</p>` : ''}`;
   body.querySelectorAll('[data-mw]').forEach((btn) => btn.addEventListener('click', async () => {
     const i = +btn.dataset.mw, [w] = todo[i];

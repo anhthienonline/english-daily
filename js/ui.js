@@ -15,7 +15,7 @@ export const ICON = {
 };
 
 // Nút nghe: dùng data-say để app.js bắt sự kiện chung.
-export function sayBtn(text, { label = 'Listen', rate, lang, cls = '' } = {}) {
+export function sayBtn(text, { label = 'Nghe', rate, lang, cls = '' } = {}) {
   return `<button type="button" class="btn ghost sm ${cls}"${label ? '' : ` aria-label="Nghe ${esc(text)}"`} data-say="${esc(text)}"${rate ? ` data-rate="${rate}"` : ''}${lang ? ` data-lang="${lang}"` : ''}>${ICON.play}<span>${label}</span></button>`;
 }
 export function iconSay(text, { rate, lang } = {}) {
@@ -114,25 +114,33 @@ export async function runMic(btn, outEl, targets, { lang, free } = {}) {
     const core = r.tokens.filter((t) => !t.free);
     if (core.length) r.score = core.filter((t) => t.ok).length / core.length;
   }
-  outEl.innerHTML = diffHTML(r, 'App nghe được', { fix: true });
+  outEl.innerHTML = diffHTML(r, 'App nghe được', { fix: true, again: true });
+  outEl.querySelector('[data-again]')?.addEventListener('click', () => { if (btn?.isConnected && !btn.disabled) btn.click(); });
   if (r.score >= 0.34) logResult(r.tokens); // nói lệch hẳn câu khác thì không ghi từ sai
   if (got.blob) compareBar(outEl, got.blob, Array.isArray(targets) ? targets[0] : targets, { lang });
   recordScore('speak', r.score);
   return r;
 }
 
-// fix: từ đỏ thành nút, bấm để xem cách sửa (fix.js).
-export function diffHTML(r, heardLabel = 'Bạn viết', { fix = false } = {}) {
+// Mức "đạt" chung cho mọi bài nói câu (Nhại theo, Chuẩn bị họp, Âm khó, Mẫu câu…).
+export const PASS = 0.8;
+export const passed = (r) => !!r && r.score >= PASS;
+
+// fix: từ đỏ thành nút, bấm để xem cách sửa (fix.js). again: thêm nút "Nói lại câu" cạnh điểm.
+export function diffHTML(r, heardLabel = 'Bạn viết', { fix = false, again = false } = {}) {
   const pct = Math.round(r.score * 100);
-  const cls = pct >= 90 ? 'good' : pct >= 70 ? 'ok' : 'low';
-  const msg = pct >= 90 ? 'Tuyệt vời!' : pct >= 70 ? 'Khá tốt' : 'Thử lại — nghe chậm trước';
+  const reds = r.tokens.filter((t) => !t.ok && !t.free).length;
+  const ok = r.score >= PASS;
+  const cls = ok && !reds ? 'good' : ok ? 'ok' : 'low';
+  const msg = ok
+    ? (reds ? `✓ Đạt — còn ${reds} từ đỏ${fix ? ', bấm để sửa' : ''}` : '✓ Tuyệt vời')
+    : (fix && reds ? 'Chưa đạt — bấm từ đỏ để sửa rồi nói lại' : 'Chưa đạt — nghe lại rồi thử lần nữa');
   return `<div class="result">
+    <div class="score-row"><p class="score ${cls} m0"><b>${pct}%</b> · ${msg}</p>${again ? `<button type="button" class="btn ghost sm" data-again>${ICON.mic}<span>Nói lại câu</span></button>` : ''}</div>
     <div class="diff">${r.tokens.map((t) => (fix && !t.ok
       ? `<button type="button" class="miss" data-fix="${esc(t.w.replace(/^[^\w'%.]+|[^\w'%]+$/g, ''))}" aria-expanded="false">${esc(t.w)}</button>`
       : `<span class="${t.free ? 'free' : t.ok ? 'hit' : 'miss'}">${esc(t.w)}</span>`)).join(' ')}</div>
-    ${fix && r.tokens.some((t) => !t.ok) ? '<p class="small muted m0">Bấm vào từ đỏ để xem phiên âm và cách sửa.</p>' : ''}
-    <p class="score ${cls}"><b>${pct}%</b> · ${msg}</p>
-    <p class="muted small">${heardLabel}: “${esc(r.heard || '…')}”</p>
+    <p class="muted small m0">${heardLabel}: “${esc(r.heard || '…')}”</p>
   </div>`;
 }
 

@@ -23,7 +23,7 @@ export function render(root, args) {
 // ---------------- Phản xạ nhanh ----------------
 function renderReflex(body) {
   const st = S().settings;
-  let group = REFLEX.some((g) => g.group === st.reflexGroup) ? st.reflexGroup : '', showText = !!st.reflexShowText;
+  let group = REFLEX.some((g) => g.group === st.reflexGroup) ? st.reflexGroup : '', showText = st.reflexShowText !== false; // người mới: mặc định hiện chữ
   let round = [], idx = 0, results = [], alive = true, countdown = null, gen = 0; // gen: lượt hỏi hiện tại, đổi câu thì lượt cũ bị bỏ
 
   const pool = () => REFLEX.filter((g) => !group || g.group === group).flatMap((g) => g.items);
@@ -33,7 +33,7 @@ function renderReflex(body) {
       <p class="lead">App hỏi — bạn trả lời trong <b>${LIMIT} giây</b>. Micro tự bật.</p>
       <select id="grp" aria-label="Chủ đề"><option value="">Tất cả chủ đề</option>${REFLEX.map((g) => `<option ${g.group === group ? 'selected' : ''}>${esc(g.group)}</option>`).join('')}</select>
       <label class="inline mt"><input type="checkbox" id="txt" ${showText ? 'checked' : ''}> Hiện chữ câu hỏi (dễ hơn)</label>
-      <button class="btn big block mt" id="start">${ICON.mic}<span>Start · ${ROUND} câu</span></button>
+      <button class="btn big block mt" id="start">${ICON.mic}<span>Bắt đầu · ${ROUND} câu</span></button>
     </div>`;
     $('#grp', body).addEventListener('change', (e) => { group = e.target.value; st.reflexGroup = group; save(); });
     $('#txt', body).addEventListener('change', (e) => { showText = e.target.checked; st.reflexShowText = showText; save(); });
@@ -112,9 +112,9 @@ function renderReflex(body) {
         <div id="cmp"></div>
         <div id="ai"></div>
         <h2 class="h3 mt">Câu trả lời mẫu</h2>
-        <ul class="lines">${samples.map((s) => `<li><div class="row nowrap">${iconSay(s)}${sayBtn(s, { label: 'Slow', rate: 0.65 })}<div>${esc(s)}</div></div></li>`).join('')}</ul>
+        <ul class="lines">${samples.map((s) => `<li><div class="row nowrap">${iconSay(s)}${sayBtn(s, { label: 'Chậm', rate: 0.65 })}<div>${esc(s)}</div></div></li>`).join('')}</ul>
       </div>
-      <div class="row center mt">${idx ? '<button class="btn ghost" id="qBack2">← Câu trước</button>' : ''}<button class="btn ghost" id="retry">Trả lời lại</button><button class="btn" id="next">${idx + 1 < round.length ? 'Next →' : 'Xem kết quả'}</button></div>`;
+      <div class="row center mt">${idx ? '<button class="btn ghost" id="qBack2">← Câu trước</button>' : ''}<button class="btn ghost" id="retry">Trả lời lại</button><button class="btn" id="next">${idx + 1 < round.length ? 'Tiếp →' : 'Xem kết quả'}</button></div>`;
     if (blob) compareBar($('#cmp', ans), blob, samples[0]);
     if (said && hasKey() && st.reflexAI !== false) aiCheck(q, said, $('#ai', ans));
     $('#retry', ans).addEventListener('click', () => { results = results.filter((r) => r.q !== q); listenAnswer(q, vi, lang, samples); });
@@ -240,7 +240,7 @@ function renderMinute(body) {
       ${url ? `<h2 class="h3 mt">Nghe lại giọng bạn</h2><audio controls src="${url}"></audio><div class="row"><button class="btn ghost sm" id="keep">Lưu vào Ghi âm so sánh</button></div>` : ''}
       <h2 class="h3 mt">App nghe được</h2><p class="pre">${esc(text || '…')}</p>
       <p class="muted small">Từ bị chép sai thường là từ cần luyện phát âm.</p>
-      <div id="ai"></div>
+      <div id="ai">${hasKey() ? '' : '<p class="small">Muốn AI sửa câu và chỉ lỗi: <a href="#settings">thêm Gemini key ở Cài đặt →</a></p>'}</div>
       <div class="row mt"><button class="btn" id="again">Nói lại chủ đề này</button><button class="btn ghost" id="new">Chủ đề khác</button></div></div>`;
     $('#keep', body)?.addEventListener('click', async (e) => {
       const btn = e.currentTarget; btn.disabled = true;
@@ -268,7 +268,7 @@ Return JSON only:
       el.innerHTML = `<div class="card inner">
         ${d.good_vi ? `<p class="fb good">${esc(d.good_vi)}</p>` : ''}
         ${d.mistakes?.length ? `<h2 class="h3">Sửa lỗi</h2><ul class="lines">${d.mistakes.map((m) => `<li><div><span class="bad-text">${esc(m.you)}</span> → <b>${esc(m.better)}</b> ${iconSay(m.better)}</div><div class="muted small">${esc(m.why_vi)}</div></li>`).join('')}</ul>` : ''}
-        ${d.better ? `<h2 class="h3">Bài nói đã sửa — đọc to 2 lần</h2><p class="pre">${esc(d.better)}</p><div class="row">${sayBtn(d.better)}${sayBtn(d.better, { label: 'Slow', rate: 0.7 })}</div>` : ''}
+        ${d.better ? `<h2 class="h3">Bài nói đã sửa — đọc to 2 lần</h2><p class="pre">${esc(d.better)}</p><div class="row">${sayBtn(d.better)}${sayBtn(d.better, { label: 'Chậm', rate: 0.7 })}</div>` : ''}
         ${d.extra?.length ? `<h2 class="h3">Lần sau thử thêm</h2><ul class="lines">${d.extra.map((x) => `<li><div class="row nowrap">${iconSay(x)}<div>${esc(x)}</div></div></li>`).join('')}</ul>` : ''}
         ${d.next_vi ? `<p class="fb">${esc(d.next_vi)}</p>` : ''}</div>`;
     } catch (e) { if (el.isConnected) el.innerHTML = `<p class="warn small">${esc(e.message)}</p>`; }

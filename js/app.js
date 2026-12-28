@@ -32,19 +32,19 @@ const ROUTES = {
   more: ['More', (r) => renderHub(r, 'more')],
   progress: ['Progress', progress.render],
   plan: ['Lộ trình 12 tuần', renderPlan],
-  vocab: ['Vocabulary', vocab.render],
+  vocab: ['Từ vựng', vocab.render],
   patterns: ['Mẫu câu', patterns.render],
   speak: ['Phát âm', speakView.render],
   talk: ['Luyện nói', talk.render],
   listen: ['Nghe – chép', listen.render],
-  video: ['Videos', video.render],
+  video: ['Video', video.render],
   meetings: ['Hội thoại meeting', meetings.render],
   ai: ['Luyện với AI', ai.render],
   sos: ['Câu cứu nguy', sos.render],
   guide: ['Bí quyết học', guide.render],
   short: ['Trả lời ngắn', short.render],
   prep: ['Chuẩn bị họp', prep.render],
-  settings: ['Settings', renderSettings],
+  settings: ['Cài đặt', renderSettings],
 };
 
 // Icon nét mảnh 24px
@@ -78,11 +78,15 @@ const NAV = [['today', 'Today', 'home'], ['learn', 'Learn', 'book'], ['say', 'Sp
 
 // Các trang con trong mỗi nhóm: [đường dẫn, tên, mô tả ngắn, icon]
 const HUBS = {
-  learn: [['guide', 'Bí quyết học', 'Cách giỏi tiếng Anh, luyện phản xạ', 'bulb'], ['vocab', 'Vocabulary', '428 từ thông dụng & công việc', 'cards'], ['vocab/mine', 'Từ của tôi', 'Từ bạn tự thêm để ôn', 'star'], ['vocab/text', 'Từ tin nhắn', 'AI tìm từ khó trong tin nhắn', 'pen'], ['patterns', 'Mẫu câu', 'Ngữ pháp qua câu thật', 'lines'], ['speak/tips', 'Mẹo phát âm', 'Lỗi hay gặp', 'bulb']],
-  say: [['prep', 'Chuẩn bị họp', '5 phút trước giờ họp', 'timer'], ['short', 'Trả lời ngắn', 'Có khung câu, chỉ cần điền', 'chat'], ['speak', 'Nhại theo', 'Nghe rồi nói lại', 'repeat'], ['speak/sounds', 'Âm khó', '-s, -ed, th, trọng âm…', 'repeat'], ['speak/miss', 'Từ hay nói sai', 'Ôn lại từ app chưa nghe rõ', 'repeat'], ['talk', 'Phản xạ', 'Trả lời trong 7 giây', 'bolt'], ['talk/minute', 'Nói 1 phút', 'Nói liền một chủ đề', 'timer'], ['meetings', 'Đóng vai meeting', 'Hội thoại mẫu', 'users'], ['ai', 'Nói với AI', 'AI đóng vai đồng nghiệp', 'chat']],
-  hear: [['listen/daily', 'Nghe hằng ngày', 'Hội thoại dài, treo máy nghe', 'users'], ['video', 'Videos', 'Phim ngắn có lời thoại', 'film'], ['listen', 'Nghe – chép', 'Nghe rồi gõ lại', 'keys'], ['listen/fast', 'Nghe tốc độ thật', 'gonna, wanna, can / can’t', 'keys'], ['meetings', 'Nghe hội thoại', 'Giọng Mỹ và Anh', 'users'], ['speak/pairs', 'Cặp âm dễ nhầm', 'ship / sheep', 'pairs']],
-  more: [['sos', 'Câu cứu nguy', 'Mở sẵn khi họp', 'buoy'], ['ai/write', 'Viết giúp', 'Soạn tin nhắn, giải thích câu', 'pen'], ['plan', 'Lộ trình', '12 tuần', 'map'], ['settings', 'Settings', 'Giọng đọc, AI, sao lưu', 'gear']],
+  learn: [['guide', 'Bí quyết học', 'Cách giỏi tiếng Anh, luyện phản xạ', 'bulb'], ['vocab', 'Từ vựng', '428 từ thông dụng & công việc', 'cards'], ['vocab/mine', 'Từ của tôi', 'Từ bạn tự thêm để ôn', 'star'], ['vocab/text', 'Tin nhắn', 'AI tìm từ khó trong tin nhắn', 'pen'], ['patterns', 'Mẫu câu', 'Ngữ pháp qua câu thật', 'lines'], ['speak/tips', 'Mẹo phát âm', 'Lỗi hay gặp', 'bulb']],
+  say: [['prep', 'Chuẩn bị họp', '5 phút trước giờ họp', 'timer'], ['sos', 'Câu cứu nguy', 'Mở sẵn khi đang họp', 'buoy'], ['speak', 'Nhại theo', 'Nghe rồi nói lại', 'repeat'], ['short', 'Trả lời ngắn', 'Có khung câu, chỉ cần điền', 'chat'], ['speak/miss', 'Từ hay nói sai', 'Ôn lại từ app chưa nghe rõ', 'repeat'], ['talk', 'Phản xạ', 'Trả lời trong 7 giây', 'bolt'],
+    ['speak/sounds', 'Âm khó', '-s, -ed, th, trọng âm…', 'repeat'], ['talk/minute', 'Nói 1 phút', 'Nói liền một chủ đề', 'timer'], ['meetings', 'Hội thoại meeting', 'Đọc và đóng vai', 'users'], ['ai', 'Nói với AI', 'AI đóng vai đồng nghiệp', 'chat']],
+  hear: [['listen/daily', 'Nghe hằng ngày', 'Hội thoại dài, treo máy nghe', 'users'], ['video', 'Video', 'Phim ngắn có lời thoại', 'film'], ['listen', 'Nghe – chép', 'Nghe rồi gõ lại', 'keys'], ['listen/fast', 'Nghe tốc độ thật', 'gonna, wanna, can / can’t', 'keys'], ['meetings', 'Hội thoại meeting', 'Nghe giọng Mỹ và Anh', 'users'], ['speak/pairs', 'Cặp âm dễ nhầm', 'ship / sheep', 'pairs']],
+  more: [['ai/write', 'Viết giúp', 'Soạn tin nhắn, giải thích câu', 'pen'], ['plan', 'Lộ trình', '12 tuần', 'map'], ['settings', 'Cài đặt', 'Giọng đọc, AI, sao lưu', 'gear']],
 };
+
+// Ô xếp dưới mục "Luyện thêm" (giữ trang hub gọn: 6 ô chính ở trên).
+const HUB_EXTRA = { say: 6 };
 
 // Hình cho 5 bài của buổi học.
 const LESSON_PIC = { vocab: '📇', pattern: '🧩', shadow: '🦜', talk: '⚡', listen: '🎧' };
@@ -107,11 +111,12 @@ function route() {
   const group = groupOf(key);
   if (typeof cleanup === 'function') cleanup();
   stopSpeak(); stopListening();
-  document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('on', a.dataset.id === group));
   // Nút quay lại về nhóm, chỉ ở trang con cấp 1 (trang chi tiết có nút quay lại riêng).
   const deep = (['patterns', 'meetings', 'video'].includes(r) && args.length) || (r === 'speak' && args[0] === 'sounds' && args[1]);
   const f = getFlow();
   const inFlow = f?.date === today() && lessons().find((x) => x.id === f.id)?.href.slice(1).split('/')[0] === r;
+  // Đang trong buổi học (thanh dẫn bài): menu vẫn tô Today.
+  document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('on', a.dataset.id === (inFlow ? 'today' : group)));
   const showBack = group !== r && !deep && !inFlow && !NAV.some((n) => n[0] === r);
   $('#back').innerHTML = showBack ? `<a href="#${group}" class="back">← ${esc(NAV.find((n) => n[0] === group)[1])}</a>` : '';
   const view = $('#view');
@@ -213,14 +218,17 @@ const HUB_PIC = {
 };
 
 function renderHub(root, g) {
-  root.innerHTML = `<h1>${esc(NAV.find((n) => n[0] === g)[1])}</h1>
-    <div class="hub">${HUBS[g].map(([href, t, d]) => {
+  const tile = ([href, t, d]) => {
       const [e, h] = HUB_PIC[href] || ['📘', 200];
       const pic = href === 'video' ? '<span class="tile-pic vids" id="hubVids"></span>'
         : `<span class="tile-pic" style="--h:${h}" aria-hidden="true">${emo(e)}</span>`;
       if (href === 'vocab/mine') { const n = S().myWords.length; d = n ? `${n} từ bạn tự thêm · học trước` : 'Bôi đen từ lạ ở bất kỳ đâu để thêm'; }
       return `<a class="tile" href="#${href}">${pic}<b>${esc(t)}</b><span>${esc(d)}</span></a>`;
-    }).join('')}</div>`;
+  };
+  const cut = HUB_EXTRA[g] || HUBS[g].length;
+  root.innerHTML = `<h1>${esc(NAV.find((n) => n[0] === g)[1])}</h1>
+    <div class="hub">${HUBS[g].slice(0, cut).map(tile).join('')}</div>
+    ${cut < HUBS[g].length ? `<h2 class="more-h">Luyện thêm</h2><div class="hub">${HUBS[g].slice(cut).map(tile).join('')}</div>` : ''}`;
   const vb = $('#hubVids', root);
   if (vb) player.loadVideos().then((V) => {
     const pick = [V[0], V[Math.floor(V.length / 2)], V[V.length - 1]];
@@ -236,7 +244,7 @@ function lessons() {
   const pat = patterns.patternOfTheDay();
   const learned = st.learned || 0;
   return [
-    { id: 'vocab', label: 'Vocabulary', href: '#vocab', done: q.due.length === 0 && (learned >= n || q.fresh.length === 0), prog: q.due.length ? `ôn ${q.due.length}` : `${learned}/${n}` },
+    { id: 'vocab', label: 'Từ vựng', href: '#vocab', done: q.due.length === 0 && (learned >= n || q.fresh.length === 0), prog: q.due.length ? `ôn ${q.due.length}` : `${learned}/${n}` },
     { id: 'pattern', label: 'Mẫu câu', href: `#patterns/${pat.id}`, done: (st.pattern || 0) >= 3, prog: `${st.pattern || 0}/3` },
     { id: 'shadow', label: 'Nhại theo', href: '#speak', done: (st.shadow || 0) >= 5, prog: `${st.shadow || 0}/5` },
     { id: 'talk', label: 'Phản xạ', href: '#talk', done: (st.reflex || 0) >= 8 || (st.talk || 0) >= 1, prog: `${Math.min(st.reflex || 0, 8)}/8` },
@@ -268,8 +276,8 @@ function drawFlowBar() {
   if (location.hash.slice(1) !== t.href.slice(1)) { bar.innerHTML = ''; return; } // trang con khác (vd. listen/fast) thì ẩn
   const next = L.slice(k + 1).find((x) => !x.done); // bài cuối thì kết thúc, không quay vòng về bài 1
   bar.innerHTML = `<div class="flow ${t.done ? 'done' : ''}">
-    <a href="${t.href}" class="flow-t"><span class="muted">Lesson ${k + 1}/${L.length}</span> <b>${esc(t.label)}</b> <span class="flow-p">${t.done ? 'Done' : esc(t.prog)}</span></a>
-    <button class="btn ${t.done ? '' : 'ghost'} sm" id="flowNext">${next ? (t.done ? 'Next →' : 'Skip →') : 'Finish'}</button>
+    <a href="${t.href}" class="flow-t"><span class="flow-n"><span class="muted">Bài ${k + 1}/${L.length}</span> <b>${esc(t.label)}</b></span>&nbsp;<span class="flow-p">· ${t.done ? '✓ Xong' : esc(t.prog)}</span></a>
+    <button class="btn ${t.done ? '' : 'ghost'} sm" id="flowNext">${next ? (t.done ? 'Tiếp →' : 'Bỏ qua →') : 'Kết thúc'}</button>
     <button class="icon-btn sm" id="flowX" aria-label="Thoát buổi học">✕</button></div>`;
   $('#flowNext', bar).addEventListener('click', () => {
     if (next) { setFlow({ date: today(), id: next.id }); location.hash = next.href; } else { setFlow(null); location.hash = '#today'; }
@@ -323,17 +331,20 @@ function renderToday(root) {
   const test = progress.testDue();
   const h = new Date().getHours();
   const me = profile();
+  const fresh = !doneN && !Object.keys(S().days || {}).length; // lần đầu dùng app
   const hello = h < 12 ? ['🌅', 'Good morning'] : h < 18 ? ['🌤️', 'Good afternoon'] : ['🌙', 'Good evening'];
   root.innerHTML = `
     <div class="hello-row"><p class="hello"><span aria-hidden="true">${emo(hello[0])}</span> ${hello[1]}<span id="helloName">${me.name ? `, <b>${esc(me.name)}</b>` : ''}</span>!</p>
       <a class="me-link" href="#settings" title="Hồ sơ" aria-label="Hồ sơ">${avatarHTML(36, me)}</a></div>
-    <div class="row between"><h1 class="m0">Today</h1>${sk ? `<span class="pill">${sk} day${sk > 1 ? 's' : ''} streak</span>` : ''}</div>
+    <div class="row between"><h1 class="m0">Today</h1>${sk ? `<span class="pill">🔥 ${sk} ngày liên tiếp</span>` : ''}</div>
+    ${fresh ? '<p class="muted m0">Mỗi ngày 5 bài, khoảng 20 phút. Bấm <b>Bắt đầu</b>, app dẫn bạn đi từng bài.</p>' : ''}
     <div class="dots" role="img" aria-label="${doneN}/${L.length} bài">${L.map((t) => `<i class="${t.done ? 'on' : ''}"></i>`).join('')}</div>
     ${sttSupported ? '' : '<p class="warn">Mở bằng Google Chrome để luyện nói.</p>'}
-    ${next ? `<button class="start" id="go">${icon('play')}<span><b>${doneN ? 'Continue' : 'Start'}</b><small>Lesson ${L.indexOf(next) + 1}: ${esc(next.label)}</small></span></button>`
-      : `<div class="start done-card"><span class="done-pic" aria-hidden="true">${emo('🎉')}</span><b>Done for today!</b><small>Muốn luyện thêm: <a href="#video">Videos</a> · <a href="#talk/minute">Nói 1 phút</a> · <a href="#ai">Nói với AI</a></small></div>`}
+    ${next ? `<button class="start" id="go">${icon('play')}<span><b>${doneN ? 'Học tiếp' : 'Bắt đầu'}</b><small>Bài ${L.indexOf(next) + 1}: ${esc(next.label)}</small></span></button>`
+      : `<div class="start done-card"><span class="done-pic" aria-hidden="true">${emo('🎉')}</span><b>Xong buổi hôm nay!</b><small>Muốn luyện thêm: <a href="#video">Video</a> · <a href="#talk/minute">Nói 1 phút</a> · <a href="#ai">Nói với AI</a></small></div>`}
     <ol class="tasks">${L.map((t) => `<li class="${t.done ? 'done' : ''}"><a href="${t.href}" data-lesson="${t.id}"><span class="t-ic" aria-hidden="true"><span class="t-e">${emo(LESSON_PIC[t.id] || '📘')}</span><span class="tick"></span></span><span class="tl">${esc(t.label)}</span><span class="tp">${t.done ? '' : esc(t.prog)}</span></a></li>`).join('')}</ol>
-    ${test.due ? `<a class="note" href="#progress/test">${icon('chart')}<span>${test.first ? 'Kiểm tra đầu vào' : 'Kiểm tra 2 tuần'} · 10 phút</span><b>Start →</b></a>` : ''}
+    <a class="today-meet" href="#prep"><span aria-hidden="true">${emo('⏰')}</span><span>Sắp họp? Chuẩn bị 5 phút</span><b>Mở →</b></a>
+    ${test.due && !(test.first && fresh) ? `<a class="note" href="#progress/test">${icon('chart')}<span>${test.first ? 'Kiểm tra đầu vào' : 'Kiểm tra 2 tuần'} · 10 phút</span><b>Làm →</b></a>` : ''}
     <div id="vsug"></div>`;
   drawMe();
   player.loadVideos().then((V) => {
@@ -441,15 +452,16 @@ function renderSettings(root, args = []) {
     const vs = voicesFor(lang);
     return `<select data-voice="${lang}"><option value="">Tự chọn</option>${vs.map((v) => `<option ${st.voices?.[lang] === v.name ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select>`;
   };
-  root.innerHTML = `<h1>Settings</h1>
+  root.innerHTML = `<h1>Cài đặt</h1>
     <div class="card form" id="prof"></div>
     <div class="card form" id="acct"></div>
     <div class="card form">
       <h2 class="h3">Giọng đọc</h2>
       <label>Giọng mặc định <select id="accent"><option value="en-US">Mỹ (US)</option><option value="en-GB">Anh (UK)</option></select></label>
+      <label>Tốc độ đọc: <b id="rateV">${Number(st.rate) || 0.9}</b> <input type="range" id="rate" min="0.5" max="1.2" step="0.05" value="${Number(st.rate) || 0.9}"></label>
+      <details class="adv"><summary>Chọn giọng đọc cụ thể</summary>
       <label>Giọng US ${voiceSel('en-US')}</label>
-      <label>Giọng UK ${voiceSel('en-GB')}</label>
-      <label>Tốc độ đọc: <b id="rateV">${st.rate}</b> <input type="range" id="rate" min="0.5" max="1.2" step="0.05" value="${st.rate}"></label>
+      <label>Giọng UK ${voiceSel('en-GB')}</label></details>
       <div class="row"><button class="btn ghost" id="test">Nghe thử</button></div>
       <label class="inline"><input type="checkbox" id="recOn" ${st.recordOff ? '' : 'checked'}> Ghi âm giọng tôi khi bấm Nói, để nghe lại và so với giọng mẫu</label>
       <label class="inline"><input type="checkbox" id="rAI" ${st.reflexAI === false ? '' : 'checked'}> AI sửa từng câu trả lời trong Phản xạ nhanh (cần Gemini key)</label>
@@ -457,16 +469,17 @@ function renderSettings(root, args = []) {
     </div>
     <div class="card form">
       <h2 class="h3">Học</h2>
-      <label>Số từ mới mỗi ngày <input type="number" id="newPerDay" min="1" max="30" value="${st.newPerDay}"></label>
+      <label>Số từ mới mỗi ngày <input type="number" id="newPerDay" min="1" max="30" value="${Number(st.newPerDay) || 8}"></label>
       <label>Ngày bắt đầu lộ trình <input type="date" id="start" value="${S().startDate}"></label>
     </div>
     <div class="card form">
-      <h2 class="h3">Gemini AI (miễn phí)</h2>
-      <p class="muted small">Lấy key tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Key chỉ lưu trong trình duyệt này.</p>
-      <label>API key <input type="password" id="key" value="${esc(st.geminiKey)}" placeholder="AIza…" autocomplete="off"></label>
+      <h2 class="h3">AI sửa câu (không bắt buộc)</h2>
+      <p class="muted small">Muốn AI sửa câu nói, chỉ lỗi và đóng vai đồng nghiệp: lấy mã miễn phí tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> (bấm Create API key), rồi dán vào ô dưới. Mã chỉ lưu trong trình duyệt này.</p>
+      <label>Mã Gemini (API key) <input type="password" id="key" value="${esc(st.geminiKey)}" placeholder="AIza…" autocomplete="off"></label>
+      <details class="adv"><summary>Nâng cao: chọn model</summary>
       <label>Model <input id="model" list="models" value="${esc(st.geminiModel)}"><datalist id="models"></datalist></label>
       <div class="row"><button class="btn ghost" id="loadModels">Tải danh sách model</button></div>
-      <p class="small" id="mres"></p>
+      <p class="small" id="mres"></p></details>
     </div>
     <div class="card form">
       <h2 class="h3">Sao lưu tiến độ</h2>

@@ -30,18 +30,17 @@ function draw(root, D) {
   const c = S().settings.daily || { rep: 1 };
   loadQuiz();
   const mins = Math.round(D.reduce((n, v) => n + v.dur, 0) / 60);
-  root.innerHTML = `<a href="#hear" class="back">← Listen</a>
-    <h1>Nghe hằng ngày</h1>
+  root.innerHTML = `<h1>Nghe hằng ngày</h1>
     <p class="muted">${D.length} hội thoại dài (khoảng 5–6 phút mỗi bài, tổng ${mins} phút) về cuộc sống hằng ngày, giọng Mỹ và Anh. Bấm <b>Nghe tất cả</b> rồi cứ để máy chạy: app tự chuyển bài, khoá màn hình hay sang trang khác vẫn nghe.</p>
     <div class="card lp">
-      <div class="lp-opts">
+      <div id="dpBody"></div>
+      <label class="inline small mt"><input type="checkbox" id="shadow" ${S().settings.dailyShadow ? 'checked' : ''}> Nhại theo: dừng sau mỗi câu để bạn nói lại</label>
+      <details class="opts-more"><summary class="small">Tùy chỉnh</summary><div class="lp-opts">
         <label class="inline small">Mỗi bài <select id="rep"><option value="1">nghe 1 lần</option><option value="2">nghe 2 lần</option><option value="3">nghe 3 lần</option></select></label>
         <label class="inline small">Tốc độ <select id="rate"><option value="1.25">1.25×</option><option value="1">1×</option><option value="0.85">0.85×</option><option value="0.75">0.75×</option></select></label>
         <label class="inline small">Hẹn giờ tắt <select id="sleep"><option value="0">Không</option><option value="15">15 phút</option><option value="30">30 phút</option><option value="60">60 phút</option></select></label>
         <label class="inline small"><input type="checkbox" id="vi" ${viOn() ? 'checked' : ''}> Tiếng Việt</label>
-        <label class="inline small"><input type="checkbox" id="shadow" ${S().settings.dailyShadow ? 'checked' : ''}> Nhại theo: dừng sau mỗi câu để bạn nói lại</label>
-      </div>
-      <div id="dpBody"></div>
+      </div></details>
     </div>
     <div class="card tx-card dl-tx" id="dTx" tabindex="0" role="region" aria-label="Lời thoại bài đang nghe" hidden></div>
     <div class="card dl-quiz" id="dQuiz" hidden></div>
@@ -119,7 +118,8 @@ function draw(root, D) {
           <button class="lp-play" id="pp" aria-label="Phát / dừng"></button>
           <button class="icon-btn lg" id="next" aria-label="Bài tiếp">${NEXT}</button>
         </div>
-        <div class="lp-line"><div class="muted small" id="who">Đang nói</div><p id="ln" class="lp-text">…</p><p id="lnIpa" class="ipa-s"></p><p id="lnvi" class="lp-vi"></p><p id="turn" class="dl-turn" hidden></p><p id="perr" class="warn" role="alert" hidden></p></div>
+        <p id="turn" class="d-turn" role="status" hidden></p>
+        <div class="lp-line"><div class="muted small" id="who">Đang nói</div><p id="ln" class="lp-text">…</p><p id="lnIpa" class="ipa-s"></p><p id="lnvi" class="lp-vi"></p><p id="perr" class="warn" role="alert" hidden></p></div>
         <div class="row center"><button class="btn ghost sm" id="stop">Tắt</button></div>`;
       $('#pp', body).addEventListener('click', player.toggle);
       $('#prev', body).addEventListener('click', player.prev);

@@ -2,11 +2,11 @@
 import { ipaLine } from '../ipa-sent.js';
 import { S, bump } from '../store.js';
 import { SCRIPTS } from '../data.js';
-import { esc, iconSay, micBtn, runMic, ICON, $ } from '../ui.js';
+import { esc, iconSay, micBtn, runMic, ICON, $, passed } from '../ui.js';
 import { speak, stopSpeak } from '../speech.js';
 import { SCENE, emo } from '../emoji.js';
 
-const av = (who, sc) => `<span class="av ${who}" aria-hidden="true">${who === 'you' ? 'Me' : esc(sc.them[0])}</span>`;
+const av = (who, sc) => `<span class="av ${who}" aria-hidden="true">${who === 'you' ? 'Tôi' : esc(sc.them[0])}</span>`;
 
 export function render(root, args) {
   const sc = SCRIPTS.find((s) => s.id === args[0]);
@@ -35,7 +35,7 @@ function renderScript(root, sc) {
 
   let runTok = 0;
   function drawRead() {
-    body.innerHTML = `<div class="row"><button class="btn" id="all">${ICON.play}<span>${playing ? 'Stop' : 'Nghe cả bài'}</span></button>
+    body.innerHTML = `<div class="row"><button class="btn" id="all">${ICON.play}<span>${playing ? 'Dừng' : 'Nghe cả bài'}</span></button>
       <label class="inline"><input type="checkbox" id="vi" ${showVi ? 'checked' : ''}> Hiện tiếng Việt</label></div>
       <div class="card mt"><ul class="dialog">${sc.lines.map(([who, en, vi], k) => `
         <li class="${who}" data-k="${k}"><div class="who">${av(who, sc)}${who === 'you' ? 'Bạn' : esc(sc.them)}</div>
@@ -44,7 +44,7 @@ function renderScript(root, sc) {
     $('#all', body).addEventListener('click', async () => {
       if (playing) { playing = false; stopSpeak(); drawRead(); return; }
       playing = true; drawRead();
-      const run = ++runTok; // bấm Stop rồi Nghe lại nhanh: vòng cũ tự dừng
+      const run = ++runTok; // bấm Dừng rồi Nghe lại nhanh: vòng cũ tự dừng
       for (let k = 0; k < sc.lines.length && playing && run === runTok; k++) {
         body.querySelectorAll('.dialog li').forEach((li) => li.classList.toggle('speaking', +li.dataset.k === k));
         await speak(sc.lines[k][1], { lang: voiceOf(sc.lines[k][0]) });
@@ -66,7 +66,7 @@ function renderScript(root, sc) {
     $('#hm', body).addEventListener('change', (e) => { hideMine = e.target.checked; drawRole(); });
     const box = $('#cur', body);
     if (!cur) {
-      box.innerHTML = '<div class="center"><h2 class="h3">Done!</h2><button class="btn" id="again">Try again</button></div>';
+      box.innerHTML = '<div class="center"><h2 class="h3">Xong!</h2><button class="btn" id="again">Làm lại</button></div>';
       $('#again', box).addEventListener('click', () => { step = 0; drawRole(); });
       return;
     }
@@ -75,19 +75,19 @@ function renderScript(root, sc) {
       box.innerHTML = `<div class="turn them"><div class="who">${av('them', sc)}${esc(sc.them)}</div>
         ${hideTheirs ? '<p class="muted">(Đang nói… nghe và hiểu ý chính)</p>' : `<p>${esc(en)}</p>${ipaLine(en)}`}
         <p class="muted small reveal" hidden>${esc(en)} — ${esc(vi)}</p>
-        <div class="row">${iconSay(en, { lang: sc.accent })}<button class="btn ghost sm" id="rev">Xem nghĩa</button><button class="btn" id="go">Next →</button></div></div>`;
+        <div class="row">${iconSay(en, { lang: sc.accent })}<button class="btn ghost sm" id="rev">Xem nghĩa</button><button class="btn" id="go">Tiếp →</button></div></div>`;
       speak(en, { lang: sc.accent });
       $('#rev', box).addEventListener('click', () => { $('.reveal', box).hidden = false; });
       $('#go', box).addEventListener('click', () => { step++; drawRole(); });
     } else {
       box.innerHTML = `<div class="turn you"><div class="who">${av('you', sc)}Lượt của bạn</div>
         ${hideMine ? `<p>${esc(vi)}</p><p class="muted small reveal" hidden>${esc(en)}</p>` : `<p class="sentence">${esc(en)}</p>${ipaLine(en)}<p class="muted small">${esc(vi)}</p>`}
-        <div class="row">${micBtn('Nói câu của bạn')}${iconSay(en)}${hideMine ? '<button class="btn ghost sm" id="rev">Xem câu mẫu</button>' : ''}<button class="btn ghost" id="go">Next →</button></div>
+        <div class="row">${micBtn('Nói câu của bạn')}${iconSay(en)}${hideMine ? '<button class="btn ghost sm" id="rev">Xem câu mẫu</button>' : ''}<button class="btn ghost" id="go">Tiếp →</button></div>
         <div id="out"></div></div>`;
       $('#rev', box)?.addEventListener('click', () => { $('.reveal', box).hidden = false; });
       $('[data-mic]', box).addEventListener('click', async (e) => {
         const r = await runMic(e.currentTarget, $('#out', box), en);
-        if (r && r.score >= 0.7) bump('shadow');
+        if (passed(r)) bump('shadow');
       });
       $('#go', box).addEventListener('click', () => { step++; drawRole(); });
     }

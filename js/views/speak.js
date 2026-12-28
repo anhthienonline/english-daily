@@ -3,7 +3,7 @@ import { ipaLine } from '../ipa-sent.js';
 import { bump } from '../store.js';
 import { PAIRS, TIPS } from '../data.js';
 import { SOURCES, pool } from '../pool.js';
-import { esc, sayBtn, micBtn, runMic, captureSpeech, micError, $, ICON } from '../ui.js';
+import { esc, sayBtn, micBtn, runMic, captureSpeech, micError, $, ICON, passed } from '../ui.js';
 import { speak, compare } from '../speech.js';
 import * as sounds from './sounds.js';
 import { renderMiss } from '../fix.js';
@@ -32,15 +32,15 @@ function renderShadow(body) {
     const [en, vi, lang] = list[i];
     box.innerHTML = `<div class="small muted">Câu ${i + 1} / ${list.length}</div>
       <div class="sentence">${esc(en)}</div>${ipaLine(en)}<div class="muted">${esc(vi)}</div>
-      <div class="row center mt">${sayBtn(en, { lang })}${sayBtn(en, { label: 'Slow', rate: 0.6, lang })}</div>
-      <button class="btn mic big-mic" data-mic>${ICON.mic}<span>Speak</span></button>
+      <div class="row center mt">${sayBtn(en, { lang })}${sayBtn(en, { label: 'Chậm', rate: 0.6, lang })}</div>
+      <button class="btn mic big-mic" data-mic>${ICON.mic}<span>Nói</span></button>
       <div id="out"></div>
-      <div class="row between mt"><button class="btn ghost sm" id="prev" aria-label="Câu trước">←</button><button class="btn sm" id="next">Next →</button></div>`;
+      <div class="row between mt"><button class="btn ghost sm" id="prev" aria-label="Câu trước">←</button><button class="btn sm" id="next">Tiếp →</button></div>`;
     speak(en, { lang });
     $('[data-mic]', box).addEventListener('click', async (e) => {
-      const key = src + i; // câu lúc bấm (lỡ bấm Next trong lúc nghe thì không tính nhầm câu mới)
+      const key = src + i; // câu lúc bấm (lỡ bấm Tiếp trong lúc nghe thì không tính nhầm câu mới)
       const r = await runMic(e.currentTarget, $('#out', box), en, { lang });
-      if (r && r.score >= 0.7 && !counted.has(key)) { counted.add(key); bump('shadow'); }
+      if (passed(r) && !counted.has(key)) { counted.add(key); bump('shadow'); }
     });
     $('#prev', box).addEventListener('click', () => { i = (i - 1 + list.length) % list.length; draw(); });
     $('#next', box).addEventListener('click', () => { i = (i + 1) % list.length; draw(); });
@@ -61,7 +61,7 @@ function renderPairs(body) {
     <div class="grid2">${PAIRS.map(([a, ia, b, ib, tip], k) => `
       <div class="card pair">
         ${[[a, ia], [b, ib]].map(([w, ipa]) => `<div class="row between nowrap"><div><b class="big">${esc(w)}</b> <span class="ipa sm">${esc(ipa)}</span></div>
-          <div class="row nowrap">${sayBtn(w, { label: '' })}<button class="btn mic sm" data-pm="${k}" data-w="${esc(w)}" aria-label="Nói ${esc(w)}">${ICON.mic}<span>Speak</span></button></div></div>`).join('')}
+          <div class="row nowrap">${sayBtn(w, { label: '' })}<button class="btn mic sm" data-pm="${k}" data-w="${esc(w)}" aria-label="Nói ${esc(w)}">${ICON.mic}<span>Nói</span></button></div></div>`).join('')}
         <p class="muted small">${esc(tip)}</p><div class="pout small" id="pout${k}"></div>
       </div>`).join('')}</div>`;
 

@@ -1,0 +1,36 @@
+/* Các trang luyện tập: điều chỉnh sau đợt review UI/UX (12/2026). */
+
+/* Kết quả nói: điểm lên đầu, nút "Nói lại câu" bên cạnh */
+.result .score-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 6px; }
+.result .diff { margin: 4px 0 6px; }
+
+/* Âm khó */
+.badge.good { color: var(--good); border-color: var(--good); background: var(--good-soft); }
+.ear-wrong { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 8px; }
+.ear-wrong li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; justify-content: center; }
+.tile-pic:has(.emo + .emo) { white-space: nowrap; font-size: 1.8rem; }
+
+/* Chuẩn bị họp: loại họp là hàng chip cuộn ngang, câu tiếng Anh hiện ngay màn đầu */
+.pp-intro { margin: 0 0 10px; }
+.pp-chips { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 6px; margin: 0 0 8px; scrollbar-width: thin; }
+.pp-chip { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: .9rem; cursor: pointer; white-space: nowrap; }
+.pp-chip .emo { width: 1.2em; height: 1.2em; }
+.pp-chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.pp-bar2 { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 8px 0; margin-bottom: 8px; background: var(--bg); }
+.pp-bar2 .pp-mini { flex: 1; min-width: 40px; margin: 0; }
+.pp-bar2 .pp-clock { margin: 0; }
+.pp-item .pp-en { font-size: 1.1rem; margin-bottom: 2px; }
+.pp-act { margin-top: 8px; }
+
+/* Nghe hằng ngày: lượt nói ngay dưới nút phát */
+.d-turn { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); font-weight: 600; text-align: center; }
+details.opts-more { margin: 10px 0; }
+details.opts-more > summary { cursor: pointer; color: var(--accent); font-weight: 500; padding: 6px 0; }
+
+/* Chép chính tả: xong 5 câu */
+.dict-done { text-align: center; border-color: var(--good); background: var(--good-soft); }
+
+/* Video: dưới 1000px, cho khung video dính ở trên cả khi cuộn xuống lời thoại
+   (.vleft là khối bao quanh nên trước đây video trôi mất khi qua hết khối đó). */
+@media (max-width: 999px) { .vleft { display: contents; } }
+.vmore { margin: 4px 0 0; }

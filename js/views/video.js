@@ -1,7 +1,7 @@
 // Video luyện nghe: phim ngắn VOA "Let's Learn English" + lời thoại theo câu, lặp câu, nói theo, câu hỏi.
 import { S, save, bump, recordScore, addMyWord } from '../store.js';
 import { fillIpa } from '../ipa.js';
-import { esc, $, ICON, runMic } from '../ui.js';
+import { esc, $, ICON, runMic, passed } from '../ui.js';
 import { generate } from '../gemini.js';
 import * as player from '../player.js';
 import { ipaLine } from '../ipa-sent.js';
@@ -48,7 +48,7 @@ function openVideo(v, play = true) {
 }
 
 function renderList(root, V) {
-  root.innerHTML = `<h1>Videos</h1>
+  root.innerHTML = `<h1>Video</h1>
     <p class="muted">Phim ngắn về Anna đi làm ở Washington. Nói chậm, rõ.</p>
     <div class="vmodes">
       <a class="btn block" href="#video/listen">${HEAD}<span>Chỉ nghe · vừa làm việc</span></a>
@@ -73,20 +73,22 @@ function renderPlayer(root, v, V) {
   const L = v.lines;
   const LV = VI?.[v.id] || [];
   let loop = false, stopAt = null, cur = -1, raf = 0, maxT = 0, lineI = -1; // lineI: câu đang phát riêng (để dừng / lặp)
-  root.innerHTML = `<a href="#video" class="back">← Videos</a>
+  root.innerHTML = `<a href="#video" class="back">← Video</a>
     <h1>${esc(v.title)}</h1>
     <div class="vgrid"><div class="vleft"><div class="vwrap"><video id="v" src="${esc(v.mp4)}" controls playsinline preload="metadata"></video></div>
     <div class="vbar">
       <label class="inline small">Tốc độ <select id="rate"><option value="1.5">1.5×</option><option value="1.25">1.25×</option><option value="1">1×</option><option value="0.85">0.85×</option><option value="0.75">0.75×</option><option value="0.6">0.6×</option></select></label>
+      <label class="inline small"><input type="checkbox" id="vi" ${viOn() ? 'checked' : ''}> Tiếng Việt</label>
+      <label class="inline small" title="Chữ bị làm mờ, nghe xong câu nào mới hiện câu đó"><input type="checkbox" id="guess" ${S().settings.videoGuess ? 'checked' : ''}> Che chữ (nghe trước)</label>
+    </div>
+    <details class="opts-more vmore"><summary class="small">Tùy chỉnh</summary><div class="vbar">
       <label class="inline small"><input type="checkbox" id="loop"> Lặp câu</label>
       <label class="inline small"><input type="checkbox" id="auto"> Tự phát bài tiếp</label>
-      <label class="inline small"><input type="checkbox" id="vi" ${viOn() ? 'checked' : ''}> Tiếng Việt</label>
-      <label class="inline small" title="Chữ bị làm mờ, nghe xong câu nào mới hiện câu đó"><input type="checkbox" id="guess" ${S().settings.videoGuess ? 'checked' : ''}> Nghe trước</label>
-    </div>
+    </div></details>
     <p class="vtip small muted" id="tip">Bấm vào câu để nghe lại. Câu đang dừng: bấm vào từ để lưu vào Vocabulary.</p></div>
     <div class="card tx-card" tabindex="0" role="region" aria-label="Lời thoại"><ol class="tx${viOn() ? ' show-vi' : ''}${S().settings.videoGuess ? ' guess' : ''}" id="tx">${L.map(([s, , t], i) => `
-      <li data-i="${i}"><button class="tx-time" data-go="${i}" aria-label="Phát câu ${i + 1}">${fmt(s)}</button>
-        <div class="tx-body"><div class="tx-s" tabindex="0" role="button" aria-label="Phát câu ${i + 1}">${t.split(/(\s+)/).map((w) => (w.trim() ? `<span class="w">${esc(w)}</span>` : w)).join('')}</div>${ipaLine(t)}${LV[i] ? `<div class="tx-vi">${esc(LV[i])}</div>` : ''}</div>
+      <li data-i="${i}"><button class="tx-time" data-go="${i}" aria-label="${fmt(s)} — phát câu ${i + 1}">${fmt(s)}</button>
+        <div class="tx-body"><div class="tx-s" tabindex="0" role="button">${t.split(/(\s+)/).map((w) => (w.trim() ? `<span class="w">${esc(w)}</span>` : w)).join('')}</div>${ipaLine(t)}${LV[i] ? `<div class="tx-vi">${esc(LV[i])}</div>` : ''}</div>
         <div class="tx-a"><button class="icon-btn" data-go="${i}" aria-label="Nghe câu này">${ICON.play}</button><button class="icon-btn mic" data-mic="${i}" aria-label="Nói theo câu này">${ICON.mic}</button><button class="icon-btn tr" data-tr="${i}" aria-label="Dịch câu này">VI</button></div><div class="tx-out"></div></li>`).join('')}</ol></div></div>
     <h2>Câu hỏi</h2><div class="card" id="quiz"></div>
     <p class="small muted">Video không chạy? <a href="${esc(v.page)}" target="_blank" rel="noopener">Mở trên trang VOA</a></p>`;
@@ -122,7 +124,7 @@ function renderPlayer(root, v, V) {
   vid.addEventListener('error', () => { $('#tip', root).innerHTML = `<span class="warn">Không tải được video. <a href="${esc(v.page)}" target="_blank" rel="noopener">Mở trên trang VOA</a></span>`; });
 
   $('#vi', root).addEventListener('change', (e) => { S().settings.videoVi = e.target.checked; save(); tx.classList.toggle('show-vi', e.target.checked); });
-  // Nghe trước: chữ mờ cho tới khi nghe xong câu đó (hoặc bấm vào câu).
+  // Che chữ (nghe trước): chữ mờ cho tới khi nghe xong câu đó (hoặc bấm vào câu).
   $('#guess', root).addEventListener('change', (e) => { S().settings.videoGuess = e.target.checked; save(); tx.classList.toggle('guess', e.target.checked); });
   tx.addEventListener('click', (e) => { const li = e.target.closest('.tx-body')?.closest('li'); if (li && tx.classList.contains('guess') && !li.classList.contains('seen')) { li.classList.add('seen'); e.stopPropagation(); } }, true);
   $('#loop', root).addEventListener('change', (e) => { loop = e.target.checked; if (loop && cur >= 0) { lineI = cur; stopAt = L[cur][1] + 0.15; } });
@@ -131,7 +133,7 @@ function renderPlayer(root, v, V) {
   function highlight(i) {
     if (i === cur) return;
     items[cur]?.classList.remove('on');
-    items[cur]?.classList.add('seen'); // nghe xong câu này → hiện chữ (chế độ Nghe trước)
+    items[cur]?.classList.add('seen'); // nghe xong câu này → hiện chữ (chế độ Che chữ)
     cur = i;
     const li = items[i];
     if (!li) return;
@@ -190,7 +192,7 @@ function renderPlayer(root, v, V) {
       e.stopPropagation();
       vid.pause();
       const res = await runMic(mic, out, text, { lang: 'en-US' });
-      if (res && res.score >= 0.7) bump('shadow');
+      if (passed(res)) bump('shadow');
       return;
     }
     if (e.target.closest('[data-tr]')) return translate(i, out);
@@ -255,7 +257,7 @@ function renderPlayer(root, v, V) {
         const n = picked.filter((x, i) => x === v.quiz[i].a).length;
         r.quiz = n; save();
         recordScore('listen', n / v.quiz.length);
-        $('#qres', qbox).innerHTML = `<p class="mt"><b>Đúng ${n}/${v.quiz.length}.</b> ${n === v.quiz.length ? 'Tuyệt vời!' : 'Xem lại đoạn có câu trả lời rồi làm lại.'}</p><button class="btn ghost sm" id="qagain">Try again</button>`;
+        $('#qres', qbox).innerHTML = `<p class="mt"><b>Đúng ${n}/${v.quiz.length}.</b> ${n === v.quiz.length ? 'Tuyệt vời!' : 'Xem lại đoạn có câu trả lời rồi làm lại.'}</p><button class="btn ghost sm" id="qagain">Làm lại</button>`;
         $('#qagain', qbox).addEventListener('click', () => { qbox.removeEventListener('click', onPick); drawQuiz(); });
       }
     });
@@ -270,7 +272,7 @@ function renderPlayer(root, v, V) {
 // ---------------- Chỉ nghe (vừa nghe vừa làm việc) ----------------
 function renderListen(root) {
   const c = S().settings.listen || { level: 0, rep: 1 };
-  root.innerHTML = `<a href="#video" class="back">← Videos</a>
+  root.innerHTML = `<a href="#video" class="back">← Video</a>
     <h1>Chỉ nghe</h1>
     <p class="muted">Nghe hội thoại liên tục trong lúc làm việc khác. Khoá màn hình hoặc chuyển trang vẫn nghe.</p>
     <div class="card lp">
