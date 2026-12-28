@@ -1,3 +1,4 @@
+import { cleanState } from './clean.js';
 // Gộp dữ liệu học của 2 máy (bản trên máy + bản trên mạng) mà không mất gì.
 const plain = (o) => o && typeof o === 'object' && !Array.isArray(o);
 
@@ -35,10 +36,11 @@ function mergeCards(a = {}, b = {}) {
   return out;
 }
 
+const stable = (x) => JSON.stringify(x, Object.keys(x).sort()); // cùng nội dung, khác thứ tự khoá vẫn là một
 const listUnion = (a = [], b = []) => {
   const seen = new Set(), out = [];
-  for (const x of [...b, ...a]) { const k = JSON.stringify(x); if (!seen.has(k)) { seen.add(k); out.push(x); } }
-  return out;
+  for (const x of [...b, ...a]) { const k = stable(x); if (!seen.has(k)) { seen.add(k); out.push(x); } }
+  return out.sort((x, y) => String(x.date || '').localeCompare(String(y.date || ''))); // theo ngày (cũ → mới)
 };
 
 function mergeWords(a, b, removed) {
@@ -80,6 +82,7 @@ function mergeMiss(a = {}, b = {}) {
 
 export function mergeState(local, remote) {
   if (!plain(remote)) return local;
+  local = cleanState(local); remote = cleanState(remote); // bỏ mục hỏng trước khi gộp
   // Phần nào sửa sau thì lấy bản đó (máy mới chưa sửa gì có thời gian = 0, không đè máy cũ).
   const newer = (local.settingsT || 0) >= (remote.settingsT || 0) ? local : remote;
   const newerProf = (local.profile?.t || 0) >= (remote.profile?.t || 0) ? local.profile : remote.profile;

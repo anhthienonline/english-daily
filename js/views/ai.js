@@ -6,7 +6,7 @@ import { esc, iconSay, ICON, captureSpeech, $ } from '../ui.js';
 import { speak } from '../speech.js';
 import { generate } from '../gemini.js';
 
-let chat = null; // { sc, msgs: [{ role, text, hidden, data, fb }] }
+let chat = null, redraw = null; // { sc, msgs: [{ role, text, hidden, data, fb }] }
 
 export function render(root, args) {
   const tab = args[0] === 'write' ? 'write' : '';
@@ -64,7 +64,7 @@ function renderRoleplay(body) {
     }));
     return;
   }
-  let busy = false, error = '';
+  let error = '';
   body.innerHTML = `<div class="row between"><h2 class="m0">${esc(chat.sc.title)}</h2>
       <div class="row"><label class="inline small"><input type="checkbox" id="auto" ${S().settings.autoSpeakAI ? 'checked' : ''}> Tự đọc câu AI</label>
       <button class="btn ghost sm" id="restart">Try again</button><button class="btn ghost sm" id="change">Đổi tình huống</button></div></div>
@@ -86,7 +86,7 @@ function renderRoleplay(body) {
           ${d.reply_vi ? `<details><summary class="small muted">Dịch</summary><div class="small muted">${esc(d.reply_vi)}</div></details>` : ''}</div>`;
       }
       return `<div class="bubble me">${esc(m.text)}</div>${m.fb ? fbHTML(m.fb) : ''}`;
-    }).join('') + (busy ? '<div class="bubble ai muted">Đang trả lời…</div>' : '');
+    }).join('') + (chat.busy ? '<div class="bubble ai muted">Đang trả lời…</div>' : '');
     log.scrollTop = log.scrollHeight;
     const last = [...chat.msgs].reverse().find((m) => m.role === 'model');
     $('#sug', body).innerHTML = last?.data?.suggest ? `<button class="chip" id="usesug" title="Bấm để dùng câu này">Gợi ý: ${esc(last.data.suggest)}</button>` : '';
@@ -105,8 +105,8 @@ function renderRoleplay(body) {
     await send();
   }
   async function send() {
-    busy = true; error = ''; drawLog();
     const thisChat = chat;
+    thisChat.busy = true; error = ''; drawLog();
     try {
       const msgs = thisChat.msgs.map((m) => ({ role: m.role, text: m.role === 'model' ? (m.raw || m.text) : m.text }));
       const d = await generate({ system: ROLE_SYSTEM(thisChat.sc), messages: msgs });
@@ -118,14 +118,14 @@ function renderRoleplay(body) {
     } catch (e) {
       error = e.message;
     } finally {
-      busy = false;
-      if (body.isConnected) drawLog();
+      thisChat.busy = false;
+      if (chat === thisChat) redraw?.(); // vẽ ở trang đang mở (kể cả khi đã rời đi rồi quay lại)
     }
   }
   $('#form', body).addEventListener('submit', (e) => {
     e.preventDefault();
     const t = input.value.trim();
-    if (!t || busy) return;
+    if (!t || chat.busy) return;
     input.value = '';
     sendMsg(t);
   });
@@ -134,11 +134,12 @@ function renderRoleplay(body) {
     if (alts?.length) { input.value = alts[0]; input.focus(); }
   });
   $('#auto', body).addEventListener('change', (e) => { S().settings.autoSpeakAI = e.target.checked; save(); });
-  $('#restart', body).addEventListener('click', () => { chat.msgs = chat.msgs.slice(0, 1); renderRoleplay(body); });
+  $('#restart', body).addEventListener('click', () => { chat = { sc: chat.sc, msgs: chat.msgs.slice(0, 1) }; renderRoleplay(body); });
   $('#change', body).addEventListener('click', () => { chat = null; renderRoleplay(body); });
+  redraw = () => { if (log.isConnected) drawLog(); };
   drawLog();
   input.focus();
-  if (!chat.msgs.some((m) => m.role === 'model')) send(); // AI mở đầu cuộc hội thoại
+  if (!chat.msgs.some((m) => m.role === 'model') && !chat.busy) send(); // AI mở đầu cuộc hội thoại
 }
 
 const WRITE_MODES = {
@@ -177,7 +178,7 @@ function renderWrite(body) {
   const m = WRITE_MODES[writeMode];
   body.innerHTML = `<div class="tabs sub">${Object.entries(WRITE_MODES).map(([id, x]) => `<button class="tab ${id === writeMode ? 'on' : ''}" data-wm="${id}">${esc(x.label)}</button>`).join('')}</div>
     <p class="muted small">${esc(m.hint)}</p>
-    <textarea id="win" rows="4"></textarea>
+    <textarea id="win" rows="4" aria-label="Nội dung gửi cho AI"></textarea>
     <div class="row"><button class="btn" id="go">Gửi cho AI</button></div>
     <div id="wout"></div>`;
   body.querySelectorAll('[data-wm]').forEach((b) => b.addEventListener('click', () => { writeMode = b.dataset.wm; renderWrite(body); }));

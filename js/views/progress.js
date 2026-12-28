@@ -368,14 +368,18 @@ function renderRecord(body) {
     $('#list', body).innerHTML = recs.length ? `<h2>Tất cả bản ghi</h2>${recs.slice().reverse().map((r) => item(r)).join('')}` : '<p class="muted">Chưa có bản ghi nào.</p>';
   }
 
+  let opening = false;
   async function start() {
+    if (opening) return; // bấm 2 lần trong lúc chờ quyền micro: chỉ mở 1 lần
+    opening = true; btn.disabled = true;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (!btn.isConnected) { stream.getTracks().forEach((t) => t.stop()); return; } // đã rời trang: tắt mic
       media = new MediaRecorder(stream);
     } catch (e) {
       $('#rerr', body).innerHTML = `<p class="warn">${esc(micError(e.name === 'NotAllowedError' ? 'not-allowed' : 'audio-capture'))}</p>`;
       return;
-    }
+    } finally { opening = false; btn.disabled = false; }
     chunks = [];
     media.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
     media.onstop = async () => {
@@ -389,7 +393,9 @@ function renderRecord(body) {
     media.start();
     started = Date.now();
     btn.classList.add('rec'); btn.querySelector('span').textContent = 'Stop';
+    clearInterval(timer);
     timer = setInterval(() => {
+      if (!btn.isConnected) { stop(); return; } // rời trang thì dừng ghi, tắt mic
       const s = Math.floor((Date.now() - started) / 1000);
       $('#time', body).textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} / 1:30`;
       if (s >= 90) stop();

@@ -57,7 +57,7 @@ function renderLesson(root, L) {
     const alts = await captureSpeech(btn, out);
     if (!alts) return;
     if (!alts.length) { out.innerHTML = `<span class="warn">${micError('no-speech')}</span>`; return; }
-    const ok = alts.some((a) => compare(w, a).score === 1);
+    const ok = alts.some((a) => compare(w, a).tokens.every((t) => t.ok)); // nghe ra đúng từ (nói thêm từ khác vẫn tính)
     out.innerHTML = ok ? `<span class="good-text">${ICON.check} Rõ!</span>` : `<span class="bad-text">App nghe thành “${esc(alts[0])}”</span>`;
     if (ok) markSaid('w' + i);
   }));

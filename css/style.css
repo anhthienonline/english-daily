@@ -56,7 +56,9 @@ code { background: var(--accent-soft); padding: 0 .3em; border-radius: 4px; }
   h1 { font-size: 1.4rem; }
 }
 
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 14px; overflow-wrap: break-word; }
+/* Chữ người dùng nhập (từ, câu ví dụ) có thể là một chuỗi rất dài không dấu cách: cho xuống dòng, không tràn trang. */
+.w-main, .example, .sentence, .flash .word, .flash b, .pick li, .bubble { overflow-wrap: anywhere; min-width: 0; }
 .card.center, .center { text-align: center; }
 .grid2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 @media (min-width: 640px) { .grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
@@ -157,6 +159,7 @@ label.inline { display: inline-flex; gap: 8px; align-items: center; }
 .result { margin-top: 14px; padding: 12px 14px; background: var(--bg); border-radius: 8px; text-align: left; }
 .diff { font-size: 1.15rem; line-height: 1.9; }
 .diff .hit { color: var(--good); font-weight: 600; }
+.diff .free { color: var(--muted); font-style: italic; }
 .diff .miss { color: var(--bad); font-weight: 600; text-decoration: underline wavy; text-underline-offset: 4px; }
 .diff button.miss { font: inherit; font-weight: 600; background: none; border: 0; padding: 0 2px; cursor: pointer; border-radius: 4px; }
 .diff button.miss:hover, .diff button.miss[aria-expanded="true"] { background: var(--bad-soft); }
@@ -213,7 +216,7 @@ table.list td { padding: 10px; border-top: 1px solid var(--line); vertical-align
 .week { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: .92rem; }
 .week ul { margin: 6px 0; padding-left: 1.1rem; }
 .week.current { border-color: var(--accent); background: var(--accent-soft); }
-.week.past { opacity: .7; }
+.week.past { background: var(--bg); }
 
 /* ---------- Tiến bộ ---------- */
 .callout { border-color: var(--accent); background: var(--accent-soft); }
@@ -579,7 +582,7 @@ body:has(#mini:not([hidden])) #main { padding-bottom: calc(160px + env(safe-area
 .lp-vi:empty { display: none; }
 
 /* Thêm nhanh từ: bôi đen một từ ở bất kỳ đâu */
-#qa-btn { position: fixed; z-index: 60; padding: 8px 14px; border: 0; border-radius: 999px; background: var(--accent); color: #fff; font-family: inherit; font-weight: 600; font-size: .95rem; line-height: 1.2; box-shadow: 0 4px 14px rgba(0,0,0,.25); cursor: pointer; white-space: nowrap; }
+#qa-btn { position: fixed; z-index: 60; padding: 8px 14px; border: 0; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-family: inherit; font-weight: 600; font-size: .95rem; line-height: 1.2; box-shadow: 0 4px 14px rgba(0,0,0,.25); cursor: pointer; white-space: nowrap; }
 #qa-btn[hidden], #qa[hidden] { display: none; }
 #qa { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 16px; }
 .qa-back { position: absolute; inset: 0; background: rgba(0,0,0,.45); }

@@ -56,7 +56,8 @@ export function render(root, args) {
 
 function renderSession(body) {
   const onKey = (e) => {
-    if (e.target.matches('input, textarea, select')) return;
+    // Không bắt phím khi đang gõ, đang ở nút / link (Enter, Space là của nút đó) hay khi hộp thoại đang mở.
+    if (e.target.matches('input, textarea, select, button, a, [contenteditable]') || document.querySelector('[role="dialog"]:not([hidden])')) return;
     const item = queue[pos];
     if (!item) return;
     if (e.code === 'Space') { e.preventDefault(); if (item.kind === 'review' && !revealed) { revealed = true; draw(); } else speak(item.c.en); }
@@ -145,7 +146,7 @@ function renderList(body, mine = false) {
     const s = cards[idOf(c)];
     if (!s) return '';
     if (s.due <= t) return '<span class="badge review">Review</span>';
-    return `<span class="lvl" title="Mức nhớ ${s.box}/7" aria-label="Mức nhớ ${s.box}/7">${Array.from({ length: 7 }, (_, k) => `<i class="${k < s.box ? 'on' : ''}"></i>`).join('')}</span>`;
+    return `<span class="lvl" role="img" title="Mức nhớ ${s.box}/7" aria-label="Mức nhớ ${s.box}/7">${Array.from({ length: 7 }, (_, k) => `<i class="${k < s.box ? 'on' : ''}"></i>`).join('')}</span>`;
   }
   function draw() {
     let list = allCards().filter((c) => (!deck || c.deck === deck) && (!q || (c.en + ' ' + c.vi).toLowerCase().includes(q)));
@@ -180,7 +181,12 @@ function renderList(body, mine = false) {
     const f = new FormData(e.target);
     const en = f.get('en').trim(), vi = f.get('vi').trim(), ex = f.get('ex').trim();
     if (!en || !vi) return;
-    addMyWord({ en, vi, ex });
+    if (!addMyWord({ en, vi, ex })) { // đã có: giữ nguyên chữ đã gõ, báo cho người dùng
+      const msg = $('#addMsg', body) || e.target.insertAdjacentElement('afterend', Object.assign(document.createElement('p'), { id: 'addMsg', className: 'warn' }));
+      msg.textContent = `“${en}” đã có trong Từ của tôi.`;
+      return;
+    }
+    $('#addMsg', body)?.remove();
     e.target.reset(); draw(); syncCount(); fillIpa(draw);
   });
   const syncCount = () => { const t = document.querySelector('.tabs a[href="#vocab/mine"]'); if (t) t.textContent = `Từ của tôi (${S().myWords.length})`; };
@@ -220,7 +226,10 @@ Return JSON only: {"words": [{"en": "word or phrase", "vi": "short Vietnamese me
         messages: [{ role: 'user', text: text.slice(0, 4000) }], temperature: 0.2,
       });
       const k = known();
-      const list = (d.words || []).filter((w) => w?.en && w?.vi).map((w) => ({ ...w, have: k.has(String(w.en).toLowerCase()) }));
+      if (!Array.isArray(d.words)) throw new Error('AI trả lời không đúng dạng. Bấm tìm lại nhé.');
+      const str = (x) => (typeof x === 'string' ? x.trim() : '');
+      const list = d.words.filter((w) => w && str(w.en) && str(w.vi))
+        .map((w) => ({ en: str(w.en), vi: str(w.vi), ex: str(w.ex), exVi: str(w.exVi), ipa: str(w.ipa), have: k.has(str(w.en).toLowerCase()) }));
       if (!body.isConnected) return;
       if (!list.length) { res.innerHTML = '<p class="muted">Không tìm thấy từ nào khó. Bạn hiểu hết rồi!</p>'; return; }
       res.innerHTML = `<div class="card"><h2 class="h3 m0">Chọn từ muốn học</h2>
@@ -229,6 +238,7 @@ Return JSON only: {"words": [{"en": "word or phrase", "vi": "short Vietnamese me
         <div class="row mt"><button class="btn" id="add">Thêm vào thẻ ôn</button><a class="btn ghost" href="#vocab">Học ngay</a></div><div id="added"></div></div>`;
       $('#add', res).addEventListener('click', () => {
         const picked = [...res.querySelectorAll('input[data-i]:checked')].map((c) => list[+c.dataset.i]);
+        if (!picked.length) return; // đã thêm rồi: giữ thông báo cũ
         let n = 0;
         for (const w of picked) {
           if (addMyWord({ en: w.en, vi: w.vi, ex: w.ex || '', exVi: w.exVi || '', ...(w.ipa ? { ipa: String(w.ipa) } : {}) })) n++;

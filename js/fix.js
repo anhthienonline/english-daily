@@ -1,7 +1,7 @@
 // Sửa phát âm từng từ: bấm từ đỏ sau khi nói → phiên âm, nghe chậm, lỗi hay gặp, nói lại.
 // Từ app chưa nghe rõ được ghi vào S().miss để ôn ở trang "Từ hay nói sai" (#speak/miss).
 import { ipaLine } from './ipa-sent.js';
-import { S, save, bump } from './store.js';
+import { S, save } from './store.js';
 import { SOUNDS } from './sounds.js';
 import { esc, iconSay, sayBtn, captureSpeech, micError, $, ICON } from './ui.js';
 import { compare } from './speech.js';
@@ -31,7 +31,8 @@ export function hints(word) {
 
 // Ghi kết quả một lần nói: từ trượt +1, từ đã có trong danh sách mà nói đúng thì tính 1 lần đúng.
 export function logResult(tokens) {
-  const m = (S().miss ||= {});
+  let m = S().miss;
+  if (!m || typeof m !== 'object') m = S().miss = {};
   let ch = false;
   for (const t of tokens) {
     const w = normW(t.w);
@@ -56,10 +57,9 @@ async function tryWord(btn, out, word) {
   const alts = await captureSpeech(btn, out);
   if (!alts) return null;
   if (!alts.length) { out.innerHTML = `<span class="warn">${micError('no-speech')}</span>`; return null; }
-  const ok = alts.some((a) => compare(word, a).score === 1);
+  const ok = alts.some((a) => compare(word, a).tokens.every((t) => t.ok));
   out.innerHTML = ok ? `<span class="good-text">${ICON.check} Đúng rồi!</span>` : `<span class="bad-text">App nghe: “${esc(alts[0])}”. Nghe bản chậm rồi thử lại.</span>`;
   logResult([{ w: word, ok }]);
-  if (ok) bump('shadow');
   return ok;
 }
 
@@ -81,7 +81,7 @@ document.addEventListener('click', (e) => {
 // Trang ôn: các từ app chưa nghe rõ, sai nhiều xếp trước. Nói đúng 2 lần là xong.
 export function renderMiss(body) {
   const m = S().miss || {};
-  const all = Object.entries(m);
+  const all = Object.entries(m).filter(([, v]) => v && typeof v === 'object' && v.n > 0);
   const todo = all.filter(([, v]) => (v.ok || 0) < 2).sort((a, b) => b[1].n - a[1].n || b[1].t - a[1].t).slice(0, 40);
   const done = all.length - all.filter(([, v]) => (v.ok || 0) < 2).length;
   // Âm hay sai nhất (tính theo số lần sai của các từ chưa sửa xong).
@@ -92,7 +92,7 @@ export function renderMiss(body) {
     ${top.length ? `<div class="card"><h2 class="h3">Âm bạn hay sai</h2><p class="muted small">Làm bài Âm khó tương ứng trước, rồi quay lại ôn từ.</p>
       <div class="row">${top.map(([id, n]) => `<a class="btn ghost sm" href="#speak/sounds/${id}">${esc(TITLE[id])} <span class="badge">${n}</span></a>`).join('')}</div></div>` : ''}
     ${todo.length ? `<ul class="miss-list">${todo.map(([w, v], i) => `<li class="card">
-        <div class="row fx-head"><b class="fx-w">${esc(w)}</b>${ipaLine(w, 'span')}${iconSay(w)}${sayBtn(w, { label: 'Chậm', rate: 0.5 })}<span class="muted small">sai ${v.n} lần${v.ok ? ` · đúng ${v.ok}/2` : ''}</span></div>
+        <div class="row fx-head"><b class="fx-w">${esc(w)}</b>${ipaLine(w, 'span')}${iconSay(w)}${sayBtn(w, { label: 'Chậm', rate: 0.5 })}<span class="muted small" id="mwl${i}">sai ${v.n} lần${v.ok ? ` · đúng ${v.ok}/2` : ''}</span></div>
         <details><summary class="small">Cách sửa</summary>${hintHTML(w)}</details>
         <div class="row"><button type="button" class="btn mic sm" data-mw="${i}">${ICON.mic}<span>Nói</span></button><span class="fx-out small" id="mw${i}" aria-live="polite"></span></div></li>`).join('')}</ul>`
       : '<div class="card"><p class="m0">Chưa có từ nào cần ôn. Khi luyện nói (Nhại theo, Vocabulary, Chuẩn bị họp…), từ bị đỏ sẽ được ghi vào đây.</p></div>'}
@@ -100,6 +100,7 @@ export function renderMiss(body) {
   body.querySelectorAll('[data-mw]').forEach((btn) => btn.addEventListener('click', async () => {
     const i = +btn.dataset.mw, [w] = todo[i];
     const ok = await tryWord(btn, $(`#mw${i}`, body), w);
+    const cur = S().miss[w]; if (cur) $(`#mwl${i}`, body).textContent = `sai ${cur.n} lần${cur.ok ? ` · đúng ${Math.min(2, cur.ok)}/2` : ''}`;
     if (ok && (S().miss[w]?.ok || 0) >= 2) { const li = btn.closest('li'); li.classList.add('fx-done'); $(`#mw${i}`, body).innerHTML = `<span class="good-text">${ICON.check} Xong từ này!</span>`; }
   }));
 }

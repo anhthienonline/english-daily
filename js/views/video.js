@@ -72,7 +72,7 @@ function renderPlayer(root, v, V) {
   const r = rec(v.id);
   const L = v.lines;
   const LV = VI?.[v.id] || [];
-  let loop = false, stopAt = null, cur = -1, raf = 0, maxT = 0;
+  let loop = false, stopAt = null, cur = -1, raf = 0, maxT = 0, lineI = -1; // lineI: câu đang phát riêng (để dừng / lặp)
   root.innerHTML = `<a href="#video" class="back">← Videos</a>
     <h1>${esc(v.title)}</h1>
     <div class="vgrid"><div class="vleft"><div class="vwrap"><video id="v" src="${esc(v.mp4)}" controls playsinline preload="metadata"></video></div>
@@ -86,7 +86,7 @@ function renderPlayer(root, v, V) {
     <p class="vtip small muted" id="tip">Bấm vào câu để nghe lại. Câu đang dừng: bấm vào từ để lưu vào Vocabulary.</p></div>
     <div class="card tx-card" tabindex="0" role="region" aria-label="Lời thoại"><ol class="tx${viOn() ? ' show-vi' : ''}${S().settings.videoGuess ? ' guess' : ''}" id="tx">${L.map(([s, , t], i) => `
       <li data-i="${i}"><button class="tx-time" data-go="${i}" aria-label="Phát câu ${i + 1}">${fmt(s)}</button>
-        <div class="tx-body"><div class="tx-s">${t.split(/(\s+)/).map((w) => (w.trim() ? `<span class="w">${esc(w)}</span>` : w)).join('')}</div>${ipaLine(t)}${LV[i] ? `<div class="tx-vi">${esc(LV[i])}</div>` : ''}</div>
+        <div class="tx-body"><div class="tx-s" tabindex="0" role="button" aria-label="Phát câu ${i + 1}">${t.split(/(\s+)/).map((w) => (w.trim() ? `<span class="w">${esc(w)}</span>` : w)).join('')}</div>${ipaLine(t)}${LV[i] ? `<div class="tx-vi">${esc(LV[i])}</div>` : ''}</div>
         <div class="tx-a"><button class="icon-btn" data-go="${i}" aria-label="Nghe câu này">${ICON.play}</button><button class="icon-btn mic" data-mic="${i}" aria-label="Nói theo câu này">${ICON.mic}</button><button class="icon-btn tr" data-tr="${i}" aria-label="Dịch câu này">VI</button></div><div class="tx-out"></div></li>`).join('')}</ol></div></div>
     <h2>Câu hỏi</h2><div class="card" id="quiz"></div>
     <p class="small muted">Video không chạy? <a href="${esc(v.page)}" target="_blank" rel="noopener">Mở trên trang VOA</a></p>`;
@@ -125,7 +125,7 @@ function renderPlayer(root, v, V) {
   // Nghe trước: chữ mờ cho tới khi nghe xong câu đó (hoặc bấm vào câu).
   $('#guess', root).addEventListener('change', (e) => { S().settings.videoGuess = e.target.checked; save(); tx.classList.toggle('guess', e.target.checked); });
   tx.addEventListener('click', (e) => { const li = e.target.closest('.tx-body')?.closest('li'); if (li && tx.classList.contains('guess') && !li.classList.contains('seen')) { li.classList.add('seen'); e.stopPropagation(); } }, true);
-  $('#loop', root).addEventListener('change', (e) => { loop = e.target.checked; if (loop && cur >= 0) stopAt = L[cur][1]; });
+  $('#loop', root).addEventListener('change', (e) => { loop = e.target.checked; if (loop && cur >= 0) { lineI = cur; stopAt = L[cur][1] + 0.15; } });
 
   const idxAt = (t) => { let lo = 0, hi = L.length - 1, k = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (L[m][0] <= t + 0.05) { k = m; lo = m + 1; } else hi = m - 1; } return k; };
   function highlight(i) {
@@ -150,24 +150,35 @@ function renderPlayer(root, v, V) {
     const t = vid.currentTime;
     if (t > maxT) maxT = t;
     if (stopAt != null && t >= stopAt) {
-      if (loop && cur >= 0) vid.currentTime = L[cur][0];
-      else { vid.pause(); stopAt = null; }
+      if (loop && lineI >= 0) vid.currentTime = L[lineI][0];
+      else { vid.pause(); stopAt = null; lineI = -1; }
     }
     highlight(idxAt(t));
     if (!r.watched && maxT > v.dur * 0.8) { r.watched = true; save(); bump('video'); }
     raf = vid.paused ? 0 : requestAnimationFrame(tick);
   }
   vid.addEventListener('play', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); });
-  vid.addEventListener('seeked', () => highlight(idxAt(vid.currentTime)));
+  vid.addEventListener('seeked', () => {
+    // Tua ra ngoài câu đang phát riêng (thanh tua của video): bỏ điểm dừng cũ.
+    const t = vid.currentTime;
+    if (stopAt != null && (lineI < 0 || t < L[lineI][0] - 0.3 || t > stopAt)) { stopAt = null; lineI = -1; }
+    highlight(idxAt(t));
+  });
   vid.addEventListener('pause', () => { cancelAnimationFrame(raf); raf = 0; });
 
   const playLine = (i) => {
     vid.currentTime = L[i][0];
-    stopAt = L[i][1] + 0.15;
+    lineI = i; stopAt = L[i][1] + 0.15;
     highlight(i);
     vid.play().catch(() => {});
   };
 
+  tx.addEventListener('keydown', (e) => {
+    const sEl = e.target.closest?.('.tx-s');
+    if (!sEl || (e.key !== 'Enter' && e.key !== ' ')) return;
+    e.preventDefault();
+    playLine(+sEl.closest('li').dataset.i);
+  });
   tx.addEventListener('click', async (e) => {
     const go = e.target.closest('[data-go]');
     if (go) { playLine(+go.dataset.go); return; }
@@ -274,21 +285,24 @@ function renderListen(root) {
   $('#lv', root).value = String(c.level || 0);
   $('#rep', root).value = String(c.rep || 1);
   $('#rate', root).value = String(S().settings.videoRate || 1);
-  $('#lv', root).addEventListener('change', (e) => { S().settings.listen = { ...c, level: +e.target.value, pos: null }; save(); if (player.st.active) player.start({ level: +e.target.value }); else draw(); });
-  $('#rep', root).addEventListener('change', (e) => player.setRep(+e.target.value));
+  $('#lv', root).addEventListener('change', (e) => { S().settings.listen = { ...(S().settings.listen || c), level: +e.target.value, pos: null }; save(); if (player.st.active && player.st.kind === 'video') player.start({ level: +e.target.value }); else { idle = false; draw(); } });
+  $('#rep', root).addEventListener('change', (e) => player.setRep(+e.target.value, 'video'));
   $('#lvi', root).addEventListener('change', (e) => { S().settings.videoVi = e.target.checked; save(); lastLine = -2; draw(); });
-  $('#rate', root).addEventListener('change', (e) => player.setRate(+e.target.value));
+  $('#rate', root).addEventListener('change', (e) => player.setRate(+e.target.value, 'video'));
   const body = $('#lpBody', root);
-  let lastId = null, lastLine = -2;
+  let lastId = null, lastLine = -2, idle = false;
 
   function draw() {
     const v = player.st.kind === 'video' && player.current();
     if (!player.st.active || !v) {
       lastId = null;
+      if (idle) return; // không vẽ lại mỗi lần audio khác chạy (giữ focus, không mất cú bấm)
+      idle = true;
       body.innerHTML = `<button class="start lp-go" id="go">${HEAD}<span><b>Bắt đầu nghe</b><small>${S().settings.listen?.pos ? 'Nghe tiếp chỗ lần trước' : 'Từ bài chưa xem đầu tiên'}</small></span></button>`;
       $('#go', body).addEventListener('click', () => player.start({ level: +$('#lv', root).value, rep: +$('#rep', root).value }));
       return;
     }
+    idle = false;
     if (lastId !== v.id) {
       lastId = v.id; lastLine = -2;
       body.innerHTML = `<img class="lp-art" src="${thumb(v)}" alt="" width="240" height="180"><div class="lp-now"><span class="muted small">Bài ${player.st.i + 1}/${player.st.list.length}</span>
@@ -310,7 +324,7 @@ function renderListen(root) {
       sk.addEventListener('input', () => player.seek(+sk.value));
     }
     const a = player.audio;
-    $('#pp', body).innerHTML = a.paused ? PLAY : '<svg class="ic" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>';
+    $('#pp', body).innerHTML = !player.isPlaying() ? PLAY : '<svg class="ic" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>';
     const sk = $('#seek', body);
     if (document.activeElement !== sk) sk.value = Math.floor(a.currentTime);
     $('#tcur', body).textContent = fmt(a.currentTime);

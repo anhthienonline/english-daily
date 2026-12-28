@@ -45,13 +45,16 @@ async function audio(req) {
   const range = req.headers.get('range');
   if (!range || res.status !== 200) return res;
   const buf = await res.arrayBuffer(), size = buf.byteLength;
-  const m = /bytes=(\d*)-(\d*)/.exec(range) || [];
-  let start = m[1] ? +m[1] : Math.max(0, size - (+m[2] || size)), end = m[1] && m[2] ? +m[2] : size - 1;
+  const m = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+  const type = res.headers.get('Content-Type') || 'audio/mpeg';
+  if (!m || (!m[1] && !m[2])) return new Response(buf, { status: 200, headers: { 'Content-Type': type, 'Accept-Ranges': 'bytes' } }); // Range không hiểu: trả cả file
+  if (!m[1] && +m[2] === 0) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
+  let start = m[1] ? +m[1] : Math.max(0, size - +m[2]), end = m[1] && m[2] ? +m[2] : size - 1;
   end = Math.min(end, size - 1);
   if (start > end) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
   return new Response(buf.slice(start, end + 1), {
     status: 206,
-    headers: { 'Content-Type': res.headers.get('Content-Type') || 'audio/mpeg', 'Content-Range': `bytes ${start}-${end}/${size}`, 'Content-Length': String(end - start + 1), 'Accept-Ranges': 'bytes' },
+    headers: { 'Content-Type': type, 'Content-Range': `bytes ${start}-${end}/${size}`, 'Content-Length': String(end - start + 1), 'Accept-Ranges': 'bytes' },
   });
 }
 

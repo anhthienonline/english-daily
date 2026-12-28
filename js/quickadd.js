@@ -86,6 +86,7 @@ function open({ word, ex }) {
   $('#qa-say', card).addEventListener('click', () => speak(en.value.trim()));
 
   // Báo nếu từ đã có trong app.
+  let autoVi = ''; // nghĩa app tự điền (theo từ có sẵn): AI trả nghĩa theo ngữ cảnh thì thay
   function known() {
     const k = en.value.trim().toLowerCase();
     const mine = S().myWords.some((w) => w.en.toLowerCase() === k);
@@ -94,7 +95,7 @@ function open({ word, ex }) {
     note.innerHTML = mine ? `Từ này đã có trong <a href="#vocab/mine" data-x>Từ của tôi</a>.`
       : have ? `App đã có từ này: <b>${esc(have.vi)}</b>. Lưu thì nó được học trước.`
         : hasKey ? '' : 'Tự nhập nghĩa. Có <a href="#settings" data-x>Gemini key</a> thì app tự điền.';
-    if (have && !vi.value) vi.value = have.vi;
+    if (have && !vi.value) { vi.value = have.vi; autoVi = have.vi; }
   }
   known();
 
@@ -107,7 +108,7 @@ function open({ word, ex }) {
     }).then((d) => {
       if (id !== ask) return;
       if (d.en && !enTouched) en.value = String(d.en).trim();
-      if (d.vi && !vi.value) vi.value = String(d.vi).trim();
+      if (d.vi && (!vi.value || vi.value === autoVi)) vi.value = String(d.vi).trim();
       exVi = d.exVi ? String(d.exVi).trim() : '';
       aiEn = String(d.en || '').trim().toLowerCase(); aiIpa = d.ipa ? String(d.ipa).trim() : '';
       known();
@@ -156,5 +157,14 @@ export function initQuickAdd() {
   addEventListener('scroll', () => { if (cur) place(); }, { capture: true, passive: true });
   addEventListener('resize', () => { if (cur) place(); });
   addEventListener('hashchange', () => { hideBtn(); if (!wrap.hidden) close(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !wrap.hidden) close(); });
+  document.addEventListener('keydown', (e) => {
+    if (wrap.hidden) return;
+    if (e.key === 'Escape') { close(); return; }
+    if (e.key !== 'Tab') return; // giữ Tab trong hộp thoại
+    const f = [...wrap.querySelectorAll('button, a[href], input, textarea, select')].filter((x) => !x.disabled && x.offsetParent);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (document.activeElement === last || !wrap.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+  });
 }

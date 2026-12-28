@@ -42,6 +42,7 @@ export function render(root, args = []) {
     const ta = $('#typed', box);
     autoFocus(ta);
     const check = () => {
+      if (!ta.value.trim()) { $('#out', box).innerHTML = '<p class="warn">Gõ những gì bạn nghe được trước (nghe chưa ra thì bấm Chậm hơn), hoặc bấm Next để bỏ qua.</p>'; return; }
       const r = bestMatch(item[0], [ta.value]);
       $('#out', box).innerHTML = `${diffHTML(r)}<p>Câu đúng: <b>${esc(item[0])}</b> ${iconSay(item[0], { lang: langOf(item) })}</p>${ipaLine(item[0])}<p class="muted">${esc(item[1])}</p>`;
       if (!checked) { checked = true; bump('dictation'); recordScore('listen', r.score); }

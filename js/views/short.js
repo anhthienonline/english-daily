@@ -32,7 +32,8 @@ export function render(root) {
   const body = $('#sbody', root);
   if (!sttSupported) { body.innerHTML = `<p class="warn">${micError('unsupported')}</p>`; return; }
   const st = S().settings;
-  let group = st.shortGroup || '', round = [], idx = 0, pick = 0, alive = true, done = 0;
+  const answered = new Set(); // câu đã tính (Nói lại không tính thêm)
+  let group = ANSWERS.some((g) => g.group === st.shortGroup) ? st.shortGroup : '', round = [], idx = 0, pick = 0, alive = true, done = 0;
 
   const pool = () => ANSWERS.filter((g) => !group || g.group === group).flatMap((g) => g.items.map((it) => [...it, g.group]));
 
@@ -43,7 +44,7 @@ export function render(root) {
       <select id="grp" aria-label="Chủ đề"><option value="">Tất cả chủ đề</option>${ANSWERS.map((g) => `<option ${g.group === group ? 'selected' : ''}>${esc(g.group)}</option>`).join('')}</select>
       <button class="btn big block mt" id="start">${ICON.mic}<span>Start · ${ROUND} câu</span></button></div>`;
     $('#grp', body).addEventListener('change', (e) => { group = e.target.value; st.shortGroup = group; save(); });
-    $('#start', body).addEventListener('click', () => { round = shuffle(pool()).slice(0, ROUND); idx = 0; done = 0; ask(); });
+    $('#start', body).addEventListener('click', () => { round = shuffle(pool()).slice(0, ROUND); idx = 0; done = 0; answered.clear(); ask(); });
   }
 
   function ask() {
@@ -81,7 +82,7 @@ export function render(root) {
     const best = scores.indexOf(Math.max(...scores));
     const m = scores[best], ex = frames[best][2];
     const ok = m >= 0.6 && said.split(/\s+/).length >= 2;
-    bump('reflex'); done++;
+    if (!answered.has(idx)) { answered.add(idx); bump('reflex'); done++; }
     out.innerHTML = `<div class="result">
       <p class="score ${ok ? 'good' : 'ok'}"><b>${ok ? 'Tốt lắm!' : 'Được rồi'}</b> · ${ok ? 'Bạn đã dùng đúng khung câu.' : 'Thử bám sát khung câu hơn nhé.'}</p>
       <p>Bạn nói: “${esc(said)}”</p>

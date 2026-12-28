@@ -1,5 +1,6 @@
 // Đọc (text-to-speech) và nghe giọng nói (speech recognition) bằng API có sẵn của Chrome.
 import { S } from './store.js';
+import { audio as bgAudio, pause as pauseBg } from './player.js';
 
 const synth = window.speechSynthesis;
 let voices = [];
@@ -22,9 +23,13 @@ function pickVoice(lang) {
   return list.find((v) => v.default) || list[0];
 }
 
+// App đọc hoặc nghe mic: tạm dừng bài đang nghe nền (Nghe hằng ngày / Chỉ nghe) để không lẫn tiếng.
+function quietBg() { if (!bgAudio.paused) pauseBg(); }
+
 export function speak(text, { rate, lang } = {}) {
   return new Promise((resolve) => {
     if (!synth) return resolve();
+    quietBg();
     synth.cancel();
     const st = S().settings;
     const u = new SpeechSynthesisUtterance(text);
@@ -54,6 +59,7 @@ export function stopListening() { try { curRec?.stop(); } catch { /* đã dừng
 export function listen(lang = 'en-US', { onSpeechStart, maxMs } = {}) {
   return new Promise((resolve, reject) => {
     if (!SR) return reject(new Error('unsupported'));
+    quietBg();
     stopSpeak();
     const r = new SR();
     curRec = r;
@@ -97,6 +103,7 @@ export function transcribe({ lang = 'en-US', maxMs = 60000, onText } = {}) {
   let finals = '', error = null, stopped = false, finish;
   const done = new Promise((res) => { finish = () => res({ text: finals.trim(), error }); });
   if (!SR) { error = 'unsupported'; finish(); return { stop() {}, done }; }
+  quietBg();
   stopSpeak();
   const deadline = Date.now() + maxMs;
   const r = new SR();
@@ -132,7 +139,9 @@ const CONTR = {
   "i've": 'i have', "we've": 'we have', "you've": 'you have', "they've": 'they have', "i'd": 'i would',
   "don't": 'do not', "doesn't": 'does not', "didn't": 'did not', "can't": 'can not', cannot: 'can not', "won't": 'will not',
   "isn't": 'is not', "aren't": 'are not', "haven't": 'have not', "hasn't": 'has not', "wasn't": 'was not',
-  "couldn't": 'could not', "shouldn't": 'should not',
+  "couldn't": 'could not', "shouldn't": 'should not', "wouldn't": 'would not', "weren't": 'were not',
+  "he'd": 'he would', "she'd": 'she would', "they'd": 'they would', "we'd": 'we would', "you'd": 'you would',
+  "here's": 'here is', "everything's": 'everything is', "where's": 'where is', "who's": 'who is', lets: 'let us',
 };
 const NUM = { 0: 'zero', 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten', 11: 'eleven', 12: 'twelve', 20: 'twenty', 30: 'thirty', 50: 'fifty' };
 const SAME = { okay: 'ok', colour: 'color', centre: 'center', grey: 'gray', email: 'email' };
@@ -177,7 +186,7 @@ export function compare(target, said) {
     return { w: t.w, ok: idx.every((q) => hit[q]) };
   });
   const matched = hit.filter(Boolean).length;
-  const extra = Math.max(0, n - matched);
+  const extra = Math.min(m, Math.max(0, n - matched)); // nói lặp / thừa nhiều từ: trừ tối đa bằng số từ của câu
   const score = m ? Math.max(0, matched - extra * 0.25) / m : 0;
   return { tokens, score: Math.min(1, score), heard: said };
 }

@@ -23,7 +23,7 @@ export function render(root, args) {
 // ---------------- Phản xạ nhanh ----------------
 function renderReflex(body) {
   const st = S().settings;
-  let group = st.reflexGroup || '', showText = !!st.reflexShowText;
+  let group = REFLEX.some((g) => g.group === st.reflexGroup) ? st.reflexGroup : '', showText = !!st.reflexShowText;
   let round = [], idx = 0, results = [], alive = true, countdown = null, gen = 0; // gen: lượt hỏi hiện tại, đổi câu thì lượt cũ bị bỏ
 
   const pool = () => REFLEX.filter((g) => !group || g.group === group).flatMap((g) => g.items);
@@ -95,7 +95,7 @@ function renderReflex(body) {
     const secs = startedAt && said ? Math.max(0, (startedAt - t0) / 1000) : null;
     if (secs != null) recordScore('reflex', secs);
     bump('reflex');
-    results.push({ q, secs, said });
+    results = results.filter((r) => r.q !== q); results.push({ q, secs, said });
     cd.className = 'countdown'; cd.innerHTML = '';
     showAfter(said, secs, q, vi, lang, samples, got.blob);
   }
@@ -201,7 +201,7 @@ function renderMinute(body) {
       const s = Math.min(60, (Date.now() - t0) / 1000);
       const left = Math.ceil(60 - s);
       const tm = $('#tm', body); if (!tm) return;
-      tm.textContent = `0:${String(left).padStart(2, '0')}`;
+      tm.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
       $('#tb', body).style.width = `${(s / 60) * 100}%`;
     }, 200);
     $('#stop', body).addEventListener('click', () => ctl.stop());
@@ -243,8 +243,8 @@ function renderMinute(body) {
       <div id="ai"></div>
       <div class="row mt"><button class="btn" id="again">Nói lại chủ đề này</button><button class="btn ghost" id="new">Chủ đề khác</button></div></div>`;
     $('#keep', body)?.addEventListener('click', async (e) => {
-      e.currentTarget.disabled = true;
-      try { await saveRecording(blob, secs); e.currentTarget.textContent = 'Đã lưu'; } catch { e.currentTarget.textContent = 'Không lưu được'; }
+      const btn = e.currentTarget; btn.disabled = true;
+      try { await saveRecording(blob, secs); btn.textContent = 'Đã lưu ✓'; } catch { btn.textContent = 'Không lưu được'; btn.disabled = false; }
     });
     $('#again', body).addEventListener('click', prep);
     $('#new', body).addEventListener('click', () => { ti = (ti + 1) % TOPICS.length; prep(); });

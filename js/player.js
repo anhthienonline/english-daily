@@ -19,8 +19,8 @@ const subs = new Set();
 export const onChange = (f) => { subs.add(f); return () => subs.delete(f); };
 const emit = () => subs.forEach((f) => f());
 
-const cfg = () => (st.kind === 'daily' ? (S().settings.daily ||= { rep: 1, pos: null }) : (S().settings.listen ||= { level: 0, rep: 1, pos: null }));
-const rateKey = () => (st.kind === 'daily' ? 'dailyRate' : 'videoRate');
+const cfg = (kind = st.kind) => (kind === 'daily' ? (S().settings.daily ||= { rep: 1, pos: null }) : (S().settings.listen ||= { level: 0, rep: 1, pos: null }));
+const rateKey = (kind = st.kind) => (kind === 'daily' ? 'dailyRate' : 'videoRate');
 const rate = () => S().settings[rateKey()] || 1;
 // Trang của trình phát (để mini player biết bấm vào thì mở đâu).
 export const pageOf = (v = current()) => (v?.src ? '#listen/daily' : '#video/listen');
@@ -71,7 +71,7 @@ function toBlob(v, tok) {
 }
 
 function load(i, t = 0) {
-  endWait(); shadowK = -1;
+  endWait(); shadowK = -1; st.error = ''; st.ended = false;
   st.i = (i + st.list.length) % st.list.length;
   st.done = 0;
   const v = current();
@@ -143,18 +143,26 @@ function checkShadow() {
   emit();
 }
 
-export function play() { endWait(); userPaused = false; st.active = true; const p = a.play(); emit(); return p?.catch(() => emit()); }
+export function play() {
+  endWait(); userPaused = false; st.active = true;
+  // Bài lỗi (thường là mất mạng, bài chưa tải): thử tải lại từ đầu chỗ đang nghe.
+  if (st.error && current()) { load(st.i, cfg().pos?.t || 0); }
+  const p = a.play(); emit(); return p?.catch(() => emit());
+}
 export function pause() { endWait(); userPaused = true; a.pause(); emit(); }
-export const toggle = () => (a.paused ? play() : pause());
+// Đang chờ nhại theo (đã dừng tạm) thì bấm là dừng hẳn.
+export const toggle = () => (a.paused && !st.waiting ? play() : pause());
+export const isPlaying = () => !a.paused || !!st.waiting;
 export function next() { if (!st.list.length) return; load(st.i + 1); play(); }
 export function prev() {
   if (!st.list.length) return;
   if (a.currentTime > 5) { a.currentTime = 0; return; }
   load(st.i - 1); play();
 }
-export function stop() { endWait(); a.pause(); st.active = false; emit(); }
-export function setRep(n) { st.rep = n; cfg().rep = n; save(); emit(); }
-export function setRate(r) { a.defaultPlaybackRate = a.playbackRate = r; S().settings[rateKey()] = r; save(); }
+export function stop() { endWait(); a.pause(); st.active = false; st.error = ''; emit(); }
+// kind: chỉnh cho loại nào ('video' | 'daily'); chỉ đổi bài đang phát khi đúng loại đang phát.
+export function setRep(n, kind = st.kind) { cfg(kind).rep = n; if (kind === st.kind) st.rep = n; save(); emit(); }
+export function setRate(r, kind = st.kind) { S().settings[rateKey(kind)] = r; if (kind === st.kind) a.defaultPlaybackRate = a.playbackRate = r; save(); }
 // Hẹn giờ tắt sau min phút (0 = tắt hẹn giờ). Kiểm tra trong timeupdate để vẫn chạy khi khoá màn hình.
 export function setSleep(min) { st.sleepAt = min ? Date.now() + min * 60000 : 0; emit(); }
 export function seek(t) {
@@ -170,7 +178,7 @@ a.addEventListener('timeupdate', () => {
   if (!v) return;
   const now = Date.now();
   if (now - lastSave > 5000) { cfg().pos = { id: v.id, t: pendingSeek ?? a.currentTime }; save(); lastSave = now; }
-  if (st.sleepAt && now >= st.sleepAt) { st.sleepAt = 0; a.pause(); }
+  if (st.sleepAt && now >= st.sleepAt) { st.sleepAt = 0; pause(); }
   if (st.kind === 'daily') {
     const r = (S().daily ||= {})[v.id] ||= {};
     if (!r.done && a.duration && a.currentTime > a.duration * 0.8) { r.done = true; save(); bump('daily'); }
@@ -182,7 +190,15 @@ a.addEventListener('timeupdate', () => {
 });
 a.addEventListener('ended', () => {
   if (++st.done < st.rep) { a.currentTime = 0; play(); return; }
+  // Hết bài cuối: dừng ở đó (không quay vòng về bài 1).
+  if (st.i >= st.list.length - 1) { st.ended = true; cfg().pos = null; save(); stop(); return; }
   next();
+});
+// Không tải được bài (mất mạng mà bài chưa tải về máy, file lỗi): báo cho người nghe thay vì đứng im.
+a.addEventListener('error', () => {
+  if (!a.getAttribute('src') || !st.active) return;
+  st.error = navigator.onLine === false ? 'Bài này chưa tải về máy nên cần có mạng để nghe.' : 'Không tải được bài này. Kiểm tra mạng rồi bấm phát lại.';
+  endWait(); userPaused = true; a.pause(); emit();
 });
 a.addEventListener('play', emit);
 a.addEventListener('pause', emit);

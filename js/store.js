@@ -1,4 +1,6 @@
 // Lưu tiến độ trong trình duyệt (localStorage). Có nút sao lưu / khôi phục ở Cài đặt.
+import { cleanState } from './clean.js';
+
 const KEY = 'english-daily-v1';
 
 const DEFAULTS = {
@@ -35,7 +37,7 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 function load() {
   let s = null;
   try { s = JSON.parse(localStorage.getItem(KEY)); } catch { /* trống hoặc bị chặn */ }
-  if (!s || typeof s !== 'object') s = {};
+  s = cleanState(s); // phần nào hỏng / sai kiểu thì dùng mặc định
   const d = clone(DEFAULTS);
   return { ...d, ...s, settings: { ...d.settings, ...(s.settings || {}) } };
 }
@@ -139,11 +141,15 @@ export function streak() {
   return n;
 }
 
-export function exportData() { return JSON.stringify(state, null, 2); }
+// File sao lưu: không kèm Gemini key (file có thể bị gửi cho người khác).
+export function exportData() { return JSON.stringify({ ...state, settings: { ...state.settings, geminiKey: '' } }, null, 2); }
 
 export function importData(txt) {
-  const s = JSON.parse(txt);
-  if (!s || typeof s !== 'object' || !s.settings) throw new Error('File không đúng định dạng sao lưu.');
+  let s;
+  try { s = JSON.parse(txt); } catch { throw new Error('File không đọc được: không phải file sao lưu của English Daily (.json).'); }
+  if (!s || typeof s !== 'object' || Array.isArray(s) || !s.settings || typeof s.settings !== 'object') throw new Error('File không đúng định dạng sao lưu.');
+  s = cleanState(s);
+  s.settings.geminiKey ||= state.settings.geminiKey || ''; // giữ key đang dùng trên máy này
   localStorage.setItem(KEY, JSON.stringify(s));
   state = load();
 }

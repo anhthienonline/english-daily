@@ -59,11 +59,8 @@ function draw(root, D) {
   $('#rep', root).value = String(c.rep || 1);
   $('#rate', root).value = String(S().settings.dailyRate || 1);
   $('#sleep', root).value = '0';
-  $('#rep', root).addEventListener('change', (e) => { (S().settings.daily ||= {}).rep = +e.target.value; save(); if (mine()) player.setRep(+e.target.value); });
-  $('#rate', root).addEventListener('change', (e) => {
-    S().settings.dailyRate = +e.target.value; save();
-    if (mine()) player.setRate(+e.target.value);
-  });
+  $('#rep', root).addEventListener('change', (e) => player.setRep(+e.target.value, 'daily'));
+  $('#rate', root).addEventListener('change', (e) => player.setRate(+e.target.value, 'daily'));
   $('#sleep', root).addEventListener('change', (e) => player.setSleep(+e.target.value));
   $('#shadow', root).addEventListener('change', (e) => player.setShadow(e.target.checked));
   $('#vi', root).addEventListener('change', (e) => { S().settings.dailyVi = e.target.checked; save(); root.classList.toggle('dl-novi', !e.target.checked); lastLine = -2; update(); });
@@ -75,18 +72,40 @@ function draw(root, D) {
   }));
 
   const body = $('#dpBody', root), tx = $('#dTx', root);
-  let lastId = null, lastLine = -2;
+  let lastId = null, lastLine = -2, idleKey = null, quizV = null, quizBusy = false;
+
+  // Câu hỏi hiện cho bài đang nghe. Bài vừa nghe xong mà chưa trả lời thì giữ câu hỏi bài đó;
+  // đang trả lời dở thì không đổi.
+  function pickQuiz(v) {
+    if (!v || quizBusy || quizV?.id === v.id) return;
+    const box = $('#dQuiz', root);
+    if (quizV && doneOf(quizV.id) && quizOf(quizV.id) == null && box.dataset.ep === quizV.id) {
+      if (!$('#dqSkip', box)) {
+        box.insertAdjacentHTML('beforeend', '<button class="btn ghost sm mt" id="dqSkip">Bỏ qua, sang câu hỏi bài đang nghe →</button>');
+        $('#dqSkip', box).addEventListener('click', () => { const m = mine(); if (m) drawQuiz(m); });
+      }
+      return;
+    }
+    drawQuiz(v);
+  }
 
   function update() {
     const v = mine();
     if (!v) {
-      lastId = null; tx.hidden = true; $('#dQuiz', root).hidden = true;
+      lastId = null; tx.hidden = true;
       const pos = S().settings.daily?.pos;
       const at = pos && D.find((x) => x.id === pos.id);
-      body.innerHTML = `<button class="start lp-go" id="go">${HEAD}<span><b>Nghe tất cả</b><small>${at ? `Nghe tiếp: ${esc(at.title)}` : 'Từ bài chưa nghe đầu tiên'}</small></span></button>`;
-      $('#go', body).addEventListener('click', () => player.startDaily({ rep: +$('#rep', root).value }));
+      const key = `${at?.id || ''}|${player.st.ended ? 1 : 0}`;
+      if (idleKey !== key) { // chỉ vẽ lại khi đổi (không vẽ lại mỗi lần audio chạy: giữ focus, không mất cú bấm)
+        idleKey = key;
+        body.innerHTML = `${player.st.ended ? '<p class="good-text">✓ Đã nghe hết các bài. Bấm để nghe lại từ bài chưa nghe đầu tiên.</p>' : ''}<button class="start lp-go" id="go">${HEAD}<span><b>Nghe tất cả</b><small>${at ? `Nghe tiếp: ${esc(at.title)}` : 'Từ bài chưa nghe đầu tiên'}</small></span></button>`;
+        $('#go', body).addEventListener('click', () => player.startDaily({ rep: +$('#rep', root).value }));
+      }
+      // Đã tắt: vẫn làm được câu hỏi của bài vừa nghe.
+      pickQuiz(quizV || at);
       return;
     }
+    idleKey = null;
     if (lastId !== v.id) {
       lastId = v.id; lastLine = -2;
       if (+$('#rate', root).value !== (S().settings.dailyRate || 1)) $('#rate', root).value = String(S().settings.dailyRate || 1);
@@ -100,7 +119,7 @@ function draw(root, D) {
           <button class="lp-play" id="pp" aria-label="Phát / dừng"></button>
           <button class="icon-btn lg" id="next" aria-label="Bài tiếp">${NEXT}</button>
         </div>
-        <div class="lp-line"><div class="muted small" id="who">Đang nói</div><p id="ln" class="lp-text">…</p><p id="lnIpa" class="ipa-s"></p><p id="lnvi" class="lp-vi"></p><p id="turn" class="dl-turn" hidden></p></div>
+        <div class="lp-line"><div class="muted small" id="who">Đang nói</div><p id="ln" class="lp-text">…</p><p id="lnIpa" class="ipa-s"></p><p id="lnvi" class="lp-vi"></p><p id="turn" class="dl-turn" hidden></p><p id="perr" class="warn" role="alert" hidden></p></div>
         <div class="row center"><button class="btn ghost sm" id="stop">Tắt</button></div>`;
       $('#pp', body).addEventListener('click', player.toggle);
       $('#prev', body).addEventListener('click', player.prev);
@@ -110,14 +129,15 @@ function draw(root, D) {
       sk.addEventListener('input', () => player.seek(+sk.value));
       // Lời thoại cả bài: bấm câu nào nghe từ câu đó.
       tx.hidden = false;
-      drawQuiz(v);
+      pickQuiz(v);
       tx.innerHTML = `<div class="dl-tx-h"><b>Lời thoại</b><span class="muted small">Bấm vào câu để nghe từ đó</span></div><ol class="tx dl-lines">${v.lines.map(([s, , en, vi, who], k) => `
         <li data-k="${k}" class="${who === 'N' ? 'dl-n' : ''}"><button class="dl-l" data-t="${s}"><span class="dl-who">${who === 'N' ? 'Người dẫn' : esc(v.speakers[who] || who)}</span><span class="dl-en">${esc(en)}</span>${ipaLine(en, 'span')}<span class="dl-vi">${esc(vi)}</span></button></li>`).join('')}</ol>`;
       tx.querySelectorAll('[data-t]').forEach((b) => b.addEventListener('click', () => { player.seek(+b.dataset.t); player.play(); }));
       document.querySelectorAll('[data-done]').forEach((el) => { el.hidden = !doneOf(el.dataset.done); });
     }
     const a = player.audio;
-    $('#pp', body).innerHTML = a.paused ? PLAY : PAUSE;
+    $('#pp', body).innerHTML = player.isPlaying() ? PAUSE : PLAY;
+    const pe = $('#perr', body); pe.hidden = !player.st.error; pe.textContent = player.st.error || '';
     const sk = $('#seek', body);
     if (document.activeElement !== sk) sk.value = Math.floor(a.currentTime);
     $('#tcur', body).textContent = fmt(a.currentTime);
@@ -147,27 +167,31 @@ function draw(root, D) {
   }
   // Câu hỏi nghe hiểu của bài đang nghe: chọn đáp án tiếng Việt, đúng sai hiện ngay.
   async function drawQuiz(v) {
+    quizV = v; quizBusy = false;
     const qs = (await loadQuiz())[v.id], box = $('#dQuiz', root);
+    if (quizV !== v) return;
     if (!qs?.length || !box.isConnected) { box.hidden = true; return; }
-    box.hidden = false;
-    const picked = [];
-    box.innerHTML = `<h2 class="h3 m0">Câu hỏi bài này</h2><p class="muted small">Nghe xong bài rồi trả lời. Chưa chắc thì bấm vào lời thoại để nghe lại đoạn đó.</p>
+    box.hidden = false; box.dataset.ep = v.id;
+    const picked = [], last = quizOf(v.id);
+    box.innerHTML = `<h2 class="h3 m0">Câu hỏi: ${esc(v.title)}</h2><p class="muted small">Nghe xong bài rồi trả lời. Chưa chắc thì bấm vào lời thoại để nghe lại đoạn đó.${last != null ? ` Lần trước: đúng ${last}/${qs.length}.` : ''}</p>
       <ol class="dq">${qs.map((q, i) => `<li><div><b>${esc(q.q)}</b></div>${ipaLine(q.q)}<div class="muted small">${esc(q.vi)}</div>
         <div class="dq-opts">${q.opts.map((o, j) => `<button class="btn ghost sm" data-q="${i}" data-o="${j}">${esc(o)}</button>`).join('')}</div></li>`).join('')}</ol>
       <div id="dqRes" aria-live="polite"></div>`;
     box.querySelectorAll('[data-o]').forEach((b) => b.addEventListener('click', () => {
       const i = +b.dataset.q, j = +b.dataset.o;
       if (picked[i] != null) return;
-      picked[i] = j;
+      picked[i] = j; quizBusy = true;
       box.querySelectorAll(`[data-q="${i}"]`).forEach((x) => { x.disabled = true; if (+x.dataset.o === qs[i].a) x.classList.add('right'); });
       if (j !== qs[i].a) b.classList.add('wrong');
       if (picked.filter((x) => x != null).length < qs.length) return;
+      quizBusy = false;
       const n = picked.filter((x, k) => x === qs[k].a).length;
       ((S().daily ||= {})[v.id] ||= {}).quiz = n; save();
       recordScore('listen', n / qs.length); bump('dailyQuiz');
       const tag = document.querySelector(`[data-q="${v.id}"].dl-q`); if (tag) tag.textContent = ` · Hiểu ${n}/${qs.length}`;
-      $('#dqRes', box).innerHTML = `<p class="mt"><b>Đúng ${n}/${qs.length}.</b> ${n === qs.length ? 'Nghe hiểu hết rồi!' : 'Nghe lại đoạn có câu trả lời rồi làm lại nhé.'}</p><button class="btn ghost sm" id="dqAgain">Làm lại</button>`;
+      $('#dqRes', box).innerHTML = `<p class="mt"><b>Đúng ${n}/${qs.length}.</b> ${n === qs.length ? 'Nghe hiểu hết rồi!' : 'Nghe lại đoạn có câu trả lời rồi làm lại nhé.'}</p><div class="row"><button class="btn ghost sm" id="dqAgain">Làm lại</button>${mine() && mine().id !== v.id ? '<button class="btn sm" id="dqNow">Câu hỏi bài đang nghe →</button>' : ''}</div>`;
       $('#dqAgain', box).addEventListener('click', () => drawQuiz(v));
+      $('#dqNow', box)?.addEventListener('click', () => drawQuiz(mine()));
     }));
   }
 

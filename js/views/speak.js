@@ -38,8 +38,9 @@ function renderShadow(body) {
       <div class="row between mt"><button class="btn ghost sm" id="prev" aria-label="Câu trước">←</button><button class="btn sm" id="next">Next →</button></div>`;
     speak(en, { lang });
     $('[data-mic]', box).addEventListener('click', async (e) => {
+      const key = src + i; // câu lúc bấm (lỡ bấm Next trong lúc nghe thì không tính nhầm câu mới)
       const r = await runMic(e.currentTarget, $('#out', box), en, { lang });
-      if (r && r.score >= 0.7 && !counted.has(src + i)) { counted.add(src + i); bump('shadow'); }
+      if (r && r.score >= 0.7 && !counted.has(key)) { counted.add(key); bump('shadow'); }
     });
     $('#prev', box).addEventListener('click', () => { i = (i - 1 + list.length) % list.length; draw(); });
     $('#next', box).addEventListener('click', () => { i = (i + 1) % list.length; draw(); });
@@ -94,7 +95,7 @@ function renderPairs(body) {
     const alts = await captureSpeech(btn, out);
     if (!alts) return;
     if (!alts.length) { out.innerHTML = `<span class="warn">${micError('no-speech')}</span>`; return; }
-    const ok = alts.some((a) => compare(w, a).score === 1);
+    const ok = alts.some((a) => compare(w, a).tokens.every((t) => t.ok)); // nghe ra đúng từ (nói thêm từ khác vẫn tính)
     out.innerHTML = ok ? `<span class="good-text">App nghe ra “${esc(w)}” — chuẩn!</span>` : `<span class="bad-text">App nghe thành “${esc(alts[0])}”. Thử lại, chú ý mẹo bên dưới.</span>`;
     if (ok) bump('shadow');
   });

@@ -33,6 +33,7 @@ function renderScript(root, sc) {
 
   function draw() { if (mode === 'read') drawRead(); else drawRole(); }
 
+  let runTok = 0;
   function drawRead() {
     body.innerHTML = `<div class="row"><button class="btn" id="all">${ICON.play}<span>${playing ? 'Stop' : 'Nghe cả bài'}</span></button>
       <label class="inline"><input type="checkbox" id="vi" ${showVi ? 'checked' : ''}> Hiện tiếng Việt</label></div>
@@ -43,12 +44,13 @@ function renderScript(root, sc) {
     $('#all', body).addEventListener('click', async () => {
       if (playing) { playing = false; stopSpeak(); drawRead(); return; }
       playing = true; drawRead();
-      for (let k = 0; k < sc.lines.length && playing; k++) {
+      const run = ++runTok; // bấm Stop rồi Nghe lại nhanh: vòng cũ tự dừng
+      for (let k = 0; k < sc.lines.length && playing && run === runTok; k++) {
         body.querySelectorAll('.dialog li').forEach((li) => li.classList.toggle('speaking', +li.dataset.k === k));
         await speak(sc.lines[k][1], { lang: voiceOf(sc.lines[k][0]) });
         await new Promise((r) => setTimeout(r, 350));
       }
-      if (body.isConnected && playing) { playing = false; drawRead(); }
+      if (body.isConnected && playing && run === runTok) { playing = false; drawRead(); }
     });
   }
 

@@ -57,7 +57,7 @@ function renderDetail(root, p) {
       if (!said) return;
       const r = bestMatch(answers(p, i), [said]);
       const model = answers(p, i)[0];
-      out.innerHTML = diffHTML(r) + `<p>Đáp án mẫu: <b>${esc(model)}</b> ${iconSay(model)}</p>`;
+      out.innerHTML = diffHTML(r, 'Câu của bạn') + `<p>Đáp án mẫu: <b>${esc(model)}</b> ${iconSay(model)}</p>`;
       if (r.score >= 0.8) {
         const rec = S().patterns[p.id] || (S().patterns[p.id] = {});
         if (!rec[i]) { rec[i] = true; save(); }

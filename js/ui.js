@@ -48,13 +48,15 @@ export async function captureWithAudio(btn, outEl, { record = false, onSpeechSta
   const useRec = record && !S().settings.recordOff;
   const recorder = useRec ? await startRecorder() : null;
   try {
-    const alts = await listen('en-US', { onSpeechStart, maxMs });
+    const alts = await listen('en-US', { onSpeechStart, maxMs: maxMs || 20000 });
     const blob = recorder ? await recorder.stop() : null;
+    if (outEl && !outEl.isConnected) return null; // đã sang trang / câu khác: bỏ kết quả
     return { alts, blob };
   } catch (e) {
     await recorder?.stop();
     // Một số máy (thường là iPhone) không cho vừa ghi âm vừa nhận giọng: tắt ghi âm và báo nói lại.
-    if (recorder && ['audio-capture', 'aborted', 'not-allowed'].includes(e.message)) {
+    if (outEl && !outEl.isConnected) return null;
+    if (recorder && ['audio-capture', 'aborted'].includes(e.message)) {
       S().settings.recordOff = true; save();
       if (outEl) outEl.innerHTML = '<p class="warn">Máy này không vừa ghi âm vừa nhận giọng được nên app đã tắt ghi âm (bật lại trong Cài đặt). Bấm Nói lại nhé.</p>';
       return null;
@@ -99,12 +101,19 @@ export function compareBar(el, blob, text, { lang } = {}) {
 }
 
 // Bấm mic → nghe + ghi âm → so với câu mẫu → từ đúng (xanh) / sai (đỏ) + thanh so sánh giọng.
-export async function runMic(btn, outEl, targets, { lang } = {}) {
+// free: vị trí các từ được nói tuỳ ý (chỗ điền việc của mình): không chấm, không ghi là sai.
+export async function runMic(btn, outEl, targets, { lang, free } = {}) {
+  outEl.setAttribute('aria-live', 'polite');
   outEl.innerHTML = '<p class="muted">Đang nghe… hãy nói câu trên.</p>';
   const got = await captureWithAudio(btn, outEl, { record: true });
   if (!got) return null;
   if (!got.alts.length) { outEl.innerHTML = `<p class="warn">${micError('no-speech')}</p>`; return null; }
   const r = bestMatch(targets, got.alts);
+  if (free?.size) {
+    r.tokens = r.tokens.map((t, k) => (free.has(k) ? { ...t, ok: true, free: true } : t));
+    const core = r.tokens.filter((t) => !t.free);
+    if (core.length) r.score = core.filter((t) => t.ok).length / core.length;
+  }
   outEl.innerHTML = diffHTML(r, 'App nghe được', { fix: true });
   if (r.score >= 0.34) logResult(r.tokens); // nói lệch hẳn câu khác thì không ghi từ sai
   if (got.blob) compareBar(outEl, got.blob, Array.isArray(targets) ? targets[0] : targets, { lang });
@@ -119,8 +128,8 @@ export function diffHTML(r, heardLabel = 'Bạn viết', { fix = false } = {}) {
   const msg = pct >= 90 ? 'Tuyệt vời!' : pct >= 70 ? 'Khá tốt' : 'Thử lại — nghe chậm trước';
   return `<div class="result">
     <div class="diff">${r.tokens.map((t) => (fix && !t.ok
-      ? `<button type="button" class="miss" data-fix="${esc(t.w.replace(/^[^\w']+|[^\w']+$/g, ''))}" aria-expanded="false">${esc(t.w)}</button>`
-      : `<span class="${t.ok ? 'hit' : 'miss'}">${esc(t.w)}</span>`)).join(' ')}</div>
+      ? `<button type="button" class="miss" data-fix="${esc(t.w.replace(/^[^\w'%.]+|[^\w'%]+$/g, ''))}" aria-expanded="false">${esc(t.w)}</button>`
+      : `<span class="${t.free ? 'free' : t.ok ? 'hit' : 'miss'}">${esc(t.w)}</span>`)).join(' ')}</div>
     ${fix && r.tokens.some((t) => !t.ok) ? '<p class="small muted m0">Bấm vào từ đỏ để xem phiên âm và cách sửa.</p>' : ''}
     <p class="score ${cls}"><b>${pct}%</b> · ${msg}</p>
     <p class="muted small">${heardLabel}: “${esc(r.heard || '…')}”</p>

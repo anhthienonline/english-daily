@@ -33,21 +33,24 @@ export async function generate({ system, messages, json = true, temperature = 0.
   if (system) body.systemInstruction = { parts: [{ text: system }] };
   if (json) body.generationConfig.responseMimeType = 'application/json';
   let r;
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 45000);
   try {
     r = await fetch(`${BASE}/models/${encodeURIComponent(model)}:generateContent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify(body),
+      signal: ctl.signal,
     });
   } catch {
-    throw new Error('Không kết nối được tới Gemini. Kiểm tra internet.');
-  }
+    throw new Error(ctl.signal.aborted ? 'Gemini trả lời quá lâu (quá 45 giây). Thử lại nhé.' : 'Không kết nối được tới Gemini. Kiểm tra internet.');
+  } finally { clearTimeout(to); }
   if (!r.ok) throw await apiError(r);
-  const j = await r.json();
+  let j;
+  try { j = await r.json(); } catch { throw new Error('Gemini trả về dữ liệu lạ. Thử lại sau ít phút.'); }
   const text = j.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
   if (!text) throw new Error('Gemini không trả lời (có thể bị bộ lọc nội dung chặn). Thử diễn đạt lại.');
   if (!json) return { text, raw: text };
-  try { return { ...JSON.parse(text), raw: text }; } catch { /* thử lấy phần JSON */ }
+  try { const o = JSON.parse(text); if (o && typeof o === 'object' && !Array.isArray(o)) return { ...o, raw: text }; } catch { /* thử lấy phần JSON */ }
   const m = text.match(/\{[\s\S]*\}/);
   if (m) { try { return { ...JSON.parse(m[0]), raw: m[0] }; } catch { /* bỏ qua */ } }
   return { reply: text, raw: text };

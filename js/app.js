@@ -1,5 +1,5 @@
 import { S, save, today, weekNo, dayStats, streak, exportData, importData, resetAll } from './store.js';
-import { speak, stopSpeak, voicesFor, sttSupported } from './speech.js';
+import { speak, stopSpeak, stopListening, voicesFor, sttSupported } from './speech.js';
 import { PLAN, DECKS } from './data.js';
 import { esc, $ } from './ui.js';
 import { listModels } from './gemini.js';
@@ -92,6 +92,7 @@ function groupOf(key) {
   if (NAV.some((n) => n[0] === key)) return key;
   for (const [g, items] of Object.entries(HUBS)) if (items.some((i) => i[0] === key)) return g;
   const id = key.split('/')[0];
+  if (NAV.some((n) => n[0] === id)) return id; // vd. progress/history thuộc Progress
   for (const [g, items] of Object.entries(HUBS)) if (items.some((i) => i[0] === id)) return g;
   return 'today';
 }
@@ -105,7 +106,7 @@ function route() {
   const key = args[0] ? `${r}/${args[0]}` : r;
   const group = groupOf(key);
   if (typeof cleanup === 'function') cleanup();
-  stopSpeak();
+  stopSpeak(); stopListening();
   document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('on', a.dataset.id === group));
   // Nút quay lại về nhóm, chỉ ở trang con cấp 1 (trang chi tiết có nút quay lại riêng).
   const deep = (['patterns', 'meetings', 'video'].includes(r) && args.length) || (r === 'speak' && args[0] === 'sounds' && args[1]);
@@ -115,12 +116,18 @@ function route() {
   $('#back').innerHTML = showBack ? `<a href="#${group}" class="back">← ${esc(NAV.find((n) => n[0] === group)[1])}</a>` : '';
   const view = $('#view');
   view.innerHTML = '';
-  cleanup = ROUTES[r][1](view, args.map(decodeURIComponent));
+  const dec = (x) => { try { return decodeURIComponent(x); } catch { return x; } }; // %ZZ trên địa chỉ không làm trắng trang
+  try { cleanup = ROUTES[r][1](view, args.map(dec)); } catch (err) {
+    console.error(err); cleanup = null;
+    view.innerHTML = `<h1>Có lỗi khi mở trang</h1><p class="warn">${esc(err.message)}</p><p>Thử tải lại trang. Nếu vẫn lỗi, vào <a href="#settings">Cài đặt</a> để sao lưu hoặc khôi phục dữ liệu.</p>`;
+  }
   drawFlowBar();
   drawMini();
   fillIpa(refreshList); // tra phiên âm còn thiếu cho Từ của tôi
   window.scrollTo(0, 0);
-  document.title = `${ROUTES[r][0]} · English Daily`;
+  // Tiêu đề tab theo tiêu đề trang (trang con như Âm khó, Nói 1 phút có tên riêng).
+  const h1 = view.querySelector('h1')?.textContent.trim();
+  document.title = `${h1 && h1.length < 40 ? h1 : ROUTES[r][0]} · English Daily`;
 }
 
 $('#nav').innerHTML = `<div class="brand">English Daily</div>` + NAV.map(([id, label, ic]) => `<a href="#${id}" data-id="${id}">${icon(ic)}<span>${label}</span></a>`).join('') + '<a class="me" id="navMe" href="#settings"></a>';
@@ -258,8 +265,8 @@ function drawFlowBar() {
   if (k < 0) { bar.innerHTML = ''; return; }
   const t = L[k];
   // Chỉ hiện khi đang ở đúng trang của bài (đi chỗ khác thì ẩn, quay lại thì hiện).
-  if (cur !== t.href.slice(1).split('/')[0]) { bar.innerHTML = ''; return; }
-  const next = L.slice(k + 1).find((x) => !x.done) || L.find((x) => !x.done && x.id !== t.id);
+  if (location.hash.slice(1) !== t.href.slice(1)) { bar.innerHTML = ''; return; } // trang con khác (vd. listen/fast) thì ẩn
+  const next = L.slice(k + 1).find((x) => !x.done); // bài cuối thì kết thúc, không quay vòng về bài 1
   bar.innerHTML = `<div class="flow ${t.done ? 'done' : ''}">
     <a href="${t.href}" class="flow-t"><span class="muted">Lesson ${k + 1}/${L.length}</span> <b>${esc(t.label)}</b> <span class="flow-p">${t.done ? 'Done' : esc(t.prog)}</span></a>
     <button class="btn ${t.done ? '' : 'ghost'} sm" id="flowNext">${next ? (t.done ? 'Next →' : 'Skip →') : 'Finish'}</button>
@@ -292,15 +299,16 @@ function drawMini() {
     $('#miniNext', mini).addEventListener('click', player.next);
     $('#miniX', mini).addEventListener('click', player.stop);
   }
-  $('#miniPP', mini).innerHTML = player.audio.paused
+  $('#miniPP', mini).innerHTML = !player.isPlaying()
     ? '<svg class="ic" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>'
     : '<svg class="ic" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>';
   const k = player.lineAt();
-  $('#miniLn', mini).textContent = k >= 0 ? v.lines[k][2] : '';
+  $('#miniLn', mini).textContent = player.st.error || (k >= 0 ? v.lines[k][2] : '');
 }
 player.onChange(drawMini);
 
-route();
+// Vẽ trang đầu sau khi cả file đã chạy xong (mọi hằng số như G_LOGO đã có).
+queueMicrotask(route);
 
 // ---------------- Hôm nay ----------------
 function renderToday(root) {
@@ -479,7 +487,8 @@ function renderSettings(root, args = []) {
     </div>`;
   drawProfile($('#prof', root));
   drawInstall($('#installBody', root));
-  window.addEventListener('install-ready', () => drawInstall($('#installBody', root)));
+  const onReady = () => { const b = $('#installBody', root); if (b) drawInstall(b); else window.removeEventListener('install-ready', onReady); };
+  window.addEventListener('install-ready', onReady);
   // Footer → Nguồn: cuộn tới mục Giới thiệu & nguồn (sau khi route cuộn lên đầu).
   if (args[0] === 'credits') setTimeout(() => $('#credits', root)?.scrollIntoView({ block: 'start' }), 0);
   drawAccount($('#acct', root));
@@ -495,7 +504,10 @@ function renderSettings(root, args = []) {
   $('#sIPA', root).addEventListener('change', (e) => { set('sentIPA', e.target.checked); applyIPASetting(); });
   $('#rAI', root).addEventListener('change', (e) => set('reflexAI', e.target.checked));
   $('#test', root).addEventListener('click', () => speak("Hi! I'll send you the file by end of day."));
-  $('#newPerDay', root).addEventListener('change', (e) => set('newPerDay', Math.max(1, Math.min(30, +e.target.value || 8))));
+  $('#newPerDay', root).addEventListener('change', (e) => {
+    const v = e.target.value === '' || !Number.isFinite(+e.target.value) ? 8 : Math.max(1, Math.min(30, Math.round(+e.target.value)));
+    e.target.value = v; set('newPerDay', v);
+  });
   $('#start', root).addEventListener('change', (e) => { if (e.target.value) { S().startDate = e.target.value; save(); } });
   $('#key', root).addEventListener('change', (e) => set('geminiKey', e.target.value.trim()));
   $('#model', root).addEventListener('change', (e) => set('geminiModel', e.target.value.trim()));

@@ -16,14 +16,17 @@ const extra = () => (X ||= (() => { try { return JSON.parse(localStorage.getItem
 const miss = new Set();
 
 function word(raw) {
+  // Object.hasOwn: từ như "constructor", "toString" không được lấy nhầm hàm có sẵn của JS.
+  const has = (o, k) => Object.hasOwn(o, k) && typeof o[k] === 'string';
   let w = raw.replace(/[’‘]/g, "'").toLowerCase();
-  if (NUM[w]) w = NUM[w];
-  if (D[w]) return D[w];
+  if (has(NUM, w)) w = NUM[w];
+  if (has(D, w)) return D[w];
   const base = w.replace(/'s$/, '');
-  if (base !== w && D[base]) return D[base] + 'z';
-  const x = extra()[base];
+  if (base !== w && has(D, base)) return D[base] + 'z';
+  const ex = extra(), x = has(ex, base) ? ex[base] : (Object.hasOwn(ex, base) ? ex[base] : undefined);
   if (x) return base !== w ? x + 'z' : x;
-  if (x === undefined && /^[a-z]{2,}$/.test(base)) miss.add(base);
+  // Chỉ tra từ thường có nguyên âm (bỏ viết tắt như UK, Ns: từ điển không có, chỉ gây lỗi 404).
+  if (x === undefined && /^[a-z]{2,}$/.test(base) && /[aeiouy]/.test(base) && raw !== raw.toUpperCase() && !/^[A-Z][a-z]?$/.test(raw.replace(/[^A-Za-z]/g, ''))) miss.add(base);
   return raw; // tên riêng / từ lạ: để nguyên (tạm thời, trong lúc tra)
 }
 
