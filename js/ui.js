@@ -1,5 +1,6 @@
 import { listen, sttSupported, bestMatch, startRecorder, speak, stopSpeak } from './speech.js';
 import { recordScore, S, save } from './store.js';
+import { logResult } from './fix.js';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const $ = (sel, root = document) => root.querySelector(sel);
@@ -104,18 +105,23 @@ export async function runMic(btn, outEl, targets, { lang } = {}) {
   if (!got) return null;
   if (!got.alts.length) { outEl.innerHTML = `<p class="warn">${micError('no-speech')}</p>`; return null; }
   const r = bestMatch(targets, got.alts);
-  outEl.innerHTML = diffHTML(r, 'App nghe được');
+  outEl.innerHTML = diffHTML(r, 'App nghe được', { fix: true });
+  if (r.score >= 0.34) logResult(r.tokens); // nói lệch hẳn câu khác thì không ghi từ sai
   if (got.blob) compareBar(outEl, got.blob, Array.isArray(targets) ? targets[0] : targets, { lang });
   recordScore('speak', r.score);
   return r;
 }
 
-export function diffHTML(r, heardLabel = 'Bạn viết') {
+// fix: từ đỏ thành nút, bấm để xem cách sửa (fix.js).
+export function diffHTML(r, heardLabel = 'Bạn viết', { fix = false } = {}) {
   const pct = Math.round(r.score * 100);
   const cls = pct >= 90 ? 'good' : pct >= 70 ? 'ok' : 'low';
   const msg = pct >= 90 ? 'Tuyệt vời!' : pct >= 70 ? 'Khá tốt' : 'Thử lại — nghe chậm trước';
   return `<div class="result">
-    <div class="diff">${r.tokens.map((t) => `<span class="${t.ok ? 'hit' : 'miss'}">${esc(t.w)}</span>`).join(' ')}</div>
+    <div class="diff">${r.tokens.map((t) => (fix && !t.ok
+      ? `<button type="button" class="miss" data-fix="${esc(t.w.replace(/^[^\w']+|[^\w']+$/g, ''))}" aria-expanded="false">${esc(t.w)}</button>`
+      : `<span class="${t.ok ? 'hit' : 'miss'}">${esc(t.w)}</span>`)).join(' ')}</div>
+    ${fix && r.tokens.some((t) => !t.ok) ? '<p class="small muted m0">Bấm vào từ đỏ để xem phiên âm và cách sửa.</p>' : ''}
     <p class="score ${cls}"><b>${pct}%</b> · ${msg}</p>
     <p class="muted small">${heardLabel}: “${esc(r.heard || '…')}”</p>
   </div>`;

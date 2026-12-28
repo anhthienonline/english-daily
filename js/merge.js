@@ -71,6 +71,13 @@ function mergeLog(a = {}, b = {}) {
   return out;
 }
 
+// Từ hay nói sai: mỗi từ lấy bản cập nhật sau cùng.
+function mergeMiss(a = {}, b = {}) {
+  const out = { ...b };
+  for (const [w, v] of Object.entries(a)) if (!out[w] || (v.t || 0) >= (out[w].t || 0)) out[w] = v;
+  return out;
+}
+
 export function mergeState(local, remote) {
   if (!plain(remote)) return local;
   // Phần nào sửa sau thì lấy bản đó (máy mới chưa sửa gì có thời gian = 0, không đè máy cũ).
@@ -100,6 +107,7 @@ export function mergeState(local, remote) {
     sounds: mergePatterns(local.sounds, remote.sounds),
     daily: mergePatterns(local.daily, remote.daily),
     reviewLog: mergeLog(local.reviewLog, remote.reviewLog),
+    miss: mergeMiss(local.miss, remote.miss),
   };
 }
 

@@ -118,6 +118,12 @@ Có 2 phần:
 
 Mỗi ngày một dòng (mới nhất ở trên): đã học bao nhiêu từ mới, ôn bao nhiêu thẻ, nhại bao nhiêu câu, nghe bao nhiêu bài… cùng điểm nói, nghe, phản xạ trung bình của ngày đó. Bấm vào ngày để xem danh sách từ đã học, từ tự thêm và từ đã ôn hôm đó (danh sách từ có từ ngày 8/12/2026; ngày trước đó chỉ có số lượng).
 
+## Sửa phát âm từng từ
+
+- Sau khi nói (Nhại theo, Vocabulary, Chuẩn bị họp, Âm khó, Đóng vai, Video), từ bị đỏ là từ máy nhận giọng chưa nghe ra. Bấm vào từ đỏ để xem phiên âm, nghe chậm, lỗi hay gặp của người Việt với từ đó (đoán theo cách viết: th, -s, -ed, âm cuối, cụm phụ âm, v/f/w, sh/ch, trọng âm) kèm link bài Âm khó, và nói lại riêng từ đó.
+- Từ bị đỏ được ghi vào Speak → **Từ hay nói sai** (`js/fix.js`, lưu ở `miss`, đồng bộ theo từ). Trang này xếp từ sai nhiều lên trước, cho biết âm nào bạn hay sai nhất; nói đúng 2 lần là xong một từ. Câu nói lệch hẳn (dưới 34%) thì không ghi.
+- Lưu ý: app dùng nhận giọng nói của trình duyệt, nên "đỏ" nghĩa là máy chưa hiểu từ đó, không phải chấm từng âm như giáo viên.
+
 ## Chuẩn bị họp (Speak → Chuẩn bị họp)
 
 5 loại họp (standup, trình bày bài làm, nhận góp ý, báo vấn đề/xin thêm thời gian, chào hỏi và kết thúc), mỗi loại 6 câu chính. Nghe mẫu, bấm "Nói câu này", app chấm; đủ 70% là câu đó đạt. Chữ tô màu là chỗ thay bằng việc thật của bạn. Có đồng hồ 5 phút. Nội dung ở `js/prep.js`.

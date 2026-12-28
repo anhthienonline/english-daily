@@ -79,7 +79,7 @@ const NAV = [['today', 'Today', 'home'], ['learn', 'Learn', 'book'], ['say', 'Sp
 // Các trang con trong mỗi nhóm: [đường dẫn, tên, mô tả ngắn, icon]
 const HUBS = {
   learn: [['guide', 'Bí quyết học', 'Cách giỏi tiếng Anh, luyện phản xạ', 'bulb'], ['vocab', 'Vocabulary', '428 từ thông dụng & công việc', 'cards'], ['vocab/mine', 'Từ của tôi', 'Từ bạn tự thêm để ôn', 'star'], ['vocab/text', 'Từ tin nhắn', 'AI tìm từ khó trong tin nhắn', 'pen'], ['patterns', 'Mẫu câu', 'Ngữ pháp qua câu thật', 'lines'], ['speak/tips', 'Mẹo phát âm', 'Lỗi hay gặp', 'bulb']],
-  say: [['prep', 'Chuẩn bị họp', '5 phút trước giờ họp', 'timer'], ['short', 'Trả lời ngắn', 'Có khung câu, chỉ cần điền', 'chat'], ['speak', 'Nhại theo', 'Nghe rồi nói lại', 'repeat'], ['speak/sounds', 'Âm khó', '-s, -ed, th, trọng âm…', 'repeat'], ['talk', 'Phản xạ', 'Trả lời trong 7 giây', 'bolt'], ['talk/minute', 'Nói 1 phút', 'Nói liền một chủ đề', 'timer'], ['meetings', 'Đóng vai meeting', 'Hội thoại mẫu', 'users'], ['ai', 'Nói với AI', 'AI đóng vai đồng nghiệp', 'chat']],
+  say: [['prep', 'Chuẩn bị họp', '5 phút trước giờ họp', 'timer'], ['short', 'Trả lời ngắn', 'Có khung câu, chỉ cần điền', 'chat'], ['speak', 'Nhại theo', 'Nghe rồi nói lại', 'repeat'], ['speak/sounds', 'Âm khó', '-s, -ed, th, trọng âm…', 'repeat'], ['speak/miss', 'Từ hay nói sai', 'Ôn lại từ app chưa nghe rõ', 'repeat'], ['talk', 'Phản xạ', 'Trả lời trong 7 giây', 'bolt'], ['talk/minute', 'Nói 1 phút', 'Nói liền một chủ đề', 'timer'], ['meetings', 'Đóng vai meeting', 'Hội thoại mẫu', 'users'], ['ai', 'Nói với AI', 'AI đóng vai đồng nghiệp', 'chat']],
   hear: [['listen/daily', 'Nghe hằng ngày', 'Hội thoại dài, treo máy nghe', 'users'], ['video', 'Videos', 'Phim ngắn có lời thoại', 'film'], ['listen', 'Nghe – chép', 'Nghe rồi gõ lại', 'keys'], ['listen/fast', 'Nghe tốc độ thật', 'gonna, wanna, can / can’t', 'keys'], ['meetings', 'Nghe hội thoại', 'Giọng Mỹ và Anh', 'users'], ['speak/pairs', 'Cặp âm dễ nhầm', 'ship / sheep', 'pairs']],
   more: [['sos', 'Câu cứu nguy', 'Mở sẵn khi họp', 'buoy'], ['ai/write', 'Viết giúp', 'Soạn tin nhắn, giải thích câu', 'pen'], ['plan', 'Lộ trình', '12 tuần', 'map'], ['settings', 'Settings', 'Giọng đọc, AI, sao lưu', 'gear']],
 };
@@ -201,7 +201,7 @@ document.addEventListener('click', (e) => {
 const HUB_PIC = {
   guide: ['🧭', 170], vocab: ['📚', 200], 'vocab/mine': ['⭐', 45], 'vocab/text': ['📨', 30], patterns: ['🧩', 140], 'speak/tips': ['💡', 45],
   short: ['🗨️', 160], speak: ['🦜', 150], talk: ['⚡', 45], 'talk/minute': ['⏱️', 10], meetings: ['👥', 260], ai: ['🤖', 190],
-  listen: ['✍️', 30], 'speak/pairs': ['🚢 🐑', 210], 'speak/sounds': ['👅', 350], 'listen/fast': ['🏎️', 10], 'listen/daily': ['🎧', 280], prep: ['⏰', 25],
+  listen: ['✍️', 30], 'speak/pairs': ['🚢 🐑', 210], 'speak/sounds': ['👅', 350], 'speak/miss': ['🎯', 330], 'listen/fast': ['🏎️', 10], 'listen/daily': ['🎧', 280], prep: ['⏰', 25],
   sos: ['🛟', 0], 'ai/write': ['📝', 50], plan: ['🗺️', 120], settings: ['⚙️', 220],
 };
 

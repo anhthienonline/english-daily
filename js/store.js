@@ -17,6 +17,7 @@ const DEFAULTS = {
     reflexAI: true,
   },
   cards: {},     // id -> { box, due, l: ngày học lần đầu }
+  miss: {},      // từ app chưa nghe rõ khi nói: từ -> { n: số lần sai, ok: số lần đúng sau đó (2 = xong), t }
   reviewLog: {}, // 'YYYY-MM-DD' -> [id thẻ đã ôn hôm đó]
   myWords: [],   // { en, vi, ex, ipa?, t: lúc thêm }
   removed: {},   // từ của tôi đã xoá: en (chữ thường) -> lúc xoá; để đồng bộ không làm từ sống lại

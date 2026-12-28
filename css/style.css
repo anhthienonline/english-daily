@@ -158,6 +158,17 @@ label.inline { display: inline-flex; gap: 8px; align-items: center; }
 .diff { font-size: 1.15rem; line-height: 1.9; }
 .diff .hit { color: var(--good); font-weight: 600; }
 .diff .miss { color: var(--bad); font-weight: 600; text-decoration: underline wavy; text-underline-offset: 4px; }
+.diff button.miss { font: inherit; font-weight: 600; background: none; border: 0; padding: 0 2px; cursor: pointer; border-radius: 4px; }
+.diff button.miss:hover, .diff button.miss[aria-expanded="true"] { background: var(--bad-soft); }
+.fixbox { margin: 10px 0; padding: 10px 12px; border-left: 3px solid var(--bad); background: var(--surface); border-radius: 6px; }
+.fx-head { align-items: center; gap: 8px; flex-wrap: wrap; }
+.fx-w { font-size: 1.2rem; }
+.fixbox .how, .miss-list .how { margin: 8px 0; padding-left: 18px; }
+.fixbox .how li, .miss-list .how li { margin: 4px 0; }
+.miss-list { list-style: none; padding: 0; display: grid; gap: 10px; }
+.miss-list .card { margin: 0; }
+.miss-list details { margin: 6px 0; }
+.fx-done { border-color: var(--good); background: var(--good-soft); }
 .score { margin: 6px 0 2px; }
 .score.good b { color: var(--good); }
 .score.ok b { color: var(--warn); }
@@ -596,7 +607,7 @@ body.qa-open { overflow: hidden; }
 /* Nút chỉ có icon: Thêm (+), Xoá (thùng rác) */
 .btn.icon-only { display: inline-grid; place-items: center; min-width: 44px; padding-left: 12px; padding-right: 12px; }
 .icon-del { display: inline-grid; place-items: center; width: 36px; height: 36px; flex: none; border: 0; border-radius: 50%; background: none; color: var(--bad); cursor: pointer; }
-.icon-del:hover { background: color-mix(in srgb, var(--bad) 14%, transparent); }
+.icon-del:hover { background: var(--bad-soft); }
 
 /* Tài khoản & đồng bộ */
 .acct { display: flex; gap: 12px; align-items: center; }
