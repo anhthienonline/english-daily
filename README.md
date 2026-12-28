@@ -4,10 +4,11 @@ Web app cá nhân để luyện tiếng Anh 20–30 phút mỗi ngày, hướng 
 
 ## Deploy (Cloudflare Pages)
 
-App chạy ở https://englishdaily.pages.dev, tự deploy mỗi lần push lên `main`.
+App chạy ở https://englishdaily.pages.dev (project Cloudflare Pages `englishdaily`, deploy thẳng từ máy).
 
-- Cloudflare → Workers & Pages → Pages → Connect to Git → repo `english-daily`, nhánh `main`.
-- Framework: None · Build command: `bash tools/build-site.sh` · Output directory: `dist`.
+- Deploy: `tools/deploy-cf.sh` (cần `npx wrangler login` một lần). Script build vào `dist/`, đưa lên, rồi chờ tới khi trang thật đủ file.
+- Quay lại bản cũ: Cloudflare → englishdaily → Deployments → Rollback.
+- Cloudflare Pages không trả từng đoạn file (Range), nên audio Nghe hằng ngày được tải trọn vào bộ nhớ để tua được (xem `js/player.js`).
 - `tools/build-site.sh` chỉ chép phần chạy của app (index.html, css, js, img, audio, `_headers`, robots.txt, sitemap.xml); không đưa `tools/` và README lên.
 - `_headers`: audio lưu cache 7 ngày, hình 30 ngày, JS/CSS luôn kiểm tra bản mới.
 - Đăng nhập Google: domain `englishdaily.pages.dev` phải có trong Firebase → Authentication → Settings → Authorized domains.

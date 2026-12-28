@@ -48,13 +48,39 @@ function media() {
   } catch { /* trình duyệt cũ */ }
 }
 
+// Máy chủ tĩnh (Cloudflare Pages) không trả từng đoạn file (Range) nên audio phát thẳng từ mạng không tua được.
+// Bài Nghe hằng ngày: phát ngay từ mạng, đồng thời tải trọn file (~2 MB) vào bộ nhớ rồi đổi sang bản đó,
+// từ lúc đó tua thoải mái. Chỗ cần tua khi chưa tải xong được giữ lại (pendingSeek) và áp dụng sau.
+let blobUrl = null, loadTok = 0, pendingSeek = null;
+const canSeek = (t) => a.seekable.length > 0 && a.seekable.end(a.seekable.length - 1) >= t;
+
+function toBlob(v, tok) {
+  fetch(v.src).then((r) => (r.ok ? r.blob() : null)).then((b) => {
+    if (!b || tok !== loadTok) return;
+    const at = pendingSeek ?? a.currentTime, playing = !a.paused;
+    blobUrl = URL.createObjectURL(b);
+    a.src = blobUrl;
+    a.defaultPlaybackRate = a.playbackRate = rate();
+    a.addEventListener('loadedmetadata', () => {
+      if (tok !== loadTok) return;
+      a.currentTime = at; pendingSeek = null;
+      if (playing) a.play().catch(() => emit());
+      emit();
+    }, { once: true });
+  }).catch(() => { /* mất mạng: vẫn nghe bản phát thẳng, chỉ là chưa tua được */ });
+}
+
 function load(i, t = 0) {
   st.i = (i + st.list.length) % st.list.length;
   st.done = 0;
   const v = current();
+  const tok = ++loadTok;
+  if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
+  pendingSeek = t > 0 ? t : null;
   a.src = v.src || v.mp4;
   a.defaultPlaybackRate = a.playbackRate = rate();
-  if (t > 0) a.addEventListener('loadedmetadata', () => { a.currentTime = t; }, { once: true });
+  if (t > 0) a.addEventListener('loadedmetadata', () => { if (tok === loadTok && canSeek(t)) { a.currentTime = t; pendingSeek = null; } }, { once: true });
+  if (v.src) toBlob(v, tok);
   cfg().pos = { id: v.id, t };
   save();
   media();
@@ -111,14 +137,17 @@ export function setRep(n) { st.rep = n; cfg().rep = n; save(); emit(); }
 export function setRate(r) { a.defaultPlaybackRate = a.playbackRate = r; S().settings[rateKey()] = r; save(); }
 // Hẹn giờ tắt sau min phút (0 = tắt hẹn giờ). Kiểm tra trong timeupdate để vẫn chạy khi khoá màn hình.
 export function setSleep(min) { st.sleepAt = min ? Date.now() + min * 60000 : 0; emit(); }
-export function seek(t) { a.currentTime = t; }
+export function seek(t) {
+  if (blobUrl || canSeek(t)) { a.currentTime = t; pendingSeek = null; } else pendingSeek = t; // chưa tải xong: tua khi xong
+  emit();
+}
 
 let lastSave = 0;
 a.addEventListener('timeupdate', () => {
   const v = current();
   if (!v) return;
   const now = Date.now();
-  if (now - lastSave > 5000) { cfg().pos = { id: v.id, t: a.currentTime }; save(); lastSave = now; }
+  if (now - lastSave > 5000) { cfg().pos = { id: v.id, t: pendingSeek ?? a.currentTime }; save(); lastSave = now; }
   if (st.sleepAt && now >= st.sleepAt) { st.sleepAt = 0; a.pause(); }
   if (st.kind === 'daily') {
     const r = (S().daily ||= {})[v.id] ||= {};
