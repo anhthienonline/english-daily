@@ -1,0 +1,37 @@
+// Firestore Security Rules cho English Daily.
+// Dán vào: Firebase Console → Firestore Database → Rules → Publish.
+// Khớp với js/sync.js: mỗi người chỉ có 1 tài liệu users/{uid}, ghi bằng
+//   setDoc(ref, { data: JSON.stringify(...), at: serverTimestamp(), v: 1 })
+// Sửa cách lưu trong sync.js (thêm field, đổi đường dẫn) thì phải sửa file này và dán lại.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{userId} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == userId;
+      }
+      // Đúng 3 field app ghi, đúng kiểu; at phải là giờ máy chủ (không cho tự đặt giờ giả);
+      // data tối đa 900.000 ký tự (Firestore giới hạn 1 MB mỗi tài liệu).
+      function validDoc() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['data', 'at', 'v'])
+          && d.keys().hasAll(['data', 'at', 'v'])
+          && d.data is string
+          && d.data.size() > 1
+          && d.data.size() < 900000
+          && d.at == request.time
+          && d.v is int && d.v >= 1 && d.v <= 10;
+      }
+
+      allow get: if isOwner();                          // getDoc, onSnapshot
+      allow create, update: if isOwner() && validDoc(); // setDoc
+      allow list, delete: if false;                     // app không liệt kê, không xoá
+    }
+
+    // Mọi thứ khác: chặn hết.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

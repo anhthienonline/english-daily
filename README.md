@@ -11,6 +11,7 @@ App chạy ở https://englishdaily.pages.dev (project Cloudflare Pages `english
 - Cloudflare Pages không trả từng đoạn file (Range), nên audio Nghe hằng ngày được tải trọn vào bộ nhớ để tua được (xem `js/player.js`).
 - `tools/build-site.sh` chỉ chép phần chạy của app (index.html, 404.html, css, js, img, audio, `_headers`, robots.txt, sitemap.xml); không đưa `tools/` và README lên.
 - `_headers`: audio lưu cache 7 ngày, hình 30 ngày, JS/CSS luôn kiểm tra bản mới. Có Content-Security-Policy: thêm dịch vụ ngoài mới (API, CDN, hình) thì thêm domain vào CSP. Không viết `onclick=`/`onload=` trong HTML (CSP chặn), gắn sự kiện bằng JS.
+- `firestore.rules`: Security Rules của Firestore (mỗi người chỉ đọc/ghi được tài liệu `users/{uid}` của mình, đúng 3 field `data`, `at`, `v`). Dán vào Firebase Console → Firestore → Rules. Đổi cách lưu trong `js/sync.js` thì sửa file này rồi dán lại.
 - `404.html`: đường dẫn sai trả mã 404 thật (không trả trang chủ), tốt cho SEO.
 - Đăng nhập Google: domain `englishdaily.pages.dev` phải có trong Firebase → Authentication → Settings → Authorized domains.
 
