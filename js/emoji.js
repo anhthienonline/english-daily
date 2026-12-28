@@ -47,4 +47,6 @@ const RE = new RegExp(Object.keys(OM).sort((a, b) => b.length - a.length).map((k
 // Thay mọi emoji trong chuỗi bằng hình OpenMoji (cùng một kiểu trên mọi máy).
 // Đường dẫn file SVG của một emoji (OpenMoji), hoặc '' nếu chưa có.
 export const emojiSrc = (e) => (OM[e] ? `img/emoji/${OM[e]}.svg` : '');
-export const emo = (str) => String(str).replace(RE, (e) => OM[e] ? `<img class="emo" src="img/emoji/${OM[e]}.svg" alt="" draggable="false">` : e);
+const escT = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Chữ không phải emoji được escape (dữ liệu từ file sao lưu / đồng bộ có thể chứa HTML).
+export const emo = (str) => escT(str).replace(RE, (e) => OM[e] ? `<img class="emo" src="img/emoji/${OM[e]}.svg" alt="" draggable="false">` : e);

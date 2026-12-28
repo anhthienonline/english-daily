@@ -461,7 +461,7 @@ function renderMeeting(body) {
     }
     $('#mlist', body).innerHTML = log.length ? `<h2>Nhật ký</h2><div class="table-wrap"><table class="list">
       ${log.slice().reverse().map((m) => `<tr><td class="nowrap">${esc(m.date)}</td><td><b>${esc(m.name || 'Meeting')}</b>${m.note ? `<div class="muted small">${esc(m.note)}</div>` : ''}</td>
-      <td class="nowrap">Hiểu ${m.understand}%</td><td class="nowrap">${m.spoke} câu</td><td><button class="link danger" data-mdel="${m.id}">Delete</button></td></tr>`).join('')}
+      <td class="nowrap">Hiểu ${Number(m.understand) || 0}%</td><td class="nowrap">${Number(m.spoke) || 0} câu</td><td><button class="link danger" data-mdel="${Number(m.id) || 0}">Delete</button></td></tr>`).join('')}
       </table></div>` : '<p class="muted">Chưa có meeting nào.</p>';
   }
   draw();

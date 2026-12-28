@@ -307,6 +307,10 @@ function drawMini() {
 }
 player.onChange(drawMini);
 
+// Font Google: index.html chỉ preload, ở đây mới gắn làm stylesheet (không dùng onload inline vì CSP).
+{ const f = document.getElementById('font-css'); if (f) f.rel = 'stylesheet'; }
+document.getElementById('skip')?.addEventListener('click', () => document.getElementById('view').focus());
+
 // Vẽ trang đầu sau khi cả file đã chạy xong (mọi hằng số như G_LOGO đã có).
 queueMicrotask(route);
 

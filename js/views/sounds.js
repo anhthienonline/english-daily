@@ -18,7 +18,7 @@ function badge(id) {
   const p = S().sounds?.[id];
   if (!p) return '';
   const bits = [];
-  if (p.ear) bits.push(`Tai ${p.ear}`);
+  if (p.ear) bits.push(`Tai ${esc(p.ear)}`);
   if (p.said) bits.push(`Nói ${p.said}`);
   return bits.length ? `<span class="badge">${bits.join(' · ')}</span>` : '';
 }

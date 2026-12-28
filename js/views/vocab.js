@@ -146,7 +146,7 @@ function renderList(body, mine = false) {
     const s = cards[idOf(c)];
     if (!s) return '';
     if (s.due <= t) return '<span class="badge review">Review</span>';
-    return `<span class="lvl" role="img" title="Mức nhớ ${s.box}/7" aria-label="Mức nhớ ${s.box}/7">${Array.from({ length: 7 }, (_, k) => `<i class="${k < s.box ? 'on' : ''}"></i>`).join('')}</span>`;
+    return `<span class="lvl" role="img" title="Mức nhớ ${Number(s.box) || 0}/7" aria-label="Mức nhớ ${s.box}/7">${Array.from({ length: 7 }, (_, k) => `<i class="${k < s.box ? 'on' : ''}"></i>`).join('')}</span>`;
   }
   function draw() {
     let list = allCards().filter((c) => (!deck || c.deck === deck) && (!q || (c.en + ' ' + c.vi).toLowerCase().includes(q)));

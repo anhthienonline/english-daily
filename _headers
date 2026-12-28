@@ -1,9 +1,13 @@
 # Cloudflare Pages: header cho mọi trang và thời gian lưu cache.
+# CSP: thêm dịch vụ ngoài mới (API, CDN, hình) thì phải thêm domain vào đây, không thì trình duyệt chặn.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: SAMEORIGIN
   Permissions-Policy: camera=(), geolocation=(), microphone=(self)
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; media-src 'self' blob: https://voa-video.voanews.eu; connect-src 'self' https://*.googleapis.com https://api.dictionaryapi.dev https://cloudflareinsights.com; frame-src https://english-daily-f90cc.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
 
 # Audio có thể được dựng lại cùng tên file: lưu 7 ngày.
 /audio/*

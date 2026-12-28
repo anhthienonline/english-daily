@@ -9,8 +9,9 @@ App chạy ở https://englishdaily.pages.dev (project Cloudflare Pages `english
 - Deploy: `tools/deploy-cf.sh` (cần `npx wrangler login` một lần). Script build vào `dist/`, đưa lên, rồi chờ tới khi trang thật đủ file.
 - Quay lại bản cũ: Cloudflare → englishdaily → Deployments → Rollback.
 - Cloudflare Pages không trả từng đoạn file (Range), nên audio Nghe hằng ngày được tải trọn vào bộ nhớ để tua được (xem `js/player.js`).
-- `tools/build-site.sh` chỉ chép phần chạy của app (index.html, css, js, img, audio, `_headers`, robots.txt, sitemap.xml); không đưa `tools/` và README lên.
-- `_headers`: audio lưu cache 7 ngày, hình 30 ngày, JS/CSS luôn kiểm tra bản mới.
+- `tools/build-site.sh` chỉ chép phần chạy của app (index.html, 404.html, css, js, img, audio, `_headers`, robots.txt, sitemap.xml); không đưa `tools/` và README lên.
+- `_headers`: audio lưu cache 7 ngày, hình 30 ngày, JS/CSS luôn kiểm tra bản mới. Có Content-Security-Policy: thêm dịch vụ ngoài mới (API, CDN, hình) thì thêm domain vào CSP. Không viết `onclick=`/`onload=` trong HTML (CSP chặn), gắn sự kiện bằng JS.
+- `404.html`: đường dẫn sai trả mã 404 thật (không trả trang chủ), tốt cho SEO.
 - Đăng nhập Google: domain `englishdaily.pages.dev` phải có trong Firebase → Authentication → Settings → Authorized domains.
 
 ## Mở app

@@ -149,7 +149,7 @@ export function importData(txt) {
   try { s = JSON.parse(txt); } catch { throw new Error('File không đọc được: không phải file sao lưu của English Daily (.json).'); }
   if (!s || typeof s !== 'object' || Array.isArray(s) || !s.settings || typeof s.settings !== 'object') throw new Error('File không đúng định dạng sao lưu.');
   s = cleanState(s);
-  s.settings.geminiKey ||= state.settings.geminiKey || ''; // giữ key đang dùng trên máy này
+  s.settings.geminiKey = state.settings.geminiKey || ''; // luôn giữ key của máy này (không lấy key trong file)
   localStorage.setItem(KEY, JSON.stringify(s));
   state = load();
 }

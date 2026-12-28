@@ -74,6 +74,7 @@ self.addEventListener('message', (e) => {
     const c = await caches.open(MEDIA);
     let n = 0;
     for (const u of e.data.urls) {
+      if (new URL(u, location.href).origin !== location.origin) continue; // chỉ lưu file của app
       try { if (!(await c.match(u))) { const r = await fetch(u); if (r.ok) await c.put(u, r); } n++; } catch { /* bỏ qua, lần sau tải tiếp */ }
       port?.postMessage({ done: n, total: e.data.urls.length });
     }
